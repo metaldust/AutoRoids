@@ -1,8 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.UserFormCode;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.Common.Static
 {
@@ -47,24 +47,43 @@ namespace AutoRoids.Common.Static
         internal static double dblRockMaxRotation;
 
         internal static double dblShipAngle;
-        private static double dblShipMaxSpeed;
+        internal static double dblShipMaxSpeed;
 
         internal static double dblGameScale;
-        //internal static int intIdleDelay;
 
-        //internal static Boolean bolShowBlocks;
-        //internal static Boolean bolShowOverlay;
         internal static Boolean bolBoundingBox;
+
         internal static Boolean bolZoomToShip;
+        internal static Boolean bolExplodeRepelRocks;
+        internal static Boolean bolGravityAssist;
+        internal static Boolean bolGravityLines;
+        internal static Boolean bolRockCollisionTransferSpeed;
+        internal static Boolean bolRockSolidBounce;
+        internal static Boolean bolShipBounce;
+        internal static Boolean bolBulletBounce;
+        internal static Boolean bolRockBorderBounce;
+        internal static string strGravityProfile = "Balanced";
+        internal static double dblGravityReach = 1450;
+        internal static double dblMineGravityReach = 1450;
+        internal static double dblGravityTurnStrength = 10;
+        internal static double dblGravityMaxInfluence = 1.0;
+        internal static double dblGravityInwardPull = 1.0;
+        internal static double dblMineGravityInwardPull = 1.0;
+        internal static double dblExplodeRepelStrength = 1.0;
 
         // Engine Objects
         internal static List<EngineRock> lstEngineRock;
+
         internal static List<EngineBullet> lstBullets;
         internal static List<EngineExplode> lstExplode;
 
         // Temp Lines
         internal static List<EngineBoundingBox> lstBoundingBox;
+
         internal static List<EngineShipDebris> lstShipDebris;
+
+        // Gravity Vectors
+        internal static List<EngineVector> lstVector;
 
         internal static EngineShip engineShip;
         internal static EngineBackGround engineBackGround;
@@ -73,6 +92,7 @@ namespace AutoRoids.Common.Static
         internal static List<Polyline> lstLines = new List<Polyline>();
         internal static List<DBPoint> lstPoint = new List<DBPoint>();
 
+        // Reloads runtime tuning values from registry-backed settings.
         internal static void SetStaticRegistry(Boolean bolInit)
         {
             clsReg clsReg = new clsReg();
@@ -94,9 +114,25 @@ namespace AutoRoids.Common.Static
             clsReg.GetDeathBlossomDelay(out intDeathBlossomDelay);
 
             clsReg.GetBulletDelay(out intBulletDelay);
- ;
-            StaticRock.bolBoundingBox = clsReg.GetShowBoundingBox(); 
+
+            StaticRock.bolBoundingBox = clsReg.GetShowBoundingBox();
             StaticRock.bolZoomToShip = clsReg.GetZoomToShip();
+            StaticRock.bolExplodeRepelRocks = clsReg.GetExplodeRepelRocks();
+            StaticRock.bolGravityAssist = clsReg.GetGravityAssist();
+            StaticRock.bolGravityLines = clsReg.GetShowGravityLines();
+            StaticRock.bolRockCollisionTransferSpeed = clsReg.GetRockCollisionTransferSpeed();
+            StaticRock.bolRockSolidBounce = clsReg.GetRockSolidBounce();
+            StaticRock.bolShipBounce = clsReg.GetShipBounce();
+            StaticRock.bolBulletBounce = clsReg.GetBulletBounce();
+            StaticRock.bolRockBorderBounce = clsReg.GetRockBorderBounce();
+            StaticRock.strGravityProfile = clsReg.GetGravityProfile();
+            clsReg.GetGravityReach(out dblGravityReach);
+            clsReg.GetMineGravityReach(out dblMineGravityReach);
+            clsReg.GetGravityTurnStrength(out dblGravityTurnStrength);
+            clsReg.GetGravityMaxInfluence(out dblGravityMaxInfluence);
+            clsReg.GetGravityInwardPull(out dblGravityInwardPull);
+            clsReg.GetMineGravityInwardPull(out dblMineGravityInwardPull);
+            clsReg.GetExplodeRepelStrength(out dblExplodeRepelStrength);
             StaticRock.dblBulletOffset = dblShipMaxSpeed * 2;
         }
     }

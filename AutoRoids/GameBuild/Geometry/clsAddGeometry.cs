@@ -1,17 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System;
+using System.Collections.Generic;
+using Application = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AutoRoids.GameBuild.Geometry
 {
     internal class clsAddGeometry
     {
-        internal Polyline AddPolyLine(Transaction acTrans, Database acDb, List<Point2d> lstPoint, int intColor, double dblWidth = 0, Boolean bolClosePolyline = true)
+        internal Polyline AddPolyLine(Transaction acTrans, Database acDb, List<Point2d> lstPoint, int intColor, double dblWidth = 0,
+                                      string strLineType = "Continuous", Boolean bolClosePolyline = true)
         {
+            intColor = 0;
+
+            LoadLinetype(strLineType);
+
             BlockTable acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForRead) as BlockTable;
             // Open the Block table record Model space for write
             BlockTableRecord acBlkTblRec = acTrans.GetObject(acBlkTbl[BlockTableRecord.ModelSpace],
@@ -19,7 +25,8 @@ namespace AutoRoids.GameBuild.Geometry
 
             Polyline acPline = new Polyline
             {
-                Color = Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, (Int16)intColor)
+                Color = Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, (Int16)intColor),
+                Linetype = strLineType
             };
 
             acPline.SetDatabaseDefaults();
@@ -39,8 +46,10 @@ namespace AutoRoids.GameBuild.Geometry
             return acPline;
         }
 
-        internal Entity AddCircle(Transaction acTrans, Database acDb, double dblSize, int intColor, double dblWidth = 0)
+        internal Entity AddCircle(Transaction acTrans, Database acDb, double dblSize, int intColor, double dblWidth = 0, string strLineType = "Continuous")
         {
+            LoadLinetype(strLineType);
+
             BlockTable acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForRead) as BlockTable;
             // Open the Block table record Model space for write
             BlockTableRecord acBlkTblRec = acTrans.GetObject(acBlkTbl[BlockTableRecord.ModelSpace],
@@ -49,7 +58,9 @@ namespace AutoRoids.GameBuild.Geometry
             Circle acCircle = new Circle
             {
                 Color = Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, (Int16)intColor),
-                Radius = dblSize
+                Radius = dblSize,
+                Linetype = strLineType,
+                LineWeight = LineWeight.LineWeight030
             };
 
             // Add the new object to the block table record and the transaction
@@ -106,6 +117,34 @@ namespace AutoRoids.GameBuild.Geometry
             acTrans.AddNewlyCreatedDBObject(acPoint, true);
 
             return acPoint;
+        }
+
+        internal Polyline AddPolygon(Transaction acTrans, Database acDb,
+                                     Point2d ptCenter, int intSides, double dblRadius,
+                                     int intColor, double dblWidth,
+                                     string strLineType,
+                                     double dblStartAngleDegrees,
+                                     out List<Point2d> lstPoint)
+        {
+            lstPoint = GetPolygonPoints(ptCenter, intSides, dblRadius, dblStartAngleDegrees);
+
+            return AddPolyLine(acTrans, acDb, lstPoint, intColor, dblWidth, strLineType, true);
+        }
+
+        internal List<Point2d> GetPolygonPoints(Point2d ptCenter, int intSides, double dblRadius, double dblStartAngleDegrees)
+        {
+            List<Point2d> lstPoint = new List<Point2d>();
+            double dblStep = 360.0 / intSides;
+
+            for (int i = 0; i < intSides; i++)
+            {
+                double dblAngle = (dblStartAngleDegrees + (i * dblStep)).ToRadians();
+                double dblX = ptCenter.X + (Math.Cos(dblAngle) * dblRadius);
+                double dblY = ptCenter.Y + (Math.Sin(dblAngle) * dblRadius);
+                lstPoint.Add(new Point2d(dblX, dblY));
+            }
+
+            return lstPoint;
         }
     }
 }

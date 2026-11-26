@@ -8,6 +8,7 @@
         Fire,
         Hyperspace,
         Shield,
-        DeathBlossom
+        DeathBlossom,
+        Gravity
     }
 }

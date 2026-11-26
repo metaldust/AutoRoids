@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:AutoRoids.UserForm"
              mc:Ignorable="d"
-             d:DesignHeight="500" d:DesignWidth="230" Background="#f0f0f0">
+             d:DesignHeight="800" d:DesignWidth="400" Background="#f0f0f0">
 
     <Grid x:Name="GridOptionsMaterial">
 
@@ -53,10 +53,22 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="6" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <Button x:Name="btnStop" Content="Pause"  Grid.Column="2" Click="btnStop_Click"></Button>
             <Button x:Name="btnReset" Content="Start Game" Grid.Column="0" Click="btnReset_Click"></Button>
+
+            <Grid Grid.Column="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Label Content="FPS" Margin="0,-2,0,0" VerticalAlignment="Center" />
+                <TextBox x:Name="txtFrameRate" Grid.Column="2" IsReadOnly="True" Text="0.0" Padding="2" />
+            </Grid>
         </Grid>
 
         <Grid  Grid.Row="5" Grid.Column="2" Background="#f0f0f0">
@@ -204,10 +216,135 @@
 
         <Grid  Grid.Row="17" Grid.Column="2">
             <StackPanel>
-                <CheckBox x:Name="chkBlocks" Content="Show Blocks" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="10,4,0,0" Visibility="Collapsed" />
-                <CheckBox x:Name="chkOverlay" Content="Show Overlay" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="10,10,0,0" Visibility="Collapsed" />
-                <CheckBox x:Name="chkBoundingBox" Content="Show Bounding Box" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="10,10,0,0" Visibility="Visible" />
-                <CheckBox x:Name="chkZoomToShip" Content="Zoom to Ship" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="10,10,0,0" Visibility="Visible" />
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="13" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="6" />
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Header="Gravity Mode" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0"></GroupBox>
+                    <GroupBox Header="Explode Strength" Grid.Row="0" Grid.Column="4" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0"></GroupBox>
+
+                    <ComboBox x:Name="cmbGravityProfile" Grid.Row="1" Grid.Column="1" SelectionChanged="cmbGravityProfile_SelectionChanged">
+                        <ComboBoxItem Content="Arcade" />
+                        <ComboBoxItem Content="Balanced" />
+                        <ComboBoxItem Content="HeavyGravity" />
+                    </ComboBox>
+                    <local:xmlTextBox x:Name="txtExplodeRepelStrength" Grid.Row="1" Grid.Column="5"></local:xmlTextBox>
+                </Grid>
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="13" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="6" />
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Header="Max Influence" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0"></GroupBox>
+                    <GroupBox Header="Turn Strength" Grid.Row="0" Grid.Column="4" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0"></GroupBox>
+
+                    <local:xmlTextBox x:Name="txtGravityMaxInfluence" Grid.Row="1" Grid.Column="1"></local:xmlTextBox>
+                    <local:xmlTextBox x:Name="txtGravityTurnStrength" Grid.Row="1" Grid.Column="5"></local:xmlTextBox>
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="13" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="6" />
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Header="Rock Gravity Reach" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0"></GroupBox>
+                    <GroupBox Header="Rock Inward Pull" Grid.Row="0" Grid.Column="4" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0"></GroupBox>
+
+                    <local:xmlTextBox x:Name="txtGravityReach" Grid.Row="1" Grid.Column="1"></local:xmlTextBox>
+                    <local:xmlTextBox x:Name="txtGravityInwardPull" Grid.Row="1" Grid.Column="5"></local:xmlTextBox>
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="13" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="6" />
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Header="Mine Gravity Reach" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0"></GroupBox>
+                    <GroupBox Header="Mine Inward Pull" Grid.Row="0" Grid.Column="4" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0"></GroupBox>
+
+                    <local:xmlTextBox x:Name="txtMineGravityReach" Grid.Row="1" Grid.Column="1"></local:xmlTextBox>
+                    <local:xmlTextBox x:Name="txtMineGravityInwardPull" Grid.Row="1" Grid.Column="5"></local:xmlTextBox>
+                </Grid>
+
+                <StackPanel Margin="0,0,0,0">
+                    <GroupBox Margin="0,0,0,0" Grid.ColumnSpan="2">
+                        <GroupBox.Header>
+                            <TextBlock Text="Gameplay / Display Options" TextWrapping="NoWrap" />
+                        </GroupBox.Header>
+                        <UniformGrid Columns="2" Margin="6,4,6,6">
+                            <CheckBox x:Name="chkBoundingBox" Content="Show Bounding Box" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+                            <CheckBox x:Name="chkGravityLines" Content="Show Gravity Lines" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+
+                            <CheckBox x:Name="chkZoomToShip" Content="Zoom to Ship" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+                            <CheckBox x:Name="chkExplodeRepelRocks" Content="Explode Push Rocks" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+
+                            <CheckBox x:Name="chkGravityAssist" Content="Gravity Assist" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+                            <CheckBox x:Name="chkRockCollisionTransferSpeed" Content="Transfer Speed" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+                        </UniformGrid>
+                    </GroupBox>
+
+                    <GroupBox Margin="0,0,0,0" Grid.ColumnSpan="2">
+                        <GroupBox.Header>
+                            <TextBlock Text="Border / Collision Bounce" TextWrapping="NoWrap" />
+                        </GroupBox.Header>
+                        <UniformGrid Columns="2" Margin="6,4,6,6">
+                            <CheckBox x:Name="chkRockSolidBounce" Content="Rock Collide" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+                            <CheckBox x:Name="chkBulletBounce" Content="Bullets Border" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+                            <CheckBox x:Name="chkRockBorderBounce" Content="Rock Border" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+                            <CheckBox x:Name="chkShipBounce" Content="Ship Border" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" Visibility="Visible" />
+                         
+                        </UniformGrid>
+                    </GroupBox>
+                </StackPanel>
             </StackPanel>
         </Grid>
     </Grid>

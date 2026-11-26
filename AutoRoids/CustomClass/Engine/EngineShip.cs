@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.CustomClass.Engine
 {
@@ -15,11 +15,11 @@ namespace AutoRoids.CustomClass.Engine
         // Constant Values
         internal readonly double dblScale;
 
-        internal readonly List<List<Point2d>> lstLstOriginalShip;     
+        internal readonly List<List<Point2d>> lstLstOriginalShip;
         // Dynamic Values
 
         internal Point2d ptBlockOrigin;
-        internal double dblBlockRotation;
+        internal double dblCurrentRotation;
 
         internal List<List<Point2d>> lstLstMatrix3dShip = new List<List<Point2d>>();
         internal List<List<Point2d>> lstLstBoundingBoxShip = new List<List<Point2d>>();

@@ -4,6 +4,7 @@ namespace AutoRoids.Common.Formulas
 {
     internal class clsGetIntersection
     {
+        // Finds segment intersection point using vector cross-product math.
         internal bool LineSegmentsIntersect(Vector p, Vector p2, Vector q, Vector q2,
                                              out Vector intersection,
                                              bool considerCollinearOverlapAsIntersect = false)
@@ -95,6 +96,7 @@ namespace AutoRoids.Common.Formulas
             return new Vector(v.X * mult, v.Y * mult);
         }
 
+        // 2D cross product magnitude.
         public double Cross(Vector v)
         {
             return X * v.Y - Y * v.X;

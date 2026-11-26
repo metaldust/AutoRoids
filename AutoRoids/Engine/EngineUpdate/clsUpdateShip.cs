@@ -1,34 +1,35 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameLoop.Input;
 using AutoRoids.GameLoop.Movement;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
     internal class clsUpdateShip
     {
+        private readonly clsKeyboard _clsKeyboard = new clsKeyboard();
+        private readonly clsMoveThrust _clsMoveThrust = new clsMoveThrust();
+        private readonly clsMoveShip _clsMoveShip = new clsMoveShip();
+        private readonly clsMoveHyperSpace _clsMoveHyperSpace = new clsMoveHyperSpace();
+
         internal List<enumDirection> MoveShip()
         {
             EngineShip EngineShip = StaticRock.engineShip;
 
-            clsKeyboard clsKeyboard = new clsKeyboard();
-            List<enumDirection> lstDirection = clsKeyboard.GetDirection();
+            List<enumDirection> lstDirection = _clsKeyboard.GetDirection();
 
-            clsMoveThrust clsMoveThrust = new clsMoveThrust();
-            Boolean bolHideThrust = clsMoveThrust.Thrust(lstDirection, out Boolean bolToggle);
+            Boolean bolHideThrust = _clsMoveThrust.Thrust(lstDirection, out Boolean bolToggle);
 
-            clsMoveShip clsMovement = new clsMoveShip();
-            clsMovement.ProcessShipMovement(ref EngineShip, lstDirection);
+            _clsMoveShip.ProcessShipMovement(ref EngineShip, lstDirection);
 
-            clsMoveHyperSpace clsMoveHyperSpace = new clsMoveHyperSpace();
-            clsMoveHyperSpace.HyperSpace(lstDirection, ref EngineShip.ptBlockOrigin);
+            _clsMoveHyperSpace.HyperSpace(lstDirection, ref EngineShip.ptBlockOrigin);
 
-            SetCurrentPosition(EngineShip.ptBlockOrigin, EngineShip.dblBlockRotation,
+            SetCurrentPosition(EngineShip.ptBlockOrigin, EngineShip.dblCurrentRotation,
                                bolHideThrust, bolToggle, lstDirection.Contains(enumDirection.Shield));
 
             return lstDirection;
@@ -40,20 +41,17 @@ namespace AutoRoids.Engine.EngineUpdate
             EngineShip EngineShip = StaticRock.engineShip;
             List<BlockReference> lstShip = EngineShip.lstBlkRefShip;
 
-            for (int i = 0; i < lstShip.Count; i++)
-            {
-                EngineShip.ptBlockOrigin = pt;
-                EngineShip.dblBlockRotation = dblAngle;
+            EngineShip.ptBlockOrigin = pt;
+            EngineShip.dblCurrentRotation = dblAngle;
 
-                if (i == 1)
+            if (lstShip.Count > 1)
+            {
+                if (bolHideThrust)
+                    EngineShip.bolVisibleThrust = false;
+                else
                 {
-                    if (bolHideThrust)
-                        EngineShip.bolVisibleThrust = false;
-                    else
-                    {
-                        if (bolToggleThrust)
-                            StaticRock.engineShip.bolVisibleThrust = !StaticRock.engineShip.bolVisibleThrust;
-                    }
+                    if (bolToggleThrust)
+                        StaticRock.engineShip.bolVisibleThrust = !StaticRock.engineShip.bolVisibleThrust;
                 }
             }
 

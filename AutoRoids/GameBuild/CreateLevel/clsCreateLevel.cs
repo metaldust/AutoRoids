@@ -1,52 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
     public class clsCreateLevel
     {
-        internal void GetDataRock(int intRockCount,
-                                  ref List<enumSize> lstRockSize,
+        internal void GetDataRock(ref int intRockCount,
+                                  ref List<enumSize> lstEnumSize,
+                                  ref List<enumType> lstEnumType,
+                                  ref List<Point2d> lstOrigin,
+                                  ref List<Double> lstBlockRotation,
+                                  ref List<int> lstColorIndex,
+                                  ref List<int> lstTypeIndex,
                                   out List<Double> lstTravelAngle,
                                   out List<Double> lstTravelRotation,
                                   out List<Double> lstTravelDistance,
                                   out List<double> lstScale)
-
         {
-            List<Double> _lstScale = new List<double>();
-            List<double> lstRotation = new List<double>();
-
-            for (int i = 0; i < lstRockSize.Count; i++)
-            {
-                _lstScale.Add(GetEnumSize(lstRockSize[i]));
-                if (i.IsEven())
-                    lstRotation.Add(0.1);
-                else
-                    lstRotation.Add(-0.1);
-            }
-
-            lstTravelAngle = new List<double>();
-            lstTravelRotation = new List<double>();
-            lstTravelDistance = new List<double>();
-            lstScale = new List<double>();
-
-            clsCreatePoints clsGeneratePoints = new clsCreatePoints();
-            Random random = clsGeneratePoints.GetRandom();
-
-            for (int i = 0; i < intRockCount; i++)
-            {
-                lstTravelAngle.Add(90);
-
-                lstTravelRotation.Add(lstRotation[random.Next(0, lstRotation.Count)]);
-                lstTravelDistance.Add(0);
-
-                int intRandom = random.Next(0, _lstScale.Count);
-                lstScale.Add(_lstScale[intRandom] * StaticRock.dblGameScale);
-                lstRockSize.Add(lstRockSize[intRandom]);
-            }
-
             // Get Maximum Rock Speed
 
             double dblRockMinDistance = StaticRock.dblRockMinDistance;
@@ -57,53 +30,91 @@ namespace AutoRoids.GameBuild.CreateLevel
 
             double dblRockAngle = StaticRock.dblRockAngle;
 
-            //// Add Offset to each item
-            for (int i = 0; i < lstTravelAngle.Count; i++)
-            {
-                // Direction of Travel
-                double dblAngle = GetRandomDoubleWithIncrement(random, 0, dblRockAngle, 0.1);
+            // -----------------------------------------------------
 
+            int intCurrentRockCount = intRockCount;
+            List<Double> _lstScale = new List<double>();
+            // List<double> _lstPosNeg = new List<double>();
+
+            for (int i = 0; i < lstEnumSize.Count; i++)
+            {
+                _lstScale.Add(GetEnumSize(lstEnumSize[i]));
+                // _lstPosNeg.Add(i.IsEven() ? 1.0 : -1.0);
+            }
+
+            lstTravelAngle = new List<double>();
+            lstTravelRotation = new List<double>();
+            lstTravelDistance = new List<double>();
+            lstScale = new List<double>();
+
+            clsCreatePoints clsGeneratePoints = new clsCreatePoints();
+            Random random = clsGeneratePoints.GetRandom();
+
+            List<enumSize> lstNewEnumSize = new List<enumSize>();
+            List<enumType> lstNewEnumType = new List<enumType>();
+
+            // Add Offset to each item
+            for (int i = 0; i < intRockCount; i++)
+            {
+                int intRandom = random.Next(0, _lstScale.Count);
+                lstScale.Add(_lstScale[intRandom] * StaticRock.dblGameScale);
+
+                lstNewEnumSize.Add(lstEnumSize[intRandom]);
+                lstNewEnumType.Add(lstEnumType[intRandom]);
+
+                double dblVector = dblRockAngle;
                 // Spinning of Rock
-                double dblRotation = GetRandomDoubleWithIncrement(random, dblRockMinRotation, dblRockMaxRotation, 0.1);
+                double dblRotation = GetRandom(random, dblRockMinRotation, dblRockMaxRotation, 0.1);
 
                 // Distance Traveled per Idle
-                double dblDistance = GetRandomDoubleWithIncrement(random, dblRockMinDistance, dblRockMaxDistance, 0.1);
+                double dblDistance = GetRandom(random, dblRockMinDistance, dblRockMaxDistance, 0.1);
 
-                lstTravelAngle[i] = RandomizeNegative(random, lstTravelAngle[i], dblAngle).NormalizeAngle();
-                lstTravelRotation[i] = RandomizeNegative(random, lstTravelRotation[i], dblRotation).NormalizeAngle();
-                lstTravelDistance[i] = Randomize(random, lstTravelDistance[i], dblDistance);
+                double dblPosNeg = i.IsEven() ? 1.0 : -1.0;
+
+                dblVector = (dblVector * dblPosNeg).NormalizeAngle();
+
+                lstTravelAngle.Add(dblVector);
+                lstTravelDistance.Add(dblDistance);
+                lstTravelRotation.Add(dblRotation * dblPosNeg);
             }
 
             lstTravelDistance = lstTravelDistance.RoundTo(8);
             lstTravelRotation = lstTravelRotation.RoundTo(8);
             lstTravelAngle = lstTravelAngle.RoundTo(8);
+
+            lstEnumSize = lstNewEnumSize;
+            lstEnumType = lstNewEnumType;
         }
 
-        internal double GetNextSize(ref enumSize RockSize)
+
+        internal double GetNextSize(ref enumSize enumSize)
         {
             double dblScale = 0;
 
-            switch (RockSize)
+            switch (enumSize)
             {
                 case enumSize.Large:
-                    RockSize = enumSize.Medium;
+                    enumSize = enumSize.Medium;
                     dblScale = 12;
                     break;
 
-                default:
-                    RockSize = enumSize.Small;
+                case enumSize.Medium:
+                    enumSize = enumSize.Small;
                     dblScale = 6;
+                    break;
+
+                default:
                     break;
             }
 
             return dblScale;
         }
 
-        internal double GetEnumSize(enumSize RockSize)
+        internal double GetEnumSize(enumSize enumSize)
         {
             double dblScale = 0;
 
-            switch (RockSize)
+            switch (enumSize)
             {
                 case enumSize.Large:
                     dblScale = 24;
@@ -113,8 +124,11 @@ namespace AutoRoids.GameBuild.CreateLevel
                     dblScale = 12;
                     break;
 
-                default:
+                case enumSize.Small:
                     dblScale = 6;
+                    break;
+
+                default:
                     break;
             }
 
@@ -128,20 +142,15 @@ namespace AutoRoids.GameBuild.CreateLevel
             return dblValue;
         }
 
-        internal double RandomizeNegative(Random random, double dblValue, double dblRandom)
+        internal double RandomizeNegative(Random random, double dblValue)
         {
-            if (GetRandomBoolean(random))
-                dblValue += dblRandom;
-            else
-                dblValue -= dblRandom;
-
             if (GetRandomBoolean(random))
                 dblValue *= -1;
 
             return dblValue;
         }
 
-        private static double GetRandomDoubleWithIncrement(Random random, double minValue, double maxValue, double increment)
+        private static double GetRandom(Random random, double minValue, double maxValue, double increment)
         {
             double randomValue = minValue;
 

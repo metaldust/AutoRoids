@@ -1,11 +1,12 @@
-﻿using System;
-using SharpDX.DirectInput;
+﻿using SharpDX.DirectInput;
+using System;
 
 namespace AutoRoids.GameLoop.Input
 {
     internal static class clsSharpDX
     {
         internal static Boolean bolJoystickValid;
+
         internal static void Main()
         {
             MainForKeyboard();
@@ -29,7 +30,7 @@ namespace AutoRoids.GameLoop.Input
             keyboard.Acquire();
         }
 
-        static Boolean MainForJoystick()
+        private static Boolean MainForJoystick()
         {
             try
             {
@@ -76,9 +77,7 @@ namespace AutoRoids.GameLoop.Input
             catch (Exception)
             {
                 return false;
-
             }
-
         }
     }
 }

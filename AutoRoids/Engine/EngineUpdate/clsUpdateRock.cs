@@ -1,33 +1,60 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.Cache;
 using AutoRoids.GameLoop.Movement;
+using AutoRoids.Gravity;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
     internal class clsUpdateRock
     {
+        private readonly clsWrap _clsWrap = new clsWrap();
+        private readonly clsGravityOrbit _clsGravityOrbit = new clsGravityOrbit();
+
+        private readonly clsCacheGetBullet _clsCacheGetBullet = new clsCacheGetBullet();
+        private readonly clsCacheGetExplode _clsCacheGetExplode = new clsCacheGetExplode();
+        private readonly clsCacheGetDebris _clsCacheGetDebris = new clsCacheGetDebris();
+        private readonly clsCacheGetBoundingBox _clsCacheGetBoundingBox = new clsCacheGetBoundingBox();
+        private readonly clsCacheGetVector _clsCacheGetVector = new clsCacheGetVector();
+        private readonly List<Point2d> _lstVectorPoints = new List<Point2d>(2);
+
         internal void UpdateRockDataFrame()
         {
             List<EngineRock> lstEngineRock = StaticRock.lstEngineRock;
+
+            _clsGravityOrbit.BeginFrameContext();
+            _clsGravityOrbit.AddInfluenceBoundaryPolyline();
 
             if (lstEngineRock != null)
             {
                 for (int i = 0; i < lstEngineRock.Count; i++)
                 {
                     EngineRock engineRock = lstEngineRock[i];
+                    engineRock = _clsGravityOrbit.UpdateRockOrbit(engineRock);
 
-                    engineRock.ptBlockOrigin =
-                        engineRock.ptBlockOrigin.CalculatePoint(engineRock.dblAngle, engineRock.dblDistance);
+                    engineRock.dblCurrentRotation =
+                        (engineRock.dblCurrentRotation += engineRock.dblNextRotation).NormalizeAngle();
+                    bool bolBorderHandled = false;
 
-                    engineRock.dblBlockRotation =
-                        (engineRock.dblBlockRotation += engineRock.dblRotation).NormalizeAngle();
+                    if (engineRock.enumType == Common.Enum.enumType.Rock)
+                    {
+                        if (StaticRock.bolRockBorderBounce)
+                            bolBorderHandled = _clsWrap.BounceRock(ref engineRock);
+                        else
+                            bolBorderHandled = _clsWrap.WrapRock(ref engineRock);
+                    }
+                    else if (engineRock.enumType == Common.Enum.enumType.Base ||
+                             engineRock.enumType == Common.Enum.enumType.Mine)
+                    {
+                        bolBorderHandled = _clsWrap.BounceRock(ref engineRock);
+                    }
 
-                    clsWrap clsWrap = new clsWrap();
-                    clsWrap.WrapRock(ref engineRock);
+                    if (bolBorderHandled)
+                        engineRock.bolSuspendGravityUntilWrap = false;
 
                     lstEngineRock[i] = engineRock;
                 }
@@ -36,7 +63,7 @@ namespace AutoRoids.Engine.EngineUpdate
 
         internal void UpdateGraphics(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
         {
-            ProcessRock(acTrans);
+            ProcessRock(acTrans, acDb);
 
             ProcessShip(acTrans);
 
@@ -51,7 +78,7 @@ namespace AutoRoids.Engine.EngineUpdate
             ProcessBoundingBox(acTrans, acDb);
         }
 
-        internal void ProcessRock(Transaction acTrans)
+        internal void ProcessRock(Transaction acTrans, Database acDb)
         {
             List<EngineRock> lstEngineRock = StaticRock.lstEngineRock;
 
@@ -61,23 +88,100 @@ namespace AutoRoids.Engine.EngineUpdate
                 {
                     EngineRock engineRock = lstEngineRock[i];
 
+                    ProcessVector(acTrans, acDb, engineRock);
+
                     if (engineRock.acBlkRef.IsValid(acTrans))
                     {
                         if (!engineRock.bolExploded)
                         {
                             BlockReference acBlkRef = acTrans.GetObject(engineRock.acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
                             acBlkRef.Position = engineRock.ptBlockOrigin.ToPoint3d();
-                            acBlkRef.Rotation = engineRock.dblBlockRotation.ToRadians();
+                            acBlkRef.Rotation = engineRock.dblCurrentRotation.ToRadians();
                         }
                         else
                         {
                             BlockReference acBlkRef = acTrans.GetObject(engineRock.acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
                             acBlkRef.Erase();
+
+                            Polyline acPline = acTrans.GetObject(engineRock.acPline.ObjectId, OpenMode.ForWrite) as Polyline;
+                            acPline.Erase();
+
                             lstEngineRock.RemoveAt(i);
                         }
                     }
                 }
             }
+        }
+
+        private void ProcessVector(Transaction acTrans, Database acDb, EngineRock engineRock)
+        {
+            if (!StaticRock.bolGravityLines)
+            {
+                Polyline acPlineHidden = acTrans.GetObject(engineRock.acPline.ObjectId, OpenMode.ForWrite) as Polyline;
+                acPlineHidden.Visible = false;
+                return;
+            }
+
+            if (engineRock.dblGravityBlend > 0)
+            {
+                Point2d ptShipOrigin = StaticRock.engineShip.ptBlockOrigin;
+
+                Point2d ptRock = engineRock.ptBlockOrigin;
+                const double dblShipOffset = 100.0;
+                double dblRockOffset = 150.0;
+
+                if (engineRock.enumSize == Common.Enum.enumSize.Medium)
+                    dblRockOffset = 100.0;
+
+                if (engineRock.enumSize == Common.Enum.enumSize.Small)
+                    dblRockOffset = 65.0;
+
+                Point2d pt1 = GetPointAlongLine(ptShipOrigin, ptRock, dblShipOffset);
+                Point2d pt2 = GetPointAlongLine(ptRock, ptShipOrigin, dblRockOffset);
+                double dblGapLength = GetLength(ptShipOrigin, ptRock) - (dblShipOffset + dblRockOffset);
+
+                Polyline acPline = acTrans.GetObject(engineRock.acPline.ObjectId, OpenMode.ForWrite) as Polyline;
+
+                if (dblGapLength < 1)
+                    acPline.Visible = false;
+                else
+                {
+                    _lstVectorPoints.Clear();
+                    _lstVectorPoints.Add(pt1);
+                    _lstVectorPoints.Add(pt2);
+                    _clsCacheGetVector.ModifyPolyline(acTrans, acPline, _lstVectorPoints, engineRock.intColorIndex, 1);
+                    acPline.Visible = true;
+                }
+            }
+            else
+            {
+                Polyline acPline = acTrans.GetObject(engineRock.acPline.ObjectId, OpenMode.ForWrite) as Polyline;
+                acPline.Visible = false;
+            }
+        }
+
+        internal double GetLength(Point2d pt1, Point2d pt2)
+        {
+            double dx = pt2.X - pt1.X;
+            double dy = pt2.Y - pt1.Y;
+            return Math.Sqrt((dx * dx) + (dy * dy));
+        }
+
+        private Point2d GetPointAlongLine(Point2d ptA, Point2d ptB, double distanceAlong = 100.0)
+        {
+            double dx = ptB.X - ptA.X;
+            double dy = ptB.Y - ptA.Y;
+            double len = Math.Sqrt((dx * dx) + (dy * dy));
+
+            if (len < 0.0001)
+                return ptA; // same point / invalid line length
+
+            double ux = dx / len;
+            double uy = dy / len;
+
+            return new Point2d(
+                ptA.X + (ux * distanceAlong),
+                ptA.Y + (uy * distanceAlong));
         }
 
         internal void ProcessShield(Transaction acTrans)
@@ -117,7 +221,7 @@ namespace AutoRoids.Engine.EngineUpdate
 
                     acBlkRef.Position = EngineShip.ptBlockOrigin.ToPoint3d();
 
-                    acBlkRef.Rotation = EngineShip.dblBlockRotation.ToRadians();
+                    acBlkRef.Rotation = EngineShip.dblCurrentRotation.ToRadians();
 
                     if (i == 1)
                     {
@@ -139,8 +243,7 @@ namespace AutoRoids.Engine.EngineUpdate
 
         internal void ProcessBullet(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
         {
-            clsCacheGetBullet clsCacheGetBullet = new clsCacheGetBullet();
-            clsCacheGetBullet.HideBullet(acTrans);
+            _clsCacheGetBullet.HideBullet(acTrans);
 
             if (StaticRock.lstBullets != null)
             {
@@ -148,7 +251,7 @@ namespace AutoRoids.Engine.EngineUpdate
                 {
                     EngineBullet engineBullet = StaticRock.lstBullets[i];
 
-                    clsCacheGetBullet.GetBullet(acTrans, acDb, acBlkTbl, engineBullet.ptOrigin, engineBullet.intColor);
+                    _clsCacheGetBullet.GetBullet(acTrans, acDb, acBlkTbl, engineBullet.ptOrigin, engineBullet.intColor);
                 }
             }
         }
@@ -157,52 +260,51 @@ namespace AutoRoids.Engine.EngineUpdate
         {
             if (StaticRock.lstExplode != null)
             {
-                clsCacheGetExplode clsCacheGetExplode = new clsCacheGetExplode();
-                clsCacheGetExplode.HideExplode(acTrans);
+                _clsCacheGetExplode.HideExplode(acTrans);
 
                 for (int i = 0; i < StaticRock.lstExplode.Count; i++)
                 {
                     EngineExplode engineExplode = StaticRock.lstExplode[i];
 
-                    clsCacheGetExplode.GetExplode(acTrans, acDb, acBlkTbl, engineExplode.ptOrigin, engineExplode.intColor);
+                    _clsCacheGetExplode.GetExplode(acTrans, acDb, acBlkTbl, engineExplode.ptOrigin, engineExplode.intColor);
                 }
             }
         }
 
-
         internal void ProcessDebris(Transaction acTrans, Database acDb)
         {
-            clsCacheGetDebris clsCacheGetDebris = new clsCacheGetDebris();
-
             if (StaticRock.lstShipDebris != null)
             {
                 if (StaticRock.lstShipDebris.Count > 0)
                 {
+                    List<Point2d> lstPoints = new List<Point2d>(2) { new Point2d(), new Point2d() };
+
                     for (int i = 0; i < StaticRock.lstShipDebris.Count; i++)
                     {
                         EngineShipDebris ShipDebris = StaticRock.lstShipDebris[i];
 
                         for (int j = 0; j < ShipDebris.lstLine.Count; j++)
                         {
-                            List<Point2d> lstPoints = new List<Point2d> { ShipDebris.lstLine[j].ptStart, ShipDebris.lstLine[j].ptEnd };
-                            clsCacheGetDebris.GetDebris(acTrans, acDb, lstPoints, ShipDebris.intColor, ShipDebris.dblLineWidth);
+                            lstPoints[0] = ShipDebris.lstLine[j].ptStart;
+                            lstPoints[1] = ShipDebris.lstLine[j].ptEnd;
+                            _clsCacheGetDebris.GetDebris(acTrans, acDb, lstPoints, ShipDebris.intColor, ShipDebris.dblLineWidth);
                         }
                     }
                 }
                 else
-                    clsCacheGetDebris.HideDebris(acTrans);
+                    _clsCacheGetDebris.HideDebris(acTrans);
             }
         }
 
         internal void ProcessBoundingBox(Transaction acTrans, Database acDb)
         {
-            clsCacheGetBoundingBox clsCacheGetBoundingBox = new clsCacheGetBoundingBox();
-
             if (StaticRock.lstBoundingBox != null)
             {
                 if (StaticRock.lstBoundingBox.Count > 0)
-                {             
-                    clsCacheGetBoundingBox.HideRemaining(acTrans);
+                {
+                    _clsCacheGetBoundingBox.HideRemaining(acTrans);
+
+                    List<Point2d> lstPoints = new List<Point2d>(2) { new Point2d(), new Point2d() };
 
                     for (int i = 0; i < StaticRock.lstBoundingBox.Count; i++)
                     {
@@ -210,17 +312,42 @@ namespace AutoRoids.Engine.EngineUpdate
 
                         for (int j = 0; j < ShipDebris.lstLine.Count; j++)
                         {
-                            List<Point2d> lstPoints = new List<Point2d> { ShipDebris.lstLine[j].ptStart, ShipDebris.lstLine[j].ptEnd };
-                            clsCacheGetBoundingBox.GetBoundingBox(acTrans, acDb, lstPoints, ShipDebris.intColor, 1);
+                            lstPoints[0] = ShipDebris.lstLine[j].ptStart;
+                            lstPoints[1] = ShipDebris.lstLine[j].ptEnd;
+                            _clsCacheGetBoundingBox.GetPolyline(acTrans, acDb, lstPoints, ShipDebris.intColor, 1, "Continuous");
                         }
                     }
                 }
                 else
-                    clsCacheGetBoundingBox.HideBoundingBox(acTrans);
+                    _clsCacheGetBoundingBox.HidePolyline(acTrans);
             }
         }
 
+        //internal void ProcessVector(Transaction acTrans, Database acDb)
+        //{
+        //    if (StaticRock.lstVector != null)
+        //    {
+        //        if (StaticRock.lstVector.Count > 0)
+        //        {
+        //            _clsCacheGetVector.HideRemaining(acTrans);
 
+        //            List<Point2d> lstPoints = new List<Point2d>(2) { new Point2d(), new Point2d() };
 
+        //            for (int i = 0; i < StaticRock.lstVector.Count; i++)
+        //            {
+        //                EngineVector ShipDebris = StaticRock.lstVector[i];
+
+        //                for (int j = 0; j < ShipDebris.lstLine.Count; j++)
+        //                {
+        //                    lstPoints[0] = ShipDebris.lstLine[j].ptStart;
+        //                    lstPoints[1] = ShipDebris.lstLine[j].ptEnd;
+        //                    _clsCacheGetVector.GetPolyline(acTrans, acDb, lstPoints, ShipDebris.intColor, 1);
+        //                }
+        //            }
+        //        }
+        //        else
+        //            _clsCacheGetVector.HidePolyline(acTrans);
+        //    }
+        //}
     }
 }

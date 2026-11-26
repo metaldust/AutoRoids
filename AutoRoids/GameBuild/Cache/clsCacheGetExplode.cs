@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.GameBuild.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
@@ -13,13 +13,16 @@ namespace AutoRoids.GameBuild.Cache
         internal static List<Boolean> _lstIsVisible;
         internal static int intBlkRef;
 
-        internal BlockReference GetExplode(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Point2d pt, int intColorIndex)
+        internal BlockReference GetExplode(Transaction acTrans, Database acDb,
+                                           BlockTable acBlkTbl, Point2d pt, int intColorIndex)
         {
             if (_lstExplode == null)
                 _lstExplode = new List<BlockReference>();
 
             if (_lstIsVisible == null)
                 _lstIsVisible = new List<Boolean>();
+
+            _lstExplode = DeleteErased(_lstExplode);
 
             BlockReference acBlkRef = null;
 
@@ -47,6 +50,19 @@ namespace AutoRoids.GameBuild.Cache
             intBlkRef++;
 
             return acBlkRef;
+        }
+
+        internal List<BlockReference> DeleteErased(List<BlockReference> lstValue)
+        {
+            for (int i = lstValue.Count - 1; i >= 0; i--)
+            {
+                if (lstValue[i].IsErased)
+                {
+                    lstValue.RemoveAt(i);
+                }
+            }
+
+            return lstValue;
         }
 
         internal void HideExplode(Transaction acTrans)

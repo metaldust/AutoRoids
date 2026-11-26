@@ -1,18 +1,19 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
+using AutoRoids.CustomClass.Game;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Security;
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.Geometry;
-using AutoRoids.CustomClass.Game;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Common.Static
 {
     public static class clsExtension
     {
+        // Returns random double in [lowerBound, upperBound).
         internal static double GetDouble(this Random random, double lowerBound, double upperBound)
         {
             var rDouble = random.NextDouble();
@@ -20,6 +21,7 @@ namespace AutoRoids.Common.Static
             return rRangeDouble;
         }
 
+        // Erases each valid block reference in a list.
         internal static void DeleteBlockReference(this List<BlockReference> lstBlkRef, Transaction acTrans)
         {
             for (int i = 0; i < lstBlkRef.Count; i++)
@@ -35,6 +37,20 @@ namespace AutoRoids.Common.Static
             }
         }
 
+        // Erases each valid block reference in a list.
+        internal static void DeletePolyline(this List<Polyline> lstPolyline, Transaction acTrans)
+        {
+            for (int i = 0; i < lstPolyline.Count; i++)
+            {
+                Polyline acBlkRef = lstPolyline[i];
+
+                acBlkRef = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as Polyline;
+
+                if (acBlkRef != null) acBlkRef.Erase();
+            }
+        }
+
+        // Parses numeric suffix from block name format "name-index".
         internal static Boolean GetPosition(this string strBlockName, out int intPos)
         {
             intPos = 0;
@@ -52,6 +68,7 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Builds a small square bounding box around a point.
         internal static List<Point2d> CreateBoundingBoxFromPoint(this Point2d pt, double dblScale)
         {
             double d = dblScale / 6;
@@ -64,11 +81,13 @@ namespace AutoRoids.Common.Static
             return new List<Point2d> { pt1, pt2, pt3, pt4, pt1 };
         }
 
+        // Returns midpoint between two points.
         public static Point2d GetMidPoint(this Point2d pt1, Point2d pt3)
         {
             return new Point2d((pt1.X + pt3.X) / 2, (pt1.Y + pt3.Y) / 2);
         }
 
+        // Returns Euclidean distance between two points.
         internal static double GetDistance(this Point2d pt1, Point2d pt2)
         {
             double x1 = pt1.X;
@@ -83,6 +102,8 @@ namespace AutoRoids.Common.Static
 
             return dblValue;
         }
+
+        // Checks if there is an active AutoCAD drawing context.
         internal static Boolean IsDrawingValid()
         {
             if (Application.DocumentManager.Count > 0 &&
@@ -93,6 +114,7 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Validates block reference and database ownership in current transaction/document.
         [HandleProcessCorruptedStateExceptions, SecurityCritical]
         public static Boolean IsValid(this BlockReference acBlkRef, Transaction acTrans)
         {
@@ -117,7 +139,6 @@ namespace AutoRoids.Common.Static
                         }
                     }
                 }
-
             }
             catch (Exception)
             {
@@ -127,9 +148,9 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Validates object id and ensures it belongs to current drawing database.
         public static Boolean IsValid(this ObjectId objId, Transaction acTrans)
         {
-
             try
             {
                 if (objId.IsValid && !objId.IsErased)
@@ -159,12 +180,13 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
-
+        // Returns true when integer is even.
         public static bool IsEven(this int value)
         {
             return value % 2 == 0;
         }
 
+        // Returns angle in degrees from pt1 to pt2.
         public static double GetAngle(this Point2d pt1, Point2d pt2)
         {
             double xDiff = pt2.X - pt1.X;
@@ -172,6 +194,7 @@ namespace AutoRoids.Common.Static
             return Math.Atan2(yDiff, xDiff) * 180.0 / Math.PI;
         }
 
+        // Normalizes an angle into [0, 360).
         public static double NormalizeAngle(this double angle)
         {
             // Use modulo to ensure the angle is in the range [0, 360)
@@ -184,6 +207,7 @@ namespace AutoRoids.Common.Static
             return normalizedAngle;
         }
 
+        // Parses string to double (0 on parse failure).
         public static double ToDouble(this String strValue)
         {
             double.TryParse(strValue, out double dblValue);
@@ -191,6 +215,7 @@ namespace AutoRoids.Common.Static
             return dblValue;
         }
 
+        // Converts line list to ordered points, closing the loop.
         internal static List<Point2d> LineToPoint(this List<GameLine> lstLine)
         {
             List<Point2d> rtnValue = new List<Point2d>();
@@ -204,7 +229,7 @@ namespace AutoRoids.Common.Static
             return rtnValue;
         }
 
-        // Function to calculate the new point
+        // Returns a new point offset from source by angle/distance.
         internal static Point2d CalculatePoint(this Point2d pt, double angleDegrees, double distance)
         {
             angleDegrees += 180;
@@ -218,6 +243,7 @@ namespace AutoRoids.Common.Static
             return new Point2d(newX, newY);
         }
 
+        // Returns vector offset from origin using angle/distance.
         internal static Point2d GetOffset(this double angleDegrees, double distance)
         {
             angleDegrees += 180;
@@ -231,6 +257,7 @@ namespace AutoRoids.Common.Static
             return new Point2d(newX, newY);
         }
 
+        // Converts Point3dCollection to List<Point2d>.
         public static List<Point2d> ToPoint2d(this Point3dCollection ptCol)
         {
             List<Point2d> rtnValue = new List<Point2d>();
@@ -242,11 +269,13 @@ namespace AutoRoids.Common.Static
             return rtnValue;
         }
 
+        // Converts Point3d to Point2d.
         public static Point2d ToPoint2d(this Point3d pt3)
         {
             return new Point2d(pt3.X, pt3.Y);
         }
 
+        // Converts Point2d to Point3d (z=0).
         public static Point3d ToPoint3d(this Point2d pt2)
         {
             return new Point3d(pt2.X, pt2.Y, 0);
@@ -254,11 +283,13 @@ namespace AutoRoids.Common.Static
 
         private const double Epsilon = 1e-10;
 
+        // Floating-point near-zero test.
         public static bool IsZero(this double d)
         {
             return Math.Abs(d) < Epsilon;
         }
 
+        // Validates ObjectId against a specific database.
         public static Boolean IsObjectIdValid(this ObjectId objId, Database acDb)
         {
             try
@@ -280,6 +311,7 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Validates entity/ObjectId against a specific database.
         public static Boolean IsObjectIdValid(this Entity acEntity, Database acDb)
         {
             if (acEntity.Database == acDb)
@@ -302,6 +334,7 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Increments counter and wraps to min when it exceeds max.
         internal static int GetCounter(this int intPos, int intMin, int intMax)
         {
             intPos++;
@@ -311,6 +344,7 @@ namespace AutoRoids.Common.Static
             return intPos;
         }
 
+        // Increments counter until it hits an allowed value, with wrap support.
         internal static int GetCounter(this int intPos, int intMin, int intMax, List<int> lstExclude)
         {
             intPos++;
@@ -323,8 +357,6 @@ namespace AutoRoids.Common.Static
 
             return intPos;
         }
-
-
 
         public static double ToRadians(this double val)
         {

@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.GetPoints
 {

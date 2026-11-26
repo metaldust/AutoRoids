@@ -1,8 +1,8 @@
-﻿using System;
+﻿using AutoRoids.Common.Static;
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Windows.Controls;
-using AutoRoids.Common.Static;
 
 namespace AutoRoids.UserFormCode
 {
@@ -13,7 +13,12 @@ namespace AutoRoids.UserFormCode
             List<String> lstValue = new List<string> { "txtRockMinDistance", "txtRockMaxDistance",
                                                        "txtRockMinRotation", "txtRockMaxRotation",
                                                        "txtRockAngle", "txtShipRotation",
-                                                       "txtShipThrust", "txtGameScale" };
+                                                       "txtShipThrust", "txtGameScale",
+                                                       "txtGravityReach", "txtGravityTurnStrength",
+                                                       "txtMineGravityReach",
+                                                       "txtGravityMaxInfluence", "txtGravityInwardPull",
+                                                       "txtMineGravityInwardPull",
+                                                       "txtExplodeRepelStrength" };
 
             if (lstValue.Contains(strName))
                 return true;
@@ -28,7 +33,6 @@ namespace AutoRoids.UserFormCode
                 return true;
             return false;
         }
-
 
         internal string FilterDecimal(string strText)
         {
@@ -45,7 +49,6 @@ namespace AutoRoids.UserFormCode
 
             if (IsDouble(strName))
             {
-
                 if (double.TryParse(text, out double dblValue))
                 {
                     if (DisableZero(strName))
@@ -70,7 +73,6 @@ namespace AutoRoids.UserFormCode
                         return true;
                 }
             }
-
 
             return false;
         }
@@ -129,6 +131,34 @@ namespace AutoRoids.UserFormCode
                     clsReg.SetDeathBlossomDelay(strValue);
                     break;
 
+                case "txtGravityReach":
+                    clsReg.SetGravityReach(strValue);
+                    break;
+
+                case "txtMineGravityReach":
+                    clsReg.SetMineGravityReach(strValue);
+                    break;
+
+                case "txtGravityTurnStrength":
+                    clsReg.SetGravityTurnStrength(strValue);
+                    break;
+
+                case "txtGravityMaxInfluence":
+                    clsReg.SetGravityMaxInfluence(strValue);
+                    break;
+
+                case "txtGravityInwardPull":
+                    clsReg.SetGravityInwardPull(strValue);
+                    break;
+
+                case "txtMineGravityInwardPull":
+                    clsReg.SetMineGravityInwardPull(strValue);
+                    break;
+
+                case "txtExplodeRepelStrength":
+                    clsReg.SetExplodeRepelStrength(strValue);
+                    break;
+
                 default:
                     break;
             }
@@ -155,7 +185,7 @@ namespace AutoRoids.UserFormCode
                     return clsReg.GetRockMinDistance(out dblValue);
 
                 case "txtRockMaxDistance":
-                    return clsReg.GetRockMaxRotation(out dblValue);
+                    return clsReg.GetRockMaxDistance(out dblValue);
 
                 case "txtRockMinRotation":
                     return clsReg.GetRockMinRotation(out dblValue);
@@ -180,6 +210,27 @@ namespace AutoRoids.UserFormCode
 
                 case "txtDeathBlossomDelay":
                     return clsReg.GetDeathBlossomDelay(out intValue);
+
+                case "txtGravityReach":
+                    return clsReg.GetGravityReach(out dblValue);
+
+                case "txtMineGravityReach":
+                    return clsReg.GetMineGravityReach(out dblValue);
+
+                case "txtGravityTurnStrength":
+                    return clsReg.GetGravityTurnStrength(out dblValue);
+
+                case "txtGravityMaxInfluence":
+                    return clsReg.GetGravityMaxInfluence(out dblValue);
+
+                case "txtGravityInwardPull":
+                    return clsReg.GetGravityInwardPull(out dblValue);
+
+                case "txtMineGravityInwardPull":
+                    return clsReg.GetMineGravityInwardPull(out dblValue);
+
+                case "txtExplodeRepelStrength":
+                    return clsReg.GetExplodeRepelStrength(out dblValue);
 
                 default:
                     break;
@@ -241,6 +292,30 @@ namespace AutoRoids.UserFormCode
 
             if (checkBox.Name == "chkZoomToShip")
                 clsReg.SetZoomToShip((bool)checkBox.IsChecked);
+
+            if (checkBox.Name == "chkExplodeRepelRocks")
+                clsReg.SetExplodeRepelRocks((bool)checkBox.IsChecked);
+
+            if (checkBox.Name == "chkGravityAssist")
+                clsReg.SetGravityAssist((bool)checkBox.IsChecked);
+
+            if (checkBox.Name == "chkGravityLines")
+                clsReg.SetShowGravityLines((bool)checkBox.IsChecked);
+
+            if (checkBox.Name == "chkRockCollisionTransferSpeed")
+                clsReg.SetRockCollisionTransferSpeed((bool)checkBox.IsChecked);
+
+            if (checkBox.Name == "chkRockSolidBounce")
+                clsReg.SetRockSolidBounce((bool)checkBox.IsChecked);
+
+            if (checkBox.Name == "chkShipBounce")
+                clsReg.SetShipBounce((bool)checkBox.IsChecked);
+
+            if (checkBox.Name == "chkBulletBounce")
+                clsReg.SetBulletBounce((bool)checkBox.IsChecked);
+
+            if (checkBox.Name == "chkRockBorderBounce")
+                clsReg.SetRockBorderBounce((bool)checkBox.IsChecked);
 
             StaticRock.SetStaticRegistry(false);
         }

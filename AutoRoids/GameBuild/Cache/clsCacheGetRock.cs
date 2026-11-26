@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.CustomClass.Game;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameBuild.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
@@ -22,7 +22,7 @@ namespace AutoRoids.GameBuild.Cache
         {
             if (_lstRock == null)
                 _lstRock = new List<BlockReference>();
-             
+
             if (_lstIsVisible == null)
                 _lstIsVisible = new List<Boolean>();
 
@@ -47,8 +47,7 @@ namespace AutoRoids.GameBuild.Cache
                 clsCreateRock clsCreateRock = new clsCreateRock();
 
                 //List<EngineRock> clsCreateRock = CreateGameRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
-                //                               int intRockCount, List<enumSize> lstRockSize, Boolean bolGameStart = true)
-
+                //                               int intRockCount, List<enumSize> lstenumSize, Boolean bolGameStart = true)
 
                 clsAddBlock clsAddBlock = new clsAddBlock();
 

@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.Common.Static;
 using AutoRoids.GameBuild.Geometry;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {

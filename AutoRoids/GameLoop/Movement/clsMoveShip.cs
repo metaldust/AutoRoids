@@ -1,40 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
-using AutoRoids.UserFormCode;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace AutoRoids.GameLoop.Movement
 {
     internal class clsMoveShip
     {
+        private readonly clsWrap _clsWrap = new clsWrap();
+        private readonly clsZoom _clsZoom = new clsZoom();
+
         internal void ProcessShipMovement(ref EngineShip EngineShip, List<enumDirection> lstDirection)
         {
             Point2d pt = EngineShip.ptBlockOrigin;
-            double dblAngleLocal = EngineShip.dblBlockRotation;
+            double dblAngleLocal = EngineShip.dblCurrentRotation;
 
             Point2d ptStart = new Point2d(pt.X, pt.Y);
 
             GetRotate(lstDirection, ref dblAngleLocal);
 
-            EngineShip.dblBlockRotation = dblAngleLocal;
+            EngineShip.dblCurrentRotation = dblAngleLocal;
 
             ShipPhysics(lstDirection.Contains(enumDirection.Up), dblAngleLocal, ref pt);
             EngineShip.ptBlockOrigin = pt;
 
-            double dblTravel = ptStart.GetAngle(pt);
-            clsWrap clsWrap = new clsWrap();
-            clsWrap.WrapShip(ref EngineShip, dblTravel);
+            double dblDeltaX = pt.X - ptStart.X;
+            double dblDeltaY = pt.Y - ptStart.Y;
+            if (StaticRock.bolShipBounce)
+                _clsWrap.BoundShip(ref EngineShip, dblDeltaX, dblDeltaY);
+            else
+                _clsWrap.WrapShip(ref EngineShip, dblDeltaX, dblDeltaY);
 
-            // clsWrap.ShowBoundingBox(EngineShip);
             if (StaticRock.bolZoomToShip)
             {
-                clsZoom clsZoom = new clsZoom();
-                clsZoom.ZoomToPoint(pt.ToPoint3d());
+                _clsZoom.ZoomToPoint(pt.ToPoint3d());
             }
         }
 
@@ -58,7 +61,6 @@ namespace AutoRoids.GameLoop.Movement
         public static double dblLocalAngle = 0.0;
         public static double dblAccelerationAngle = 0.0;
         public static double dblVelocity = 0.0;
- 
 
         private void ShipPhysics(Boolean m_bAccelerating, double dblAngleLocal, ref Point2d position)
         {
@@ -66,9 +68,7 @@ namespace AutoRoids.GameLoop.Movement
 
             double ACCELERATIONSPEED = 0.015;
             double DECELERATIONSPEED = 0.0002;
-
-            clsReg clsReg = new clsReg();
-            clsReg.GetShipThrust(out double dblThrust);
+            double dblThrust = StaticRock.dblShipMaxSpeed;
 
             // Step 1: Calculate the new acceleration, no change in trajectory cases
             if (!m_bAccelerating)

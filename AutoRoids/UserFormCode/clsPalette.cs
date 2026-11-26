@@ -1,9 +1,9 @@
-﻿using System;
-using System.Drawing;
-using Autodesk.AutoCAD.Runtime;
+﻿using Autodesk.AutoCAD.Runtime;
 using Autodesk.AutoCAD.Windows;
 using AutoRoids.UserForm;
 using AutoRoids.UserFormCode;
+using System;
+using System.Drawing;
 
 [assembly: CommandClass(typeof(clsPalette))]
 

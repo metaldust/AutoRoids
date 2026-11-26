@@ -1,10 +1,9 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
-using static Autodesk.AutoCAD.ApplicationServices.Application;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
-namespace AutoRoids 
+namespace AutoRoids
 {
     public class clsViewUtil
     {
@@ -35,7 +34,6 @@ namespace AutoRoids
 
             double w = vSize.X * shrinkScale;
             double h = vSize.Y * shrinkScale;
-
 
             //Get current view's centre.
             //Note, the centre point from VIEWCTR is in UCS and

@@ -1,24 +1,24 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.GetPoints
 {
     internal class clsGetPointsRock
     {
-        internal List<Point2d> GetRock(int intPos, Matrix3d matrix3D)
-        {
-            List<Point2d> lstPoint = GetRock(intPos);
+        //internal List<Point2d> GetRock(int intPos, Matrix3d matrix3D)
+        //{
+        //    List<Point2d> lstPoint = GetRock(intPos);
 
-            for (int i = 0; i < lstPoint.Count; i++)
-            {
-                Point3d pt = lstPoint[i].ToPoint3d();
-                pt = pt.TransformBy(matrix3D);
-                lstPoint[i] = pt.ToPoint2d();
-            }
+        //    for (int i = 0; i < lstPoint.Count; i++)
+        //    {
+        //        Point3d pt = lstPoint[i].ToPoint3d();
+        //        pt = pt.TransformBy(matrix3D);
+        //        lstPoint[i] = pt.ToPoint2d();
+        //    }
 
-            return lstPoint;
-        }
+        //    return lstPoint;
+        //}
 
         internal List<Point2d> GetRock(int intPos)
         {

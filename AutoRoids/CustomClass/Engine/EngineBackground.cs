@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System.Collections.Generic;
 
 namespace AutoRoids.CustomClass.Engine
 {
@@ -12,7 +12,6 @@ namespace AutoRoids.CustomClass.Engine
         private readonly List<BlockReference> lstStar;
         private readonly List<Point2d> lstStarOrig;
         private readonly List<Point2d> lstStarCurr;
-
 
         internal EngineBackGround(List<BlockReference> lstBlkRefStar,
                                   List<BlockReference> lstBlkRefBorder,

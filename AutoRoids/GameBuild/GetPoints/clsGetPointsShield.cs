@@ -1,6 +1,6 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.Geometry;
+using System;
 using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
 
 namespace AutoRoids.GameBuild.GetPoints
 {

@@ -1,11 +1,11 @@
-﻿using System;
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.Common.Static;
 using AutoRoids.Engine.EngineUpdate;
 using AutoRoids.GameBuild.Cache;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameLoop.Movement;
+using System;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Engine.EngineLevel
@@ -46,11 +46,10 @@ namespace AutoRoids.Engine.EngineLevel
             StaticRock.SetStaticRegistry(bolReset);
 
             clsCacheGetBoundingBox clsCacheGetBoundingBox = new clsCacheGetBoundingBox();
-            clsCacheGetBoundingBox.HideBoundingBox(acTrans);
+            clsCacheGetBoundingBox.HidePolyline(acTrans);
 
             clsCacheGetDebris clsCacheGetShip = new clsCacheGetDebris();
             clsCacheGetShip.HideDebris(acTrans);
-
 
             if (bolReset)
             {

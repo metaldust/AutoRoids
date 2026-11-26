@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Colors;
+﻿using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
@@ -15,8 +15,8 @@ namespace AutoRoids.GameBuild.Cache
         internal static List<Boolean> lstVisible;
         internal static int intPolyline;
 
-        internal Polyline GetBoundingBox(Transaction acTrans, Database acDb, List<Point2d> lstPoint,
-                                       int intColor, double dblWidth)
+        internal Polyline GetPolyline(Transaction acTrans, Database acDb, List<Point2d> lstPoint,
+                                       int intColor, double dblWidth, string strLineType)
         {
             if (lstPolyline == null)
                 lstPolyline = new List<Polyline>();
@@ -29,13 +29,13 @@ namespace AutoRoids.GameBuild.Cache
             if (intPolyline < lstPolyline.Count)
             {
                 acPline = lstPolyline[intPolyline];
-                ModifyBoundingBox(acTrans, acPline, lstPoint, intColor, dblWidth);
+                ModifyPolyline(acTrans, acPline, lstPoint, intColor, dblWidth);
                 lstVisible[intPolyline] = true;
             }
             else
             {
                 clsAddGeometry clsPolylineAdd = new clsAddGeometry();
-                acPline = clsPolylineAdd.AddPolyLine(acTrans, acDb, lstPoint, intColor, dblWidth);
+                acPline = clsPolylineAdd.AddPolyLine(acTrans, acDb, lstPoint, intColor, dblWidth, strLineType);
 
                 lstPolyline.Add(acPline);
                 lstVisible.Add(true);
@@ -46,7 +46,7 @@ namespace AutoRoids.GameBuild.Cache
             return acPline;
         }
 
-        internal void ModifyBoundingBox(Transaction acTrans, Polyline acPoly, List<Point2d> lstPoint,
+        internal void ModifyPolyline(Transaction acTrans, Polyline acPoly, List<Point2d> lstPoint,
                                      int intColor, double dblWidth)
         {
             if (acPoly.ObjectId.IsValid && !acPoly.ObjectId.IsErased)
@@ -67,7 +67,7 @@ namespace AutoRoids.GameBuild.Cache
             }
         }
 
-        internal void HideBoundingBox(Transaction acTrans)
+        internal void HidePolyline(Transaction acTrans)
         {
             if (lstPolyline != null)
             {

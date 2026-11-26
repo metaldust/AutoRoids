@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
@@ -9,6 +7,8 @@ using AutoRoids.GameBuild.Geometry;
 using AutoRoids.GameBuild.GetPoints;
 using AutoRoids.GameLoop.Movement;
 using AutoRoids.GameLoop.Timers;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Fire
 {
@@ -16,6 +16,9 @@ namespace AutoRoids.GameLoop.Fire
     {
         internal void FireBullet(List<enumDirection> lstDirection)
         {
+            if (StaticRock.lstEngineRock == null || StaticRock.lstEngineRock.Count == 0)
+                return;
+
             if (lstDirection.Contains(enumDirection.DeathBlossom) &&
                 !lstDirection.Contains(enumDirection.Shield))
             {
@@ -69,6 +72,9 @@ namespace AutoRoids.GameLoop.Fire
 
         internal void AddBullet()
         {
+            if (StaticRock.lstEngineRock == null || StaticRock.lstEngineRock.Count == 0)
+                return;
+
             if (CanFire(StaticRock.intBulletDelay))
             {
                 // Update Values
@@ -81,11 +87,15 @@ namespace AutoRoids.GameLoop.Fire
 
                 // Save back
                 StaticRock.lstBullets.Add(EngineBullets);
-            };
+            }
+            ;
         }
 
         internal void AddDeathBlossom()
         {
+            if (StaticRock.lstEngineRock == null || StaticRock.lstEngineRock.Count == 0)
+                return;
+
             if (CanFire(StaticRock.intDeathBlossomDelay))
             {
                 Point2d ptCenter = StaticRock.engineShip.ptBlockOrigin;
@@ -96,13 +106,13 @@ namespace AutoRoids.GameLoop.Fire
 
         internal Point2d GetStartPoint(out double dblAngle)
         {
-            dblAngle = StaticRock.engineShip.dblBlockRotation;
+            dblAngle = StaticRock.engineShip.dblCurrentRotation;
 
             // Distance from the insertion point to top of ship
             double dblOffset = 44.149 * StaticRock.dblGameScale;
 
             Point2d ptOrigin = StaticRock.engineShip.ptBlockOrigin;
-            return ptOrigin.CalculatePoint(StaticRock.engineShip.dblBlockRotation, dblOffset);
+            return ptOrigin.CalculatePoint(StaticRock.engineShip.dblCurrentRotation, dblOffset);
         }
 
         internal Boolean CanFire(int intDelay)
@@ -139,25 +149,50 @@ namespace AutoRoids.GameLoop.Fire
                 EngineBullet EngineBullets = StaticRock.lstBullets[i];
 
                 Point2d pt = EngineBullets.ptOrigin;
+                double dblAngle = EngineBullets.dblAngle;
 
-                WrapBullet(StaticRock.engineShip.dblScale, ref pt, EngineBullets.dblAngle, lstBorder);
+                WrapBullet(StaticRock.engineShip.dblScale, ref pt, ref dblAngle, lstBorder);
 
                 EngineBullets.ptOrigin = pt;
+                EngineBullets.dblAngle = dblAngle;
 
                 StaticRock.lstBullets[i] = EngineBullets;
             }
         }
 
-        internal void WrapBullet(double dblScale, ref Point2d pt, Double dblAngle, List<Point2d> lstBorder)
+        internal void WrapBullet(double dblScale, ref Point2d pt, ref double dblAngle, List<Point2d> lstBorder)
         {
             clsWrap clsWrap = new clsWrap();
-            clsWrap.CalculateRiseOverRun(dblAngle, 10.0,
-                                 out double dblRise, out double dblRun);
+            //clsWrap.CalculateRiseOverRun(dblAngle, 10.0,
+            //                     out double dblRise, out double dblRun);
 
             List<Point2d> lstBox = pt.CreateBoundingBoxFromPoint(dblScale);
+            Point2d ptNext = pt.CalculatePoint(dblAngle, StaticRock.dblBulletOffset);
+            double dblDeltaX = ptNext.X - pt.X;
+            double dblDeltaY = ptNext.Y - pt.Y;
 
-            clsWrap.WrapPosition(lstBox, lstBorder, dblRise, dblRun, 3, false, ref pt);;
+            if (StaticRock.bolBulletBounce)
+            {
+                if (clsWrap.BoundPosition(lstBox, lstBorder, 3, false, dblDeltaX, dblDeltaY, ref pt,
+                                          out bool bolBounceX, out bool bolBounceY))
+                {
+                    double dblReflectedDeltaX = dblDeltaX;
+                    double dblReflectedDeltaY = dblDeltaY;
+
+                    if (bolBounceX)
+                        dblReflectedDeltaX = -dblReflectedDeltaX;
+
+                    if (bolBounceY)
+                        dblReflectedDeltaY = -dblReflectedDeltaY;
+
+                    if (Math.Abs(dblReflectedDeltaX) > 0.0000001 || Math.Abs(dblReflectedDeltaY) > 0.0000001)
+                        dblAngle = Math.Atan2(dblReflectedDeltaY, dblReflectedDeltaX).ToDegrees().NormalizeAngle();
+                }
+            }
+            else
+            {
+                clsWrap.WrapPosition(lstBox, lstBorder, 3, false, dblDeltaX, dblDeltaY, ref pt);
+            }
         }
-
     }
 }

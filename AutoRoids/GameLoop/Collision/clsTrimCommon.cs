@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Formulas;
 using AutoRoids.CustomClass.Game;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace AutoRoids.GameLoop.Collision
 {

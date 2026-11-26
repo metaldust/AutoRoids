@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Colors;
+﻿using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.GameBuild.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
@@ -41,7 +41,6 @@ namespace AutoRoids.GameBuild.Cache
 
             // acPline.Visible = true;
 
-
             intPolyline++;
 
             return acPline;
@@ -62,7 +61,7 @@ namespace AutoRoids.GameBuild.Cache
                         acPoly.SetPointAt(i, lstPoint[i]);
                 }
 
-                acPoly.ConstantWidth = dblWidth;       
+                acPoly.ConstantWidth = dblWidth;
 
                 acPoly.Visible = true;
             }

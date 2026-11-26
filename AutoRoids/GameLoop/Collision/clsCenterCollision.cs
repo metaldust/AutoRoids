@@ -1,17 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Collision
 {
     internal class clsCenterCollision
-    {    
-
+    {
         internal Boolean CheckIsCollision()
         {
-      
             if (StaticRock.engineScore.lstBlkRefShip.Count > 0)
             {
                 double minSpacing = 200;

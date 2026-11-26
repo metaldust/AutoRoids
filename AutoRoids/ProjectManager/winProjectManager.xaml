@@ -10,17 +10,16 @@
 
         <Grid.RowDefinitions>
             <RowDefinition Height="6" />
-            <RowDefinition Height="*" />         
+            <RowDefinition Height="*" />
             <RowDefinition Height="6" />
         </Grid.RowDefinitions>
 
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="6" />     
-            <ColumnDefinition Width="*" />   
+            <ColumnDefinition Width="6" />
+            <ColumnDefinition Width="*" />
             <ColumnDefinition Width="6" />
         </Grid.ColumnDefinitions>
-        
-        
+
         <TreeView Grid.Row="1" Grid.Column="1" x:Name="treeviewList"  ItemsSource="{Binding ManufacturerList}">
             <TreeView.ItemTemplate>
                 <DataTemplate>
@@ -32,9 +31,9 @@
                                     <ColumnDefinition Width="Auto" MinWidth="50"></ColumnDefinition>
                                     <ColumnDefinition ></ColumnDefinition>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Task}" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0"/>
-                                <TextBlock Text="{Binding durationTotal}" Margin="10,0,10,0" HorizontalAlignment="Left" VerticalAlignment="Center"  Grid.Column="1"/>
-                                <TextBlock Text="{Binding HeadNote}" HorizontalAlignment="Left"  VerticalAlignment="Center"  Grid.Column="2"/>
+                                <TextBlock Text="{Binding Task}" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0" />
+                                <TextBlock Text="{Binding durationTotal}" Margin="10,0,10,0" HorizontalAlignment="Left" VerticalAlignment="Center"  Grid.Column="1" />
+                                <TextBlock Text="{Binding HeadNote}" HorizontalAlignment="Left"  VerticalAlignment="Center"  Grid.Column="2" />
                             </Grid>
                         </TreeViewItem.Header>
                         <TreeViewItem.ItemTemplate>
@@ -45,9 +44,9 @@
                                         <ColumnDefinition Width="Auto" MinWidth="50"></ColumnDefinition>
                                         <ColumnDefinition></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding SubTask}" Margin="10,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0"/>
-                                    <TextBlock Text="{Binding Duration}" Margin="10,0,10,0" HorizontalAlignment="Left" VerticalAlignment="Center"  Grid.Column="1"/>
-                                    <TextBlock Text="{Binding Notes}" HorizontalAlignment="Left" VerticalAlignment="Center"  Grid.Column="2"/>
+                                    <TextBlock Text="{Binding SubTask}" Margin="10,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0" />
+                                    <TextBlock Text="{Binding Duration}" Margin="10,0,10,0" HorizontalAlignment="Left" VerticalAlignment="Center"  Grid.Column="1" />
+                                    <TextBlock Text="{Binding Notes}" HorizontalAlignment="Left" VerticalAlignment="Center"  Grid.Column="2" />
                                 </Grid>
                             </DataTemplate>
                         </TreeViewItem.ItemTemplate>

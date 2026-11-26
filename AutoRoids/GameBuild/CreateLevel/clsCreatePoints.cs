@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
@@ -36,8 +36,8 @@ namespace AutoRoids.GameBuild.CreateLevel
                 {
                     // Exclude middle section of the screen
                     List<Point2d> lstPoint = GenerateRandomPoints(random, StaticRock.dblOuterWidth, StaticRock.dblOuterHeight,
-                                           StaticRock.dblInnerWidth, StaticRock.dblInnerHeight,
-                                           numPoints, minSpacing);
+                                             StaticRock.dblInnerWidth, StaticRock.dblInnerHeight,
+                                             numPoints, minSpacing);
 
                     Append(lstPoint, numPoints, ref lstTotal);
                 }
@@ -110,7 +110,6 @@ namespace AutoRoids.GameBuild.CreateLevel
 
             return lstPoints;
         }
-
 
         private List<Point2d> GenerateRandomPoints(Random random, Point2d centerPoint, double outerWidth, double outerHeight,
                                                    double innerRadius, int numPoints, double minSpacing)

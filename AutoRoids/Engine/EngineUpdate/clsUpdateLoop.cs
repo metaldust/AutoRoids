@@ -1,23 +1,28 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.Common.Enum;
-using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.Cache;
 using AutoRoids.GameLoop.Collision;
 using AutoRoids.GameLoop.Fire;
+using System.Collections.Generic;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
     internal class clsUpdateLoop
     {
+        private readonly clsUpdateRock _clsUpdateRock = new clsUpdateRock();
+        private readonly clsFireBullets _clsFireBullets = new clsFireBullets();
+        private readonly clsFireCollision _clsFireCollision = new clsFireCollision();
+        private readonly clsUpdateShip _clsUpdateShip = new clsUpdateShip();
+        private readonly clsExplodeShip _clsExplodeShip = new clsExplodeShip();
 
         internal void GameLoop(int intElapsed, int intIdleDelay)
         {
             Document acDoc = Application.DocumentManager.MdiActiveDocument;
+            bool bolUpdated = false;
 
             if (acDoc != null)
             {
@@ -31,73 +36,46 @@ namespace AutoRoids.Engine.EngineUpdate
 
                         ResetCacheCounter(acTrans);
 
-                        clsUpdateRock clsUpdateRock = new clsUpdateRock();
-
                         if (intElapsed >= intIdleDelay)
                         {
-                            clsFireBullets clsFireBullets = new clsFireBullets();
+                            bolUpdated = true;
+                            _clsUpdateRock.UpdateRockDataFrame();
 
-                            clsFireCollision clsFireCollision = new clsFireCollision();
-
-                            clsUpdateRock.UpdateRockDataFrame();
+                            if (StaticRock.bolRockSolidBounce)
+                                _clsFireCollision.BounceRockSolidCollision();
 
                             if (!StaticRock.engineShip.bolExplode)
                             {
-                                clsUpdateShip clsUpdateShip = new clsUpdateShip();
-                                List<enumDirection> lstDirection = clsUpdateShip.MoveShip();
-                                clsFireBullets.FireBullet(lstDirection);
+                                List<enumDirection> lstDirection = _clsUpdateShip.MoveShip();
+                                _clsFireBullets.FireBullet(lstDirection);
 
                                 if (!lstDirection.Contains(enumDirection.Shield))
                                 {
-                                    if (clsFireCollision.ShipCollision(acTrans, acDb, acBlkTbl))
+                                    if (_clsFireCollision.ShipCollision(acTrans, acDb, acBlkTbl))
                                         StaticRock.engineShip.bolExplode = true;
-
                                 }
                             }
                             else
                             {
                                 // Transaction to Update Player Block
-                                clsExplodeShip clsExplodeShip = new clsExplodeShip();
-                                clsExplodeShip.ExplodeShip(acTrans);
+                                _clsExplodeShip.ExplodeShip(acTrans);
                             }
 
-                            clsFireBullets.OffsetBullets();
-                            clsFireBullets.WrapBullet();
+                            _clsFireBullets.OffsetBullets();
+                            _clsFireBullets.WrapBullet();
 
-                            clsFireCollision.FireCollision(acTrans, acDb, acBlkTbl);
-                            clsFireCollision.OffsetExplode();
+                            _clsFireCollision.FireCollision(acTrans, acDb, acBlkTbl);
+                            _clsFireCollision.OffsetExplode();
 
-                            // Engine Objects (Debug)
-                            List<EngineRock> lstEngineRock = StaticRock.lstEngineRock;
-                            List<EngineBullet> lstBullets = StaticRock.lstBullets;
-                            List<EngineExplode> lstExplode = StaticRock.lstExplode;
-                            EngineShip EngineShip = StaticRock.engineShip;
-
-
-                            SetBoundingBox(acTrans, acDb);
-
-                            clsUpdateRock.UpdateGraphics(acTrans, acDb, acBlkTbl);
+                            _clsUpdateRock.UpdateGraphics(acTrans, acDb, acBlkTbl);
                         }
 
                         acTrans.Commit();
                     }
                 }
 
-                Autodesk.AutoCAD.ApplicationServices.Application.UpdateScreen();
-            }
-        }
-
-        private void SetBoundingBox(Transaction acTrans, Database acDb)
-        {
-            if (!StaticRock.bolBoundingBox)
-            {
-                clsCacheGetBoundingBox clsCacheGetBoundingBox = new clsCacheGetBoundingBox();
-                clsCacheGetBoundingBox.HideBoundingBox(acTrans);
-            }
-            else
-            {
-                clsGetBoundingBox clsGetBoundingBox = new clsGetBoundingBox();
-                clsGetBoundingBox.DrawingBoundingBox(acTrans, acDb);
+                if (bolUpdated)
+                    Autodesk.AutoCAD.ApplicationServices.Application.UpdateScreen();
             }
         }
 

@@ -1,16 +1,21 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.Geometry;
+using System;
 using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
 
 namespace AutoRoids.Common.Formulas
 {
     internal class clsGetInsideBoundary
     {
+        // Returns true if a point is inside or on the edge of a polygon.
         internal Boolean IsInside(Point2d pt, List<Point2d> lstPt)
         {
-            return lstPt.Contains(pt) || IsInside(lstPt, pt);
+            if (lstPt == null || lstPt.Count == 0)
+                return false;
+
+            return IsInside(lstPt, pt);
         }
 
+        // Ray-casting point-in-polygon test with edge/vertex checks.
         private bool IsInside(List<Point2d> lstPoints, Point2d point)
         {
             bool result = false;

@@ -1,8 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using AutoRoids.Common.Enum;
+﻿using AutoRoids.Common.Enum;
 using SharpDX.DirectInput;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Input
 {
@@ -10,7 +9,7 @@ namespace AutoRoids.GameLoop.Input
     {
         internal List<enumDirection> GetDirection()
         {
-            List<enumDirection> lstDirection = new List<enumDirection>();
+            List<enumDirection> lstDirection;
 
             if (!GetMovementKeyboard(out lstDirection))
             {
@@ -32,7 +31,6 @@ namespace AutoRoids.GameLoop.Input
             try
             {
                 clsSharpDX.joystick.GetCurrentState(ref joystickState);
-
             }
             catch (Exception)
             {
@@ -46,7 +44,6 @@ namespace AutoRoids.GameLoop.Input
                     if (joystickState.Buttons[i] == true)
                     {
                         // 0 = B, 1 = A  2 = Y, 3 = X ;
-                        Debug.Print("");
                     }
                 }
 
@@ -59,10 +56,8 @@ namespace AutoRoids.GameLoop.Input
 
                 if (joystickState.Buttons[1] == true) lstDirection.Add(enumDirection.Shield);
                 if (joystickState.Buttons[0] == true) lstDirection.Add(enumDirection.Hyperspace);
-
             }
             return rtnValue;
-
         }
 
         public bool GetMovementKeyboard(out List<enumDirection> lstDirection)
@@ -104,7 +99,6 @@ namespace AutoRoids.GameLoop.Input
 
                             if (lstKeys[i] == Key.Delete) lstDirection.Add(enumDirection.Hyperspace);
                             if (lstKeys[i] == Key.End) lstDirection.Add(enumDirection.DeathBlossom);
-
                         }
                     }
                 }

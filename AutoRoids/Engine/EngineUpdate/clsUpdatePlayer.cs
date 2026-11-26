@@ -1,19 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.Geometry;
 using AutoRoids.UserFormCode;
+using System;
+using System.Collections.Generic;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
     internal class clsUpdatePlayer
     {
-
         internal Boolean RemovePlayer(Transaction acTrans)
         {
             EngineScore engineScore = StaticRock.engineScore;
@@ -82,7 +81,7 @@ namespace AutoRoids.Engine.EngineUpdate
             }
 
             Application.UpdateScreen();
-            Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView();        
+            Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView();
             acDoc.Editor.Regen();
         }
 

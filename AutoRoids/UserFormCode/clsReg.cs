@@ -1,7 +1,7 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
 using System.Windows;
-using Microsoft.Win32;
 
 namespace AutoRoids.UserFormCode
 {
@@ -232,6 +232,111 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        internal void SetGravityReach(string strValue)
+        {
+            SaveData("GravityReach", strValue);
+        }
+
+        internal string GetGravityReach(out double dblGravityReach)
+        {
+            string strValue = GetData("GravityReach");
+
+            if (double.TryParse(strValue, out dblGravityReach) && dblGravityReach > 0)
+                return strValue;
+
+            dblGravityReach = 1450;
+            return "1450";
+        }
+
+        internal void SetMineGravityReach(string strValue)
+        {
+            SaveData("MineGravityReach", strValue);
+        }
+
+        internal string GetMineGravityReach(out double dblMineGravityReach)
+        {
+            string strValue = GetData("MineGravityReach");
+
+            if (double.TryParse(strValue, out dblMineGravityReach) && dblMineGravityReach > 0)
+                return strValue;
+
+            dblMineGravityReach = 1450;
+            return "1450";
+        }
+
+        internal void SetGravityTurnStrength(string strValue)
+        {
+            SaveData("GravityTurnStrength", strValue);
+        }
+
+        internal string GetGravityTurnStrength(out double dblGravityTurnStrength)
+        {
+            string strValue = GetData("GravityTurnStrength");
+
+            if (double.TryParse(strValue, out dblGravityTurnStrength) && dblGravityTurnStrength > 0)
+                return strValue;
+
+            dblGravityTurnStrength = 10;
+            return "10";
+        }
+
+        internal void SetGravityMaxInfluence(string strValue)
+        {
+            SaveData("GravityMaxInfluence", strValue);
+        }
+
+        internal string GetGravityMaxInfluence(out double dblGravityMaxInfluence)
+        {
+            string strValue = GetData("GravityMaxInfluence");
+
+            if (double.TryParse(strValue, out dblGravityMaxInfluence))
+            {
+                dblGravityMaxInfluence = Math.Max(0.0, dblGravityMaxInfluence);
+                return dblGravityMaxInfluence.ToString();
+            }
+
+            dblGravityMaxInfluence = 1.0;
+            return "1.0";
+        }
+
+        internal void SetGravityInwardPull(string strValue)
+        {
+            SaveData("GravityInwardPull", strValue);
+        }
+
+        internal string GetGravityInwardPull(out double dblGravityInwardPull)
+        {
+            string strValue = GetData("GravityInwardPull");
+
+            if (double.TryParse(strValue, out dblGravityInwardPull))
+            {
+                dblGravityInwardPull = Math.Max(0.0, dblGravityInwardPull);
+                return dblGravityInwardPull.ToString();
+            }
+
+            dblGravityInwardPull = 1.0;
+            return "1.0";
+        }
+
+        internal void SetMineGravityInwardPull(string strValue)
+        {
+            SaveData("MineGravityInwardPull", strValue);
+        }
+
+        internal string GetMineGravityInwardPull(out double dblMineGravityInwardPull)
+        {
+            string strValue = GetData("MineGravityInwardPull");
+
+            if (double.TryParse(strValue, out dblMineGravityInwardPull))
+            {
+                dblMineGravityInwardPull = Math.Max(0.0, dblMineGravityInwardPull);
+                return dblMineGravityInwardPull.ToString();
+            }
+
+            dblMineGravityInwardPull = 1.0;
+            return "1.0";
+        }
+
         internal void SetZoomToShip(Boolean strValue)
         {
             SaveData("ZoomToShip", strValue.ToString());
@@ -286,6 +391,144 @@ namespace AutoRoids.UserFormCode
             if (strValue.Length == 0 ||
                 strValue == "True") return true;
             return false;
+        }
+
+        internal void SetShowGravityLines(Boolean strValue)
+        {
+            SaveData("ShowGravityLines", strValue.ToString());
+        }
+
+        internal Boolean GetShowGravityLines()
+        {
+            string strValue = GetData("ShowGravityLines");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
+        internal void SetExplodeRepelRocks(Boolean strValue)
+        {
+            SaveData("ExplodeRepelRocks", strValue.ToString());
+        }
+
+        internal Boolean GetExplodeRepelRocks()
+        {
+            string strValue = GetData("ExplodeRepelRocks");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
+        internal void SetGravityAssist(Boolean strValue)
+        {
+            SaveData("GravityAssist", strValue.ToString());
+        }
+
+        internal Boolean GetGravityAssist()
+        {
+            string strValue = GetData("GravityAssist");
+
+            if (strValue.Length == 0 || strValue == "True") return true;
+            return false;
+        }
+
+        internal void SetRockCollisionTransferSpeed(Boolean strValue)
+        {
+            SaveData("RockCollisionTransferSpeed", strValue.ToString());
+        }
+
+        internal Boolean GetRockCollisionTransferSpeed()
+        {
+            string strValue = GetData("RockCollisionTransferSpeed");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
+        internal void SetRockSolidBounce(Boolean strValue)
+        {
+            SaveData("RockSolidBounce", strValue.ToString());
+        }
+
+        internal Boolean GetRockSolidBounce()
+        {
+            string strValue = GetData("RockSolidBounce");
+
+            if (strValue.Length == 0 || strValue == "True") return true;
+            return false;
+        }
+
+        internal void SetShipBounce(Boolean strValue)
+        {
+            SaveData("ShipBounce", strValue.ToString());
+        }
+
+        internal Boolean GetShipBounce()
+        {
+            string strValue = GetData("ShipBounce");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
+        internal void SetBulletBounce(Boolean strValue)
+        {
+            SaveData("BulletBounce", strValue.ToString());
+        }
+
+        internal Boolean GetBulletBounce()
+        {
+            string strValue = GetData("BulletBounce");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
+        internal void SetRockBorderBounce(Boolean strValue)
+        {
+            SaveData("RockBorderBounce", strValue.ToString());
+        }
+
+        internal Boolean GetRockBorderBounce()
+        {
+            string strValue = GetData("RockBorderBounce");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
+        internal void SetExplodeRepelStrength(string strValue)
+        {
+            SaveData("ExplodeRepelStrength", strValue);
+        }
+
+        internal string GetExplodeRepelStrength(out double dblExplodeRepelStrength)
+        {
+            string strValue = GetData("ExplodeRepelStrength");
+
+            if (double.TryParse(strValue, out dblExplodeRepelStrength))
+            {
+                dblExplodeRepelStrength = Math.Max(0.0, dblExplodeRepelStrength);
+                return dblExplodeRepelStrength.ToString();
+            }
+
+            dblExplodeRepelStrength = 1.0;
+            return "1.0";
+        }
+
+        internal void SetGravityProfile(string strValue)
+        {
+            SaveData("GravityProfile", strValue);
+        }
+
+        internal string GetGravityProfile()
+        {
+            string strValue = GetData("GravityProfile");
+
+            if (strValue == "Arcade" || strValue == "Balanced" || strValue == "HeavyGravity")
+                return strValue;
+
+            return "Balanced";
         }
 
         #region "Basic Code"
@@ -486,6 +729,7 @@ namespace AutoRoids.UserFormCode
                 }
             }
         }
+
         private string GetValue(string strKey, string myName)
         {
             RegistryKey gpKey = null;

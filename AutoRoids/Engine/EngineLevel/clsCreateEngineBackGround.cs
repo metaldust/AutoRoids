@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameBuild.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.Engine.EngineLevel
 {
@@ -72,10 +72,6 @@ namespace AutoRoids.Engine.EngineLevel
             List<int> lstColor = new List<int> { 3, 3 };
             List<String> lstLineType = new List<String> { "Continuous", "Continuous" };
             List<String> lstBlockName = new List<String> { "Outside", "Inside" };
-
- 
-
-
 
             for (int i = 0; i < 2; i++)
             {

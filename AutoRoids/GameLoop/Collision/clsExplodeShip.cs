@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
@@ -8,6 +6,9 @@ using AutoRoids.CustomClass.Game;
 using AutoRoids.Engine.EngineUpdate;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameLoop.Movement;
+using AutoRoids.Gravity;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Collision
 {
@@ -16,6 +17,9 @@ namespace AutoRoids.GameLoop.Collision
         private static List<List<Point2d>> _lstLstMyLine = new List<List<Point2d>>();
         private static readonly List<Double> _lstRotation = new List<double>();
         private static readonly List<Double> _lstOffset = new List<double>();
+        private static double _dblDriftX;
+        private static double _dblDriftY;
+        private readonly clsGravityExplode _clsGravityExplode = new clsGravityExplode();
 
         internal void ExplodeShip(Transaction acTrans)
         {
@@ -32,12 +36,20 @@ namespace AutoRoids.GameLoop.Collision
             int intCount = engineShip.intExplode;
 
             if (intCount == 0)
+            {
                 _lstLstMyLine = SetRandomValues(engineShip);
+                CaptureShipDrift();
+            }
 
             if (intCount < 255 || clsCenterCollision.CheckIsCollision())
             {
                 for (int i = 0; i < _lstLstMyLine.Count; i++)
+                {
                     _lstLstMyLine[i] = Rotate(_lstLstMyLine[i], ptOrigin, _lstOffset[i], _lstRotation[i]);
+                    ApplyDrift(_lstLstMyLine[i]);
+                }
+
+                DecayDrift();
 
                 CreateShipDebris(_lstLstMyLine);
 
@@ -57,7 +69,29 @@ namespace AutoRoids.GameLoop.Collision
 
                 if (clsUpdatePlayer.RemovePlayer(acTrans))
                     StaticRock.engineScore.bolReset = true;
+
+                _dblDriftX = 0.0;
+                _dblDriftY = 0.0;
             }
+        }
+
+        private void CaptureShipDrift()
+        {
+            Point2d ptDrift = _clsGravityExplode.GetShipExplodeDrift();
+
+            _dblDriftX = ptDrift.X;
+            _dblDriftY = ptDrift.Y;
+        }
+
+        private void ApplyDrift(List<Point2d> lstMyLine)
+        {
+            for (int i = 0; i < lstMyLine.Count; i++)
+                lstMyLine[i] = new Point2d(lstMyLine[i].X + _dblDriftX, lstMyLine[i].Y + _dblDriftY);
+        }
+
+        private void DecayDrift()
+        {
+            _clsGravityExplode.DecayDebrisDrift(ref _dblDriftX, ref _dblDriftY);
         }
 
         private void CreateShipDebris(List<List<Point2d>> lstLstMyLine)
@@ -71,7 +105,6 @@ namespace AutoRoids.GameLoop.Collision
 
             StaticRock.lstShipDebris.Add(new EngineShipDebris(lstGameLine, 3, 1));
         }
-
 
         private List<List<Point2d>> SetRandomValues(EngineShip engineShip)
         {
@@ -122,7 +155,7 @@ namespace AutoRoids.GameLoop.Collision
         private void RotatePoints(ref Point2d start, ref Point2d end, Point2d midPoint, double angleInDegrees)
         {
             angleInDegrees = angleInDegrees.ToRadians();
-        
+
             // Create a 2D rotation matrix around the midpoint
             Matrix3d rotationMatrix = Matrix3d.Rotation(angleInDegrees, Vector3d.ZAxis, midPoint.ToPoint3d());
 

@@ -6,4 +6,12 @@
         Medium,
         Large
     }
+
+    internal enum enumType
+    {
+        Rock,
+        Mine,
+        Base,
+        UFO
+    }
 }

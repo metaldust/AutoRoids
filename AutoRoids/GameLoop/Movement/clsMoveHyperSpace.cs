@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameLoop.Timers;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Movement
 {

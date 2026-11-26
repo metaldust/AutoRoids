@@ -1,13 +1,17 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
-using AutoRoids.UserFormCode;
-using System;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Threading;
+using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.Common.Static;
+using AutoRoids.CustomClass.Engine;
 using AutoRoids.Engine.EngineLevel;
 using AutoRoids.Engine.EngineUpdate;
 using AutoRoids.GameLoop.Timers;
+using AutoRoids.UserFormCode;
+using System;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Threading;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.UserForm
@@ -17,6 +21,15 @@ namespace AutoRoids.UserForm
     /// </summary>
     public partial class xmlAutoRoids : UserControl
     {
+        private readonly clsUpdateLoop _clsUpdateLoop = new clsUpdateLoop();
+        private readonly Stopwatch _stopWatchFrame = new Stopwatch();
+        private readonly Stopwatch _stopWatchFpsWindow = new Stopwatch();
+        private readonly Stopwatch _stopWatchBorderFlash = new Stopwatch();
+        private double _dblFpsFrameMsTotal;
+        private int _intFpsFrameCount;
+        private bool _bolBorderFlashActive;
+        private int _intBorderFlashToggleCount;
+
         public xmlAutoRoids()
         {
             InitializeComponent();
@@ -35,6 +48,7 @@ namespace AutoRoids.UserForm
 
             Application.Idle += OnIdle;
             StartDispatch();
+            _stopWatchFpsWindow.Start();
 
             bolIsInitalized = true;
         }
@@ -54,13 +68,20 @@ namespace AutoRoids.UserForm
                     if (StaticRock.strDrawing == acDoc.Name &&
                         this.btnStop.Content.ToString() == "Pause" &&
                         StaticRock.lstEngineRock != null)
+                    {
+                        // _stopWatchFrame.Restart();
                         LoopRock();
+                        _stopWatchFrame.Stop();
+
+                        UpdateFps(_stopWatchFrame.Elapsed.TotalMilliseconds);
+                    }
                 }
                 else
                 {
                     this.btnStop.Content = "Continue";
                 }
             }
+            _stopWatchFrame.Restart();
         }
 
         internal void RunReset()
@@ -78,7 +99,7 @@ namespace AutoRoids.UserForm
 
         private void LoopRock()
         {
-            if (StaticRock.lstEngineRock.Count > 0)
+            if (StaticRock.lstEngineRock.Count > 0 || StaticRock.lstBullets.Count > 0)
                 Gameloop();
             else
             {
@@ -90,11 +111,17 @@ namespace AutoRoids.UserForm
                 else
                 {
                     // Wait 2 seconds to restart game
-                    if (2000 < GetRestartTime())
+                    if (100 < GetRestartTime())
                     {
-                        bolInRestart = false;
-                        bolReset = false;
-                        this.bolRestartButtonPressed = true;
+                        if (!_bolBorderFlashActive)
+                            StartBorderFlash();
+
+                        if (ProcessBorderFlash())
+                        {
+                            bolInRestart = false;
+                            bolReset = false;
+                            this.bolRestartButtonPressed = true;
+                        }
                     }
                     else
                         Gameloop();
@@ -114,9 +141,24 @@ namespace AutoRoids.UserForm
             clsReg.GetIdleDelay(out int intIdleDelay);
 
             int intElapsed = GetIdleTime();
+            _clsUpdateLoop.GameLoop(intElapsed, intIdleDelay);
+        }
 
-            clsUpdateLoop clsUpdateLoop = new clsUpdateLoop();
-            clsUpdateLoop.GameLoop(intElapsed, intIdleDelay);
+        private void UpdateFps(double dblFrameMs)
+        {
+            _dblFpsFrameMsTotal += dblFrameMs;
+            _intFpsFrameCount++;
+
+            if (_stopWatchFpsWindow.ElapsedMilliseconds >= 1000)
+            {
+                double dblAvgFrameMs = _intFpsFrameCount > 0 ? (_dblFpsFrameMsTotal / _intFpsFrameCount) : 0.0;
+                double dblFps = dblAvgFrameMs > 0.0 ? (1000.0 / dblAvgFrameMs) : 0.0;
+                txtFrameRate.Text = dblFps.ToString("0.0");
+
+                _dblFpsFrameMsTotal = 0.0;
+                _intFpsFrameCount = 0;
+                _stopWatchFpsWindow.Restart();
+            }
         }
 
         private void btnReset_Click(object sender, RoutedEventArgs e)
@@ -124,8 +166,82 @@ namespace AutoRoids.UserForm
             Document acDoc = Application.DocumentManager.MdiActiveDocument;
             StaticRock.strDrawing = acDoc.Name;
 
+            ResetBorderFlashState(true);
+
             bolReset = true;
             bolRestartButtonPressed = true;
+        }
+
+        private void StartBorderFlash()
+        {
+            _bolBorderFlashActive = true;
+            _intBorderFlashToggleCount = 0;
+            _stopWatchBorderFlash.Restart();
+        }
+
+        private bool ProcessBorderFlash()
+        {
+            if (!_bolBorderFlashActive)
+                return false;
+
+            if (_stopWatchBorderFlash.ElapsedMilliseconds < 250)
+                return false;
+
+            bool bolVisible = _intBorderFlashToggleCount % 2 != 0;
+            SetGameBorderVisible(bolVisible);
+
+            _intBorderFlashToggleCount++;
+            _stopWatchBorderFlash.Restart();
+
+            if (_intBorderFlashToggleCount >= 8)
+            {
+                ResetBorderFlashState(true);
+                return true;
+            }
+
+            return false;
+        }
+
+        private void ResetBorderFlashState(bool bolBorderVisible)
+        {
+            _bolBorderFlashActive = false;
+            _intBorderFlashToggleCount = 0;
+            _stopWatchBorderFlash.Reset();
+            SetGameBorderVisible(bolBorderVisible);
+        }
+
+        private void SetGameBorderVisible(bool bolVisible)
+        {
+            EngineBackGround engineBackGround = StaticRock.engineBackGround;
+            if (engineBackGround == null || engineBackGround.lstBlkRef == null || engineBackGround.lstBlkRef.Count < 2)
+                return;
+
+            Document acDoc = Application.DocumentManager.MdiActiveDocument;
+            if (acDoc == null)
+                return;
+
+            Database acDb = acDoc.Database;
+
+            using (DocumentLock @lock = acDoc.LockDocument())
+            using (Transaction acTrans = acDb.TransactionManager.StartTransaction())
+            {
+                int intStart = Math.Max(0, engineBackGround.lstBlkRef.Count - 2);
+
+                for (int i = intStart; i < engineBackGround.lstBlkRef.Count; i++)
+                {
+                    BlockReference acBlkRef = engineBackGround.lstBlkRef[i];
+                    if (acBlkRef.ObjectId.IsValid && !acBlkRef.ObjectId.IsErased)
+                    {
+                        BlockReference acBorder = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
+                        if (acBorder != null)
+                            acBorder.Visible = bolVisible;
+                    }
+                }
+
+                acTrans.Commit();
+            }
+
+            Autodesk.AutoCAD.ApplicationServices.Application.UpdateScreen();
         }
 
         private void btnStop_Click(object sender, RoutedEventArgs e)
@@ -140,6 +256,25 @@ namespace AutoRoids.UserForm
         {
             clsTextInput clsTextInput = new clsTextInput();
             clsTextInput.UpdateChecked(bolIsInitalized, sender);
+        }
+
+        private void cmbGravityProfile_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!bolIsInitalized)
+                return;
+
+            ComboBox combo = sender as ComboBox;
+            if (combo?.SelectedItem is ComboBoxItem item)
+            {
+                string strProfile = item.Content?.ToString() ?? "Balanced";
+
+                clsReg clsReg = new clsReg();
+                clsReg.SetGravityProfile(strProfile);
+
+                StaticRock.strGravityProfile = strProfile;
+            }
+
+            Keyboard.ClearFocus();
         }
 
         public void StartDispatch()

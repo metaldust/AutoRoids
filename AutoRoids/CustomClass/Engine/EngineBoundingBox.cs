@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using AutoRoids.CustomClass.Game;
+﻿using AutoRoids.CustomClass.Game;
+using System.Collections.Generic;
 
 namespace AutoRoids.CustomClass.Engine
 {
@@ -11,7 +11,7 @@ namespace AutoRoids.CustomClass.Engine
         internal EngineBoundingBox(List<GameLine> lstLine, int intColor)
         {
             this.lstLine = lstLine;
-            this.intColor = intColor;   
+            this.intColor = intColor;
         }
     }
 }

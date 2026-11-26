@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using AutoRoids.Common.Enum;
+﻿using AutoRoids.Common.Enum;
 using AutoRoids.GameLoop.Timers;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Movement
 {

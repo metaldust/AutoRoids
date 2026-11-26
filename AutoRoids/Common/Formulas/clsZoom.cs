@@ -1,5 +1,4 @@
-﻿using System;
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
@@ -9,6 +8,7 @@ namespace AutoRoids.Common.Formulas
 {
     internal class clsZoom
     {
+        // Centers current view on a given world point.
         public void ZoomToPoint(Point3d pt)
         {
             Document acDoc = Application.DocumentManager.MdiActiveDocument;
@@ -25,22 +25,6 @@ namespace AutoRoids.Common.Formulas
                     acEd.CurrentUserCoordinateSystem;
                 var center = pt.TransformBy(UCS2DCS);
                 view.CenterPoint = new Point2d(center.X, center.Y);
-                acEd.SetCurrentView(view);
-            }
-        }
-
-        public void ZoomScale()
-        {
-            Double dblScale = 3;
-            Document acDoc = Application.DocumentManager.MdiActiveDocument;
-            Database acDb = acDoc.Database;
-
-            Editor acEd = acDoc.Editor;
-
-            using (ViewTableRecord view = acEd.GetCurrentView())
-            {
-                view.Width /= dblScale;
-                view.Height /= dblScale;
                 acEd.SetCurrentView(view);
             }
         }
