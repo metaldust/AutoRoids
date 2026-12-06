@@ -1,5 +1,6 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.Geometry;
@@ -59,6 +60,25 @@ namespace AutoRoids.Engine.EngineLevel
                                                    lstLstOriginalShield,
                                                    lstRotationShield,
                                                    dblScale, dblDistance);
+
+            Point3d ptStart = EngineShip.ptBlockOrigin.ToPoint3d();
+            double dblStartRotation = EngineShip.dblCurrentRotation.ToRadians();
+
+            for (int i = 0; i < EngineShip.lstBlkRefShip.Count; i++)
+            {
+                EngineShip.lstBlkRefShip[i].Position = ptStart;
+                EngineShip.lstBlkRefShip[i].Rotation = dblStartRotation;
+            }
+
+            for (int i = 0; i < EngineShip.lstBlkRefShield.Count; i++)
+            {
+                EngineShip.lstBlkRefShield[i].Position = ptStart;
+                EngineShip.lstBlkRefShield[i].Rotation = dblStartRotation;
+            }
+
+            clsUpdateMatrix clsUpdateMatrix = new clsUpdateMatrix();
+            clsUpdateMatrix.UpdateMatrix(ref EngineShip);
+
             return EngineShip;
         }
 

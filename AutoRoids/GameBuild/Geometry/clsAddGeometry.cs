@@ -119,6 +119,8 @@ namespace AutoRoids.GameBuild.Geometry
             return acPoint;
         }
 
+
+
         internal Polyline AddPolygon(Transaction acTrans, Database acDb,
                                      Point2d ptCenter, int intSides, double dblRadius,
                                      int intColor, double dblWidth,
@@ -129,6 +131,18 @@ namespace AutoRoids.GameBuild.Geometry
             lstPoint = GetPolygonPoints(ptCenter, intSides, dblRadius, dblStartAngleDegrees);
 
             return AddPolyLine(acTrans, acDb, lstPoint, intColor, dblWidth, strLineType, true);
+        }
+
+        internal Polyline AddRectangle(Transaction acTrans, Database acDb,
+                                       Point2d ptCenter, double dblWidth, double dblHeight,
+                                       int intColor, double dblLineWidth,
+                                       string strLineType,
+                                       double dblStartAngleDegrees,
+                                       out List<Point2d> lstPoint)
+        {
+            lstPoint = GetRectanglePoints(ptCenter, dblWidth, dblHeight, dblStartAngleDegrees);
+
+            return AddPolyLine(acTrans, acDb, lstPoint, intColor, dblLineWidth, strLineType, true);
         }
 
         internal List<Point2d> GetPolygonPoints(Point2d ptCenter, int intSides, double dblRadius, double dblStartAngleDegrees)
@@ -142,6 +156,40 @@ namespace AutoRoids.GameBuild.Geometry
                 double dblX = ptCenter.X + (Math.Cos(dblAngle) * dblRadius);
                 double dblY = ptCenter.Y + (Math.Sin(dblAngle) * dblRadius);
                 lstPoint.Add(new Point2d(dblX, dblY));
+            }
+
+            return lstPoint;
+        }
+
+        internal List<Point2d> GetRectanglePoints(Point2d ptCenter, double dblWidth, double dblheight, double dblStartAngleDegrees)
+        {
+            double dblHalfWidth = dblWidth / 2.0;
+            double dblHalfHeight = dblheight / 2.0;
+
+            List<Point2d> lstPoint = new List<Point2d>
+            {
+                new Point2d(ptCenter.X - dblHalfWidth, ptCenter.Y - dblHalfHeight),
+                new Point2d(ptCenter.X + dblHalfWidth, ptCenter.Y - dblHalfHeight),
+                new Point2d(ptCenter.X + dblHalfWidth, ptCenter.Y + dblHalfHeight),
+                new Point2d(ptCenter.X - dblHalfWidth, ptCenter.Y + dblHalfHeight)
+            };
+
+            if (Math.Abs(dblStartAngleDegrees) <= 0.0000001)
+                return lstPoint;
+
+            double dblAngle = dblStartAngleDegrees.ToRadians();
+            double dblCos = Math.Cos(dblAngle);
+            double dblSin = Math.Sin(dblAngle);
+
+            for (int i = 0; i < lstPoint.Count; i++)
+            {
+                double dx = lstPoint[i].X - ptCenter.X;
+                double dy = lstPoint[i].Y - ptCenter.Y;
+
+                double rx = (dx * dblCos) - (dy * dblSin);
+                double ry = (dx * dblSin) + (dy * dblCos);
+
+                lstPoint[i] = new Point2d(ptCenter.X + rx, ptCenter.Y + ry);
             }
 
             return lstPoint;

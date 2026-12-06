@@ -2,6 +2,7 @@
 using Autodesk.AutoCAD.Windows;
 using AutoRoids.UserForm;
 using AutoRoids.UserFormCode;
+using AutoRoids.Common.Storage;
 using System;
 using System.Drawing;
 
@@ -34,12 +35,12 @@ namespace AutoRoids.UserFormCode
                             | Autodesk.AutoCAD.Windows.PaletteSetStyles.Snappable;
 
                 xmlAutoRoids xmlAutoRoids = new xmlAutoRoids();
-                xmlProjectManager xmlProjectManager = new xmlProjectManager();
+               //  xmlProjectManager xmlProjectManager = new xmlProjectManager();
 
                 _ps.MinimumSize = new Size(intWidth, intHeight);
 
                 _ps.AddVisual("AutoRoids", xmlAutoRoids);
-                _ps.AddVisual("Project", xmlProjectManager);
+               // _ps.AddVisual("Project", xmlProjectManager);
 
                 _ps.RecalculateDockSiteLayout();
 

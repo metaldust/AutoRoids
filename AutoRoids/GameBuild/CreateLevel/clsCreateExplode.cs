@@ -2,8 +2,8 @@
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
-using AutoRoids.CustomClass.Engine;
-using AutoRoids.UserFormCode;
+using AutoRoids.CustomClass.Engine; 
+using AutoRoids.Common.Storage;
 using System;
 using System.Collections.Generic;
 
@@ -11,24 +11,51 @@ namespace AutoRoids.GameBuild.CreateLevel
 {
     internal class clsCreateExplode
     {
+        private const int intDefaultExplodeBurstCount = 8;
+        private const int intMaxExplosionsPerEvent = 6;
+        private const int intLowerActiveExplosionsLimit = 50;
+        private const int intUpperActiveExplosionsLimit = 100;
+
         internal void AddExplode(Point2d ptOrigin, double dblScale, int intColor)
+        {
+            AddExplode(ptOrigin, dblScale, intColor, 0.0);
+        }
+
+        internal void AddExplode(Point2d ptOrigin, double dblScale, int intColor, double dblBaseAngle)
         {
             if (StaticRock.lstExplode == null)
                 StaticRock.lstExplode = new List<EngineExplode>();
 
-            List<Double> lstDirection = new List<double>();
+            int intActiveExplosions = StaticRock.lstExplode.Count;
+            int intPerEventLimit = GetPerEventExplosionLimit(intActiveExplosions);
 
-            int intCount = 8;
+            int intCount = Math.Min(intDefaultExplodeBurstCount, intPerEventLimit);
+            if (intCount <= 0)
+                return;
+
             double dblAngle = 360.0 / intCount;
             for (int i = 0; i < intCount; i++)
-                lstDirection.Add(i * dblAngle);
-
-            for (int i = 0; i < lstDirection.Count; i++)
             {
-                EngineExplode engineExplode = new EngineExplode(ptOrigin, lstDirection[i], dblScale, intColor);
+                double dblDirection = (dblBaseAngle + (i * dblAngle)).NormalizeAngle();
+                EngineExplode engineExplode = new EngineExplode(ptOrigin, dblDirection, dblScale, intColor);
 
                 StaticRock.lstExplode.Add(engineExplode);
             }
+        }
+
+        private int GetPerEventExplosionLimit(int intActiveExplosions)
+        {
+            if (intActiveExplosions > intUpperActiveExplosionsLimit)
+                return 0;
+
+            if (intActiveExplosions < intLowerActiveExplosionsLimit)
+                return intMaxExplosionsPerEvent;
+
+            int intTransitionRange = (intUpperActiveExplosionsLimit - intLowerActiveExplosionsLimit) + 1;
+            int intStepWidth = Math.Max(1, (int)Math.Ceiling((double)intTransitionRange / intMaxExplosionsPerEvent));
+            int intReduction = (intActiveExplosions - intLowerActiveExplosionsLimit) / intStepWidth;
+
+            return Math.Max(1, intMaxExplosionsPerEvent - intReduction);
         }
 
         internal static double dblRotateAngle = 0;
@@ -79,7 +106,7 @@ namespace AutoRoids.GameBuild.CreateLevel
                 enumSize == enumSize.Medium)
             {
                 enumType = enumType.Mine;
-                intCount = 6;
+                intCount = random.GetInt(6, 10);
                 intColorIndex = 1;
             }
             List<double> lstDirection = new List<double>();

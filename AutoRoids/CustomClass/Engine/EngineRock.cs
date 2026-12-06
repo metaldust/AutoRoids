@@ -42,7 +42,8 @@ namespace AutoRoids.CustomClass.Engine
         internal EngineRock(BlockReference acBlkRef, String strBlockName, Point2d ptBlockOrigin,
                             double dblCurrentRotation, double dblScale,
                             double dblVector, double dblRotation, double dblDistance,
-                            List<Point2d> lstCollision, enumSize enumSize, enumType enumType, int intColorIndex, Polyline acPline)
+                            List<Point2d> lstCollision, enumSize enumSize, enumType enumType, 
+                            int intColorIndex, Polyline acPline)
         {
             this.acBlkRef = acBlkRef;
             this.strBlockName = strBlockName;

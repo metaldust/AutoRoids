@@ -6,6 +6,7 @@ namespace AutoRoids.CustomClass.Engine
     internal class EngineBullet
     {
         internal Point2d ptOrigin;
+        internal Point2d ptPrevious;
         internal double dblAngle;
         internal double dblDistance;
         internal double dblTraveled;
@@ -16,6 +17,7 @@ namespace AutoRoids.CustomClass.Engine
                               double dblAngle)
         {
             this.ptOrigin = ptOrigin;
+            this.ptPrevious = ptOrigin;
             this.dblAngle = dblAngle;
             this.dblMaxTravel = StaticRock.dblBulletMaxTravel;
         }

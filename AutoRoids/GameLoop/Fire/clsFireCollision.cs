@@ -44,6 +44,15 @@ namespace AutoRoids.GameLoop.Fire
             return ((long)j << 32) | (uint)i;
         }
 
+        private static List<enumType> GetTransferSpeedExcludedTypes()
+        {
+            return new List<enumType>
+            {
+                enumType.Base,
+                enumType.Mine
+            };
+        }
+
         private static bool TryGetRockBounds(EngineRock rock, out double left, out double right, out double bottom, out double top)
         {
             left = 0;
@@ -86,6 +95,111 @@ namespace AutoRoids.GameLoop.Fire
         private static bool HasBox(List<Point2d> lstBox)
         {
             return lstBox != null && lstBox.Count >= 4;
+        }
+
+        private static bool IsMineCollisionDisabled(EngineRock engineRock)
+        {
+            return !StaticRock.bolMineCollision && engineRock.enumType == enumType.Mine;
+        }
+
+        private static bool IsPairCollisionEnabled(EngineRock rock1, EngineRock rock2)
+        {
+            bool bolMine1 = rock1.enumType == enumType.Mine;
+            bool bolMine2 = rock2.enumType == enumType.Mine;
+
+            if (bolMine1 && bolMine2)
+                return StaticRock.bolMineCollision;
+
+            if (bolMine1 || bolMine2)
+                return StaticRock.bolRockSolidBounce && StaticRock.bolMineCollision;
+
+            return StaticRock.bolRockSolidBounce;
+        }
+
+        private void BounceShipFromObstacle(EngineShip engineShip, EngineRock engineRock)
+        {
+            Point2d ptShip = engineShip.ptBlockOrigin;
+
+            double nx = 0.0;
+            double ny = 0.0;
+
+            if (TryGetRockBounds(engineRock, out double left, out double right, out double bottom, out double top) &&
+                engineShip.lstLstBoundingBoxShip != null &&
+                engineShip.lstLstBoundingBoxShip.Count > 0 &&
+                HasBox(engineShip.lstLstBoundingBoxShip[0]))
+            {
+                List<Point2d> lstShipBox = engineShip.lstLstBoundingBoxShip[0];
+
+                double shipLeft = lstShipBox[0].X;
+                double shipRight = lstShipBox[1].X;
+                double shipBottom = lstShipBox[0].Y;
+                double shipTop = lstShipBox[3].Y;
+
+                double overlapX = Math.Min(shipRight - left, right - shipLeft);
+                double overlapY = Math.Min(shipTop - bottom, top - shipBottom);
+
+                double rockCenterX = (left + right) * 0.5;
+                double rockCenterY = (bottom + top) * 0.5;
+
+                double shipHalfWidth = Math.Max(1.0, (shipRight - shipLeft) * 0.5);
+                double shipHalfHeight = Math.Max(1.0, (shipTop - shipBottom) * 0.5);
+
+                const double dblPushPadding = 8.0;
+
+                if (overlapX <= overlapY)
+                {
+                    if (ptShip.X < rockCenterX)
+                    {
+                        nx = -1.0;
+                        ny = 0.0;
+                        ptShip = new Point2d(left - shipHalfWidth - dblPushPadding, ptShip.Y);
+                    }
+                    else
+                    {
+                        nx = 1.0;
+                        ny = 0.0;
+                        ptShip = new Point2d(right + shipHalfWidth + dblPushPadding, ptShip.Y);
+                    }
+                }
+                else
+                {
+                    if (ptShip.Y < rockCenterY)
+                    {
+                        nx = 0.0;
+                        ny = -1.0;
+                        ptShip = new Point2d(ptShip.X, bottom - shipHalfHeight - dblPushPadding);
+                    }
+                    else
+                    {
+                        nx = 0.0;
+                        ny = 1.0;
+                        ptShip = new Point2d(ptShip.X, top + shipHalfHeight + dblPushPadding);
+                    }
+                }
+            }
+            else
+            {
+                double dblAngleAway = engineRock.ptBlockOrigin.GetAngle(ptShip);
+                nx = Math.Cos(dblAngleAway.ToRadians());
+                ny = Math.Sin(dblAngleAway.ToRadians());
+            }
+
+            double vx = Math.Sin(clsMoveShip.dblLocalAngle);
+            double vy = -Math.Cos(clsMoveShip.dblLocalAngle);
+            double dot = (vx * nx) + (vy * ny);
+
+            if (dot < 0.0)
+            {
+                vx = vx - (2.0 * dot * nx);
+                vy = vy - (2.0 * dot * ny);
+            }
+
+            clsMoveShip.dblLocalAngle = Math.Atan2(vx, -vy);
+            clsMoveShip.dblVelocity = Math.Max(clsMoveShip.dblVelocity, 0.05);
+            engineShip.ptBlockOrigin = ptShip;
+
+            if (StaticRock.bolShipRedirect)
+                engineShip.dblCurrentRotation = (clsMoveShip.dblLocalAngle.ToDegrees() - 90.0).NormalizeAngle();
         }
 
         private static bool IsPointInBoundingBox(Point2d pt, List<Point2d> lstBox)
@@ -174,6 +288,9 @@ namespace AutoRoids.GameLoop.Fire
                 if (rock2.bolExploded)
                     continue;
 
+                if (!IsPairCollisionEnabled(rock1, rock2))
+                    continue;
+
                 if (!BoundingBoxesOverlap(rock1.lstBoundingBox, rock2.lstBoundingBox))
                     continue;
 
@@ -207,6 +324,9 @@ namespace AutoRoids.GameLoop.Fire
                 EngineRock rock2 = lstEngineRock[j];
 
                 if (rock1.bolExploded || rock2.bolExploded)
+                    continue;
+
+                if (!IsPairCollisionEnabled(rock1, rock2))
                     continue;
 
                 if (!BoundingBoxesOverlap(rock1.lstBoundingBox, rock2.lstBoundingBox))
@@ -298,6 +418,14 @@ namespace AutoRoids.GameLoop.Fire
 
             Point2d pt1 = rock1.ptBlockOrigin;
             Point2d pt2 = rock2.ptBlockOrigin;
+            bool bolRock1Static = rock1.enumType == enumType.Base || rock1.enumType == enumType.Solid;
+            bool bolRock2Static = rock2.enumType == enumType.Base || rock2.enumType == enumType.Solid;
+
+            double overlapX = Math.Min(right1, right2) - Math.Max(left1, left2);
+            double overlapY = Math.Min(top1, top2) - Math.Max(bottom1, bottom2);
+
+            if (overlapX <= 0.0 || overlapY <= 0.0)
+                return false;
 
             double dblRadius1 = Math.Max(right1 - left1, top1 - bottom1) * 0.5;
             double dblRadius2 = Math.Max(right2 - left2, top2 - bottom2) * 0.5;
@@ -307,14 +435,26 @@ namespace AutoRoids.GameLoop.Fire
             double dy = pt2.Y - pt1.Y;
             double distSq = (dx * dx) + (dy * dy);
 
-            if (distSq > dblMinDistance * dblMinDistance)
-                return false;
-
             double dist = Math.Sqrt(distSq);
             double nx;
             double ny;
 
-            if (dist > 0.0001)
+            if ((bolRock1Static || bolRock2Static) && dist > 0.0001)
+            {
+                // For static-vs-dynamic contacts, resolve along the minimum AABB overlap axis
+                // to avoid delayed response and deep penetration before separation.
+                if (overlapX <= overlapY)
+                {
+                    nx = dx >= 0.0 ? 1.0 : -1.0;
+                    ny = 0.0;
+                }
+                else
+                {
+                    nx = 0.0;
+                    ny = dy >= 0.0 ? 1.0 : -1.0;
+                }
+            }
+            else if (dist > 0.0001)
             {
                 nx = dx / dist;
                 ny = dy / dist;
@@ -342,31 +482,104 @@ namespace AutoRoids.GameLoop.Fire
             bool bolCanReflect = bolAllowReflection || overlap > dblForceReflectOverlap;
             if (bolCanReflect && relNx > 0.0)
             {
-                // Wall-style reflection for each rock around the collision normal.
-                double dot1 = (v1x * nx) + (v1y * ny);
-                double dot2 = (v2x * nx) + (v2y * ny);
+                if (bolRock1Static && !bolRock2Static)
+                {
+                    double dot2 = (v2x * nx) + (v2y * ny);
+                    v2x = v2x - (2.0 * dot2 * nx);
+                    v2y = v2y - (2.0 * dot2 * ny);
+                    bolReflected = true;
+                }
+                else if (bolRock2Static && !bolRock1Static)
+                {
+                    double dot1 = (v1x * nx) + (v1y * ny);
+                    v1x = v1x - (2.0 * dot1 * nx);
+                    v1y = v1y - (2.0 * dot1 * ny);
+                    bolReflected = true;
+                }
+                else if (!bolRock1Static && !bolRock2Static)
+                {
+                    // Wall-style reflection for each rock around the collision normal.
+                    double dot1 = (v1x * nx) + (v1y * ny);
+                    double dot2 = (v2x * nx) + (v2y * ny);
 
-                v1x = v1x - (2.0 * dot1 * nx);
-                v1y = v1y - (2.0 * dot1 * ny);
+                    v1x = v1x - (2.0 * dot1 * nx);
+                    v1y = v1y - (2.0 * dot1 * ny);
 
-                v2x = v2x - (2.0 * dot2 * nx);
-                v2y = v2y - (2.0 * dot2 * ny);
-                bolReflected = true;
+                    v2x = v2x - (2.0 * dot2 * nx);
+                    v2y = v2y - (2.0 * dot2 * ny);
+                    bolReflected = true;
+                }
             }
 
             if (overlap > 0)
             {
                 const double dblSeparationPadding = 0.02;
-                double separation = (overlap * 0.5) + dblSeparationPadding;
 
-                rock1.ptBlockOrigin = new Point2d(pt1.X - (nx * separation), pt1.Y - (ny * separation));
-                rock2.ptBlockOrigin = new Point2d(pt2.X + (nx * separation), pt2.Y + (ny * separation));
+                if (bolRock1Static && !bolRock2Static)
+                {
+                    // Use AABB overlap for static-vs-dynamic resolution to avoid oversized circle-based jumps.
+                    if (overlapX > 0 && overlapY > 0)
+                    {
+                        if (overlapX <= overlapY)
+                        {
+                            double dir = pt2.X >= pt1.X ? 1.0 : -1.0;
+                            rock2.ptBlockOrigin = new Point2d(pt2.X + (dir * (overlapX + dblSeparationPadding)), pt2.Y);
+                        }
+                        else
+                        {
+                            double dir = pt2.Y >= pt1.Y ? 1.0 : -1.0;
+                            rock2.ptBlockOrigin = new Point2d(pt2.X, pt2.Y + (dir * (overlapY + dblSeparationPadding)));
+                        }
+                    }
+                    else
+                    {
+                        double separation = overlap + dblSeparationPadding;
+                        rock2.ptBlockOrigin = new Point2d(pt2.X + (nx * separation), pt2.Y + (ny * separation));
+                    }
+                }
+                else if (bolRock2Static && !bolRock1Static)
+                {
+                    // Use AABB overlap for static-vs-dynamic resolution to avoid oversized circle-based jumps.
+                    if (overlapX > 0 && overlapY > 0)
+                    {
+                        if (overlapX <= overlapY)
+                        {
+                            double dir = pt1.X >= pt2.X ? 1.0 : -1.0;
+                            rock1.ptBlockOrigin = new Point2d(pt1.X + (dir * (overlapX + dblSeparationPadding)), pt1.Y);
+                        }
+                        else
+                        {
+                            double dir = pt1.Y >= pt2.Y ? 1.0 : -1.0;
+                            rock1.ptBlockOrigin = new Point2d(pt1.X, pt1.Y + (dir * (overlapY + dblSeparationPadding)));
+                        }
+                    }
+                    else
+                    {
+                        double separation = overlap + dblSeparationPadding;
+                        rock1.ptBlockOrigin = new Point2d(pt1.X - (nx * separation), pt1.Y - (ny * separation));
+                    }
+                }
+                else if (!bolRock1Static && !bolRock2Static)
+                {
+                    double separation = (overlap * 0.5) + dblSeparationPadding;
+                    rock1.ptBlockOrigin = new Point2d(pt1.X - (nx * separation), pt1.Y - (ny * separation));
+                    rock2.ptBlockOrigin = new Point2d(pt2.X + (nx * separation), pt2.Y + (ny * separation));
+                }
             }
 
             rock1.dblDistance = Math.Sqrt((v1x * v1x) + (v1y * v1y));
             rock2.dblDistance = Math.Sqrt((v2x * v2x) + (v2y * v2y));
 
-            if (StaticRock.bolRockCollisionTransferSpeed && bolReflected)
+            const double dblMinTransferSpeed = 0.000001;
+            List<enumType> lstExcludedTransferTypes = GetTransferSpeedExcludedTypes();
+            bool bolExcludeTransfer = lstExcludedTransferTypes.Contains(rock1.enumType) ||
+                                      lstExcludedTransferTypes.Contains(rock2.enumType);
+
+            if (StaticRock.bolRockCollisionTransferSpeed &&
+                !bolExcludeTransfer &&
+                bolReflected &&
+                dblPreSpeed1 > dblMinTransferSpeed &&
+                dblPreSpeed2 > dblMinTransferSpeed)
             {
                 double dblSpeed1 = dblPreSpeed1;
                 double dblSpeed2 = dblPreSpeed2;
@@ -401,15 +614,34 @@ namespace AutoRoids.GameLoop.Fire
                 if (relAfter > -dblMinSeparatingNormalSpeed)
                 {
                     double adjust = (relAfter + dblMinSeparatingNormalSpeed) * 0.5;
-                    v1x -= nx * adjust;
-                    v1y -= ny * adjust;
-                    v2x += nx * adjust;
-                    v2y += ny * adjust;
+                    if (bolRock1Static && !bolRock2Static)
+                    {
+                        v2x += nx * (adjust * 2.0);
+                        v2y += ny * (adjust * 2.0);
+                    }
+                    else if (bolRock2Static && !bolRock1Static)
+                    {
+                        v1x -= nx * (adjust * 2.0);
+                        v1y -= ny * (adjust * 2.0);
+                    }
+                    else if (!bolRock1Static && !bolRock2Static)
+                    {
+                        v1x -= nx * adjust;
+                        v1y -= ny * adjust;
+                        v2x += nx * adjust;
+                        v2y += ny * adjust;
+                    }
                 }
             }
 
             rock1.dblDistance = Math.Sqrt((v1x * v1x) + (v1y * v1y));
             rock2.dblDistance = Math.Sqrt((v2x * v2x) + (v2y * v2y));
+
+            if (bolRock1Static)
+                rock1.dblDistance = 0;
+
+            if (bolRock2Static)
+                rock2.dblDistance = 0;
 
             if (rock1.dblDistance > 0.000001)
                 rock1.dblVector = Math.Atan2(v1y, v1x).ToDegrees().NormalizeAngle();
@@ -456,6 +688,9 @@ namespace AutoRoids.GameLoop.Fire
             {
                 EngineRock engineRock = StaticRock.lstEngineRock[k];
 
+                if (IsMineCollisionDisabled(engineRock))
+                    continue;
+
                 if (!engineRock.bolExploded)
                 {
                     List<Point2d> lstRock = engineRock.lstMatrix3d;
@@ -469,6 +704,13 @@ namespace AutoRoids.GameLoop.Fire
                     {
                         if (_clsGetInsideBoundary.IsInside(lstShip[p], lstRock))
                         {
+                            if (engineRock.enumType == enumType.Base ||
+                                engineRock.enumType == enumType.Solid)
+                            {
+                                BounceShipFromObstacle(engineShip, engineRock);
+                                return false;
+                            }
+
                             double dblAngle = engineShip.ptBlockOrigin.GetAngle(engineRock.ptBlockOrigin);
                             ExplodeRock(acTrans, acDb, acBlkTbl, engineRock, k, dblAngle);
                             StaticRock.lstEngineRock[k].bolExploded = true;
@@ -523,6 +765,9 @@ namespace AutoRoids.GameLoop.Fire
             {
                 EngineRock engineRock = StaticRock.lstEngineRock[k];
 
+                if (IsMineCollisionDisabled(engineRock))
+                    continue;
+
                 if (!engineRock.bolExploded)
                 {
                     List<Point2d> lstMatrix3d = engineRock.lstMatrix3d;
@@ -531,8 +776,15 @@ namespace AutoRoids.GameLoop.Fire
 
                     if (_clsGetInsideBoundary.IsInside(pt, lstMatrix3d))
                     {
+                        if (engineRock.enumType == enumType.Solid && StaticRock.bolBulletBounce)
+                            continue;
+
                         // Delete Bullet
                         rtnValue = true;
+
+                        if (engineRock.enumType == enumType.Solid)
+                            continue;
+
                         lstBlockName.Add(engineRock.strBlockName);
                         lstOrigin.Add(engineRock.ptBlockOrigin);
                         lstVector.Add(dblVector);
@@ -561,7 +813,8 @@ namespace AutoRoids.GameLoop.Fire
 
                 AddExplode(lstOrigin,
                            lstScale,
-                           lstColor);
+                           lstColor,
+                           lstVector);
             }
 
             return rtnValue;
@@ -570,6 +823,12 @@ namespace AutoRoids.GameLoop.Fire
         internal void ExplodeRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                   EngineRock engineRock, int k, double dblVector)
         {
+            if (StaticRock.lstEngineRock[k].enumType == enumType.Solid)
+                return;
+
+            if (StaticRock.lstEngineRock[k].enumType == enumType.Base)
+                return;
+
             if (StaticRock.lstEngineRock[k].enumSize != enumSize.Small)
             {
                 List<EngineRock> lstGameRock =
@@ -588,16 +847,18 @@ namespace AutoRoids.GameLoop.Fire
 
             _clsCreateExplode.AddExplode(engineRock.ptBlockOrigin,
                                          engineRock.dblScale,
-                                         engineRock.intColorIndex);
+                                         engineRock.intColorIndex,
+                                         dblVector);
         }
 
         internal void AddExplode(List<Point2d> lstOrigin,
                                  List<double> lstScale,
-                                 List<int> lstColor)
+                                 List<int> lstColor,
+                                 List<double> lstVector)
         {
             for (int i = 0; i < lstOrigin.Count; i++)
             {
-                _clsCreateExplode.AddExplode(lstOrigin[i], lstScale[i], lstColor[i]);
+                _clsCreateExplode.AddExplode(lstOrigin[i], lstScale[i], lstColor[i], lstVector[i]);
             }
         }
 

@@ -1,11 +1,13 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.DatabaseServices; 
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.Engine.EngineLevel;
 using AutoRoids.Engine.EngineUpdate;
+using AutoRoids.GameLoop.Fire;
 using AutoRoids.GameLoop.Timers;
 using AutoRoids.UserFormCode;
+using AutoRoids.Common.Storage;
 using System;
 using System.Diagnostics;
 using System.Windows;
@@ -33,6 +35,7 @@ namespace AutoRoids.UserForm
         public xmlAutoRoids()
         {
             InitializeComponent();
+
             Init();
         }
 
@@ -45,9 +48,12 @@ namespace AutoRoids.UserForm
             clsInit clsInit = new clsInit();
 
             clsInit.Init(this);
+            clsUpdateLoop.ResetPerfCounters();
 
             Application.Idle += OnIdle;
-            StartDispatch();
+
+            StartTimer();
+
             _stopWatchFpsWindow.Start();
 
             bolIsInitalized = true;
@@ -69,8 +75,8 @@ namespace AutoRoids.UserForm
                         this.btnStop.Content.ToString() == "Pause" &&
                         StaticRock.lstEngineRock != null)
                     {
-                        // _stopWatchFrame.Restart();
                         LoopRock();
+
                         _stopWatchFrame.Stop();
 
                         UpdateFps(_stopWatchFrame.Elapsed.TotalMilliseconds);
@@ -97,9 +103,15 @@ namespace AutoRoids.UserForm
 
         private Boolean bolInRestart;
 
+
+
         private void LoopRock()
         {
-            if (StaticRock.lstEngineRock.Count > 0 || StaticRock.lstBullets.Count > 0)
+            clsFireBullets clsFireBullets = new clsFireBullets();
+            int intEngineCount = clsFireBullets.CountEngine();
+            int intBulletCount = clsFireBullets.CountBullet();
+
+            if (intEngineCount > 0 || intBulletCount > 0)
                 Gameloop();
             else
             {
@@ -110,7 +122,7 @@ namespace AutoRoids.UserForm
                 }
                 else
                 {
-                    // Wait 2 seconds to restart game
+                    // Wait to restart game
                     if (100 < GetRestartTime())
                     {
                         if (!_bolBorderFlashActive)
@@ -155,6 +167,14 @@ namespace AutoRoids.UserForm
                 double dblFps = dblAvgFrameMs > 0.0 ? (1000.0 / dblAvgFrameMs) : 0.0;
                 txtFrameRate.Text = dblFps.ToString("0.0");
 
+                clsUpdateLoop.GameLoopPerfSnapshot perf = clsUpdateLoop.GetPerfSnapshot();
+                double dblSkipPct = perf.TotalFrames > 0 ? (perf.SkippedFrames * 100.0 / perf.TotalFrames) : 0.0;
+
+                //Debug.WriteLine(
+                //    $"AutoRoids GameLoop perf: Total={perf.TotalFrames}, Updated={perf.UpdatedFrames}, Skipped={perf.SkippedFrames}, Skip%={dblSkipPct:0.0}, AvgUpdatedMs={perf.AvgUpdatedMs:0.000}, AvgSkippedMs={perf.AvgSkippedMs:0.000}, RockMs={perf.AvgRockUpdateMs:0.000}, BounceMs={perf.AvgBounceMs:0.000}, ShipMs={perf.AvgShipMs:0.000}, BulletMs={perf.AvgBulletMoveMs:0.000}, FireMs={perf.AvgFireCollisionMs:0.000}, GraphicsMs={perf.AvgGraphicsMs:0.000}, CommitMs={perf.AvgCommitMs:0.000}, ScreenMs={perf.AvgUpdateScreenMs:0.000}");
+
+                clsUpdateLoop.ResetPerfCounters();
+
                 _dblFpsFrameMsTotal = 0.0;
                 _intFpsFrameCount = 0;
                 _stopWatchFpsWindow.Restart();
@@ -188,14 +208,17 @@ namespace AutoRoids.UserForm
                 return false;
 
             bool bolVisible = _intBorderFlashToggleCount % 2 != 0;
+
             SetGameBorderVisible(bolVisible);
 
             _intBorderFlashToggleCount++;
+
             _stopWatchBorderFlash.Restart();
 
             if (_intBorderFlashToggleCount >= 8)
             {
                 ResetBorderFlashState(true);
+
                 return true;
             }
 
@@ -264,6 +287,7 @@ namespace AutoRoids.UserForm
                 return;
 
             ComboBox combo = sender as ComboBox;
+
             if (combo?.SelectedItem is ComboBoxItem item)
             {
                 string strProfile = item.Content?.ToString() ?? "Balanced";
@@ -277,17 +301,37 @@ namespace AutoRoids.UserForm
             Keyboard.ClearFocus();
         }
 
-        public void StartDispatch()
+        private void cmbGameMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!bolIsInitalized)
+                return;
+
+            ComboBox combo = sender as ComboBox;
+
+            if (combo?.SelectedItem is ComboBoxItem item)
+            {
+                string strMode = item.Content?.ToString() ?? "All";
+
+                clsReg clsReg = new clsReg();
+                clsReg.SetGameMode(strMode);
+
+                StaticRock.strGameMode = strMode;
+            }
+
+            Keyboard.ClearFocus();
+        }
+
+        public void StartTimer()
         {
             DispatcherTimer dt = new DispatcherTimer
             {
                 Interval = TimeSpan.FromMilliseconds(15)
             };
-            dt.Tick += Dt_Tick;
+            dt.Tick += Timer_Tick;
             dt.Start();
         }
 
-        private void Dt_Tick(object sender, EventArgs e)
+        private void Timer_Tick(object sender, EventArgs e)
         {
             if (StaticRock.lstEngineRock != null && this.btnStop.Content.ToString() == "Pause")
                 ForceMessage();
@@ -307,7 +351,6 @@ namespace AutoRoids.UserForm
             {
                 intElapsed = Convert.ToInt32(clsTimers.GameStopWatch.StopWatchIdle.ElapsedMilliseconds);
 
-                //Debug.Print(intElapsed.ToString());
                 if (intElapsed > 50) intElapsed = 50;
 
                 clsTimers.GameStopWatch.StopWatchIdle.Restart();

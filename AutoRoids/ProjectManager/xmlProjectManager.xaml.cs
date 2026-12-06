@@ -1,8 +1,9 @@
 ﻿using System.Collections.Generic;
+using AutoRoids.CustomClass.ProjectManager;
 using System.Windows;
 using System.Windows.Controls;
 
-namespace AutoRoids
+namespace AutoRoids.ProjectManager
 {
     /// <summary>
     /// Interaction logic for xmlProjectManager.xaml

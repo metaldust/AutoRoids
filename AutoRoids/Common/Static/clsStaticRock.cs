@@ -1,8 +1,8 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
-using AutoRoids.CustomClass.Engine;
-using AutoRoids.UserFormCode;
+using AutoRoids.CustomClass.Engine; 
 using System;
 using System.Collections.Generic;
+using AutoRoids.Common.Storage;
 
 namespace AutoRoids.Common.Static
 {
@@ -59,10 +59,13 @@ namespace AutoRoids.Common.Static
         internal static Boolean bolGravityLines;
         internal static Boolean bolRockCollisionTransferSpeed;
         internal static Boolean bolRockSolidBounce;
+        internal static Boolean bolMineCollision;
         internal static Boolean bolShipBounce;
+        internal static Boolean bolShipRedirect;
         internal static Boolean bolBulletBounce;
         internal static Boolean bolRockBorderBounce;
         internal static string strGravityProfile = "Balanced";
+        internal static string strGameMode = "All";
         internal static double dblGravityReach = 1450;
         internal static double dblMineGravityReach = 1450;
         internal static double dblGravityTurnStrength = 10;
@@ -122,10 +125,13 @@ namespace AutoRoids.Common.Static
             StaticRock.bolGravityLines = clsReg.GetShowGravityLines();
             StaticRock.bolRockCollisionTransferSpeed = clsReg.GetRockCollisionTransferSpeed();
             StaticRock.bolRockSolidBounce = clsReg.GetRockSolidBounce();
+            StaticRock.bolMineCollision = clsReg.GetMineCollision();
             StaticRock.bolShipBounce = clsReg.GetShipBounce();
+            StaticRock.bolShipRedirect = clsReg.GetShipRedirect();
             StaticRock.bolBulletBounce = clsReg.GetBulletBounce();
             StaticRock.bolRockBorderBounce = clsReg.GetRockBorderBounce();
             StaticRock.strGravityProfile = clsReg.GetGravityProfile();
+            StaticRock.strGameMode = clsReg.GetGameMode();
             clsReg.GetGravityReach(out dblGravityReach);
             clsReg.GetMineGravityReach(out dblMineGravityReach);
             clsReg.GetGravityTurnStrength(out dblGravityTurnStrength);

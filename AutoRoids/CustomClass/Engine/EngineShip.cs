@@ -1,5 +1,6 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using AutoRoids.Common.Static;
 using System;
 using System.Collections.Generic;
 
@@ -17,6 +18,8 @@ namespace AutoRoids.CustomClass.Engine
 
         internal readonly List<List<Point2d>> lstLstOriginalShip;
         // Dynamic Values
+        internal readonly Point2d ptStartOrigin;
+        internal readonly double dblStartRotation = 0.0;
 
         internal Point2d ptBlockOrigin;
         internal double dblCurrentRotation;
@@ -40,6 +43,8 @@ namespace AutoRoids.CustomClass.Engine
                             List<double> lstRotationShield,
                             double dblScale, double dblDistance)
         {
+            Point2d ptSpawnOrigin = GetSpawnOrigin();
+
             this.lstBlkRefShip = lstBlkRefShip;
             this.lstBlkRefShield = lstBlkRefShield;
             this.dblScale = dblScale;
@@ -47,6 +52,16 @@ namespace AutoRoids.CustomClass.Engine
             this.lstLstOriginalShip = lstLstOriginalShip;
             this.lstLstOriginalShield = lstLstOriginalShield;
             this.lstRotationShield = lstRotationShield;
+            this.ptStartOrigin = ptSpawnOrigin;
+            this.ptBlockOrigin = ptSpawnOrigin;
+        }
+
+        private Point2d GetSpawnOrigin()
+        {
+            if (StaticRock.strGameMode == "Asteroids")
+                return new Point2d(0, 0);
+
+            return new Point2d(0, 800);
         }
     }
 }

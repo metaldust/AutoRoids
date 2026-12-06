@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace AutoRoids
+namespace AutoRoids.CustomClass.ProjectManager
 {
     public class CategoryTemplate
     {

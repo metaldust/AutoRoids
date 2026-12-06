@@ -48,7 +48,6 @@ namespace AutoRoids.Gravity
             _bolBorderCacheReady = true;
         }
 
-        // Updates a rock for one frame by applying explosion repulsion, border rules, and gravity steering.
         internal EngineRock UpdateRockOrbit(EngineRock engineRock)
         {
             Point2d ptLinearOrigin = engineRock.ptBlockOrigin.CalculatePoint(engineRock.dblVector, engineRock.dblDistance);
@@ -85,6 +84,12 @@ namespace AutoRoids.Gravity
                 return engineRock;
             }
 
+            bool bolNearBorderOutbound = IsRockNearBorderOutbound(engineRock);
+
+            // unlatch suspension automatically once no longer near-border outbound
+            if (engineRock.bolSuspendGravityUntilWrap && !bolNearBorderOutbound)
+                engineRock.bolSuspendGravityUntilWrap = false;
+
             if (engineRock.bolSuspendGravityUntilWrap)
             {
                 engineRock.dblGravityBlend = 0.0;
@@ -92,7 +97,7 @@ namespace AutoRoids.Gravity
                 return engineRock;
             }
 
-            if (IsRockNearBorderOutbound(engineRock))
+            if (bolNearBorderOutbound)
             {
                 engineRock.bolSuspendGravityUntilWrap = true;
                 engineRock.dblGravityBlend = 0.0;
@@ -105,6 +110,67 @@ namespace AutoRoids.Gravity
 
             return engineRock;
         }
+
+
+
+
+        //// Updates a rock for one frame by applying explosion repulsion, border rules, and gravity steering.
+        //internal EngineRock UpdateRockOrbit(EngineRock engineRock)
+        //{
+        //    Point2d ptLinearOrigin = engineRock.ptBlockOrigin.CalculatePoint(engineRock.dblVector, engineRock.dblDistance);
+
+        //    if (StaticRock.engineShip == null)
+        //    {
+        //        engineRock.bolSuspendGravityUntilWrap = false;
+        //        engineRock.dblGravityBlend = 0.0;
+        //        engineRock.ptBlockOrigin = ptLinearOrigin;
+        //        return engineRock;
+        //    }
+
+        //    Point2d ptShipOrigin = StaticRock.engineShip.ptBlockOrigin;
+
+        //    if (StaticRock.engineShip.bolExplode)
+        //    {
+        //        engineRock.bolSuspendGravityUntilWrap = false;
+        //        engineRock.dblGravityBlend = 0.0;
+        //        double dblExplodeRepelStrength = Math.Max(0.0, StaticRock.dblExplodeRepelStrength);
+
+        //        if (StaticRock.bolExplodeRepelRocks && dblExplodeRepelStrength > 0.0)
+        //        {
+        //            ApplyExplodeRepulsion(engineRock, ptShipOrigin, dblExplodeRepelStrength);
+        //            double dblExplodeSpeedBoost = 1.0 + (0.35 * dblExplodeRepelStrength);
+        //            engineRock.ptBlockOrigin =
+        //                engineRock.ptBlockOrigin.CalculatePoint(engineRock.dblVector,
+        //                                                        engineRock.dblDistance * dblExplodeSpeedBoost);
+        //        }
+        //        else
+        //        {
+        //            engineRock.ptBlockOrigin = ptLinearOrigin;
+        //        }
+
+        //        return engineRock;
+        //    }
+
+        //    if (engineRock.bolSuspendGravityUntilWrap)
+        //    {
+        //        engineRock.dblGravityBlend = 0.0;
+        //        engineRock.ptBlockOrigin = ptLinearOrigin;
+        //        return engineRock;
+        //    }
+
+        //    if (IsRockNearBorderOutbound(engineRock))
+        //    {
+        //        engineRock.bolSuspendGravityUntilWrap = true;
+        //        engineRock.dblGravityBlend = 0.0;
+        //        engineRock.ptBlockOrigin = ptLinearOrigin;
+        //        return engineRock;
+        //    }
+
+        //    ApplyGravitySteering(engineRock, ptShipOrigin);
+        //    engineRock.ptBlockOrigin = engineRock.ptBlockOrigin.CalculatePoint(engineRock.dblVector, engineRock.dblDistance);
+
+        //    return engineRock;
+        //}
 
         // Pushes a rock's heading away from the ship while the ship is exploding.
         private void ApplyExplodeRepulsion(EngineRock engineRock, Point2d ptShipOrigin, double dblRepelStrength)
@@ -453,9 +519,16 @@ namespace AutoRoids.Gravity
         // Distance-based gravity factor from ship reach settings.
         private double GetShipGravityFactor(EngineRock engineRock, double dblShipDistance)
         {
-            double dblFar = Math.Max(300.0, GetGravityReach(engineRock));
-            double dblNear = Math.Max(100.0, dblFar * GetNearRadiusRatio());
-            return GetDistanceBlend(dblShipDistance, dblFar, dblNear);
+            double dblGravityReach = GetGravityReach(engineRock);
+
+            if (dblGravityReach > 0)
+            {
+                double dblFar = Math.Max(300.0, GetGravityReach(engineRock));
+                double dblNear = Math.Max(100.0, dblFar * GetNearRadiusRatio());
+                return GetDistanceBlend(dblShipDistance, dblFar, dblNear);
+            }
+            else
+                return 0;
         }
 
         // Smoothstep blend between far and near distance bounds.

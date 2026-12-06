@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 
-namespace AutoRoids.UserFormCode
+namespace AutoRoids.Common.Storage
 {
     internal class clsReg
     {
@@ -241,7 +241,7 @@ namespace AutoRoids.UserFormCode
         {
             string strValue = GetData("GravityReach");
 
-            if (double.TryParse(strValue, out dblGravityReach) && dblGravityReach > 0)
+            if (double.TryParse(strValue, out dblGravityReach) && dblGravityReach >= 0)
                 return strValue;
 
             dblGravityReach = 1450;
@@ -257,7 +257,7 @@ namespace AutoRoids.UserFormCode
         {
             string strValue = GetData("MineGravityReach");
 
-            if (double.TryParse(strValue, out dblMineGravityReach) && dblMineGravityReach > 0)
+            if (double.TryParse(strValue, out dblMineGravityReach) && dblMineGravityReach >= 0)
                 return strValue;
 
             dblMineGravityReach = 1450;
@@ -266,75 +266,86 @@ namespace AutoRoids.UserFormCode
 
         internal void SetGravityTurnStrength(string strValue)
         {
-            SaveData("GravityTurnStrength", strValue);
+            if (!double.TryParse(strValue, out double dblGravityTurnStrength))
+                dblGravityTurnStrength = 10.0;
+
+            dblGravityTurnStrength = Math.Max(1.0, Math.Min(30.0, dblGravityTurnStrength));
+
+            SaveData("GravityTurnStrength", dblGravityTurnStrength.ToString());
         }
 
         internal string GetGravityTurnStrength(out double dblGravityTurnStrength)
         {
             string strValue = GetData("GravityTurnStrength");
 
-            if (double.TryParse(strValue, out dblGravityTurnStrength) && dblGravityTurnStrength > 0)
-                return strValue;
+            if (!double.TryParse(strValue, out dblGravityTurnStrength))
+                dblGravityTurnStrength = 10.0;
 
-            dblGravityTurnStrength = 10;
-            return "10";
+            dblGravityTurnStrength = Math.Max(1.0, Math.Min(30.0, dblGravityTurnStrength));
+            return dblGravityTurnStrength.ToString();
         }
 
         internal void SetGravityMaxInfluence(string strValue)
         {
-            SaveData("GravityMaxInfluence", strValue);
+            if (!double.TryParse(strValue, out double dblGravityMaxInfluence))
+                dblGravityMaxInfluence = 1.0;
+
+            dblGravityMaxInfluence = Math.Max(0.0, Math.Min(1.0, dblGravityMaxInfluence));
+
+            SaveData("GravityMaxInfluence", dblGravityMaxInfluence.ToString());
         }
 
         internal string GetGravityMaxInfluence(out double dblGravityMaxInfluence)
         {
             string strValue = GetData("GravityMaxInfluence");
 
-            if (double.TryParse(strValue, out dblGravityMaxInfluence))
-            {
-                dblGravityMaxInfluence = Math.Max(0.0, dblGravityMaxInfluence);
-                return dblGravityMaxInfluence.ToString();
-            }
+            if (!double.TryParse(strValue, out dblGravityMaxInfluence))
+                dblGravityMaxInfluence = 1.0;
 
-            dblGravityMaxInfluence = 1.0;
-            return "1.0";
+            dblGravityMaxInfluence = Math.Max(0.0, Math.Min(1.0, dblGravityMaxInfluence));
+            return dblGravityMaxInfluence.ToString();
         }
 
         internal void SetGravityInwardPull(string strValue)
         {
-            SaveData("GravityInwardPull", strValue);
+            if (!double.TryParse(strValue, out double dblGravityInwardPull))
+                dblGravityInwardPull = 1.0;
+
+            dblGravityInwardPull = Math.Max(0.0, Math.Min(3.0, dblGravityInwardPull));
+
+            SaveData("GravityInwardPull", dblGravityInwardPull.ToString());
         }
 
         internal string GetGravityInwardPull(out double dblGravityInwardPull)
         {
             string strValue = GetData("GravityInwardPull");
 
-            if (double.TryParse(strValue, out dblGravityInwardPull))
-            {
-                dblGravityInwardPull = Math.Max(0.0, dblGravityInwardPull);
-                return dblGravityInwardPull.ToString();
-            }
+            if (!double.TryParse(strValue, out dblGravityInwardPull))
+                dblGravityInwardPull = 1.0;
 
-            dblGravityInwardPull = 1.0;
-            return "1.0";
+            dblGravityInwardPull = Math.Max(0.0, Math.Min(3.0, dblGravityInwardPull));
+            return dblGravityInwardPull.ToString();
         }
 
         internal void SetMineGravityInwardPull(string strValue)
         {
-            SaveData("MineGravityInwardPull", strValue);
+            if (!double.TryParse(strValue, out double dblMineGravityInwardPull))
+                dblMineGravityInwardPull = 1.0;
+
+            dblMineGravityInwardPull = Math.Max(0.0, Math.Min(3.0, dblMineGravityInwardPull));
+
+            SaveData("MineGravityInwardPull", dblMineGravityInwardPull.ToString());
         }
 
         internal string GetMineGravityInwardPull(out double dblMineGravityInwardPull)
         {
             string strValue = GetData("MineGravityInwardPull");
 
-            if (double.TryParse(strValue, out dblMineGravityInwardPull))
-            {
-                dblMineGravityInwardPull = Math.Max(0.0, dblMineGravityInwardPull);
-                return dblMineGravityInwardPull.ToString();
-            }
+            if (!double.TryParse(strValue, out dblMineGravityInwardPull))
+                dblMineGravityInwardPull = 1.0;
 
-            dblMineGravityInwardPull = 1.0;
-            return "1.0";
+            dblMineGravityInwardPull = Math.Max(0.0, Math.Min(3.0, dblMineGravityInwardPull));
+            return dblMineGravityInwardPull.ToString();
         }
 
         internal void SetZoomToShip(Boolean strValue)
@@ -458,6 +469,19 @@ namespace AutoRoids.UserFormCode
             return false;
         }
 
+        internal void SetMineCollision(Boolean strValue)
+        {
+            SaveData("MineCollision", strValue.ToString());
+        }
+
+        internal Boolean GetMineCollision()
+        {
+            string strValue = GetData("MineCollision");
+
+            if (strValue.Length == 0 || strValue == "True") return true;
+            return false;
+        }
+
         internal void SetShipBounce(Boolean strValue)
         {
             SaveData("ShipBounce", strValue.ToString());
@@ -469,6 +493,19 @@ namespace AutoRoids.UserFormCode
 
             if (strValue.Length == 0 || strValue == "False") return false;
             return true;
+        }
+
+        internal void SetShipRedirect(Boolean strValue)
+        {
+            SaveData("ShipRedirect", strValue.ToString());
+        }
+
+        internal Boolean GetShipRedirect()
+        {
+            string strValue = GetData("ShipRedirect");
+
+            if (strValue.Length == 0 || strValue == "True") return true;
+            return false;
         }
 
         internal void SetBulletBounce(Boolean strValue)
@@ -531,6 +568,21 @@ namespace AutoRoids.UserFormCode
             return "Balanced";
         }
 
+        internal void SetGameMode(string strValue)
+        {
+            SaveData("GameMode", strValue);
+        }
+
+        internal string GetGameMode()
+        {
+            string strValue = GetData("GameMode");
+
+            if (strValue == "All" || strValue == "Asteroids" || strValue == "Omega Race")
+                return strValue;
+
+            return "All";
+        }
+
         #region "Basic Code"
 
         private bool GetGPkey(ref RegistryKey gpKey)
@@ -540,7 +592,7 @@ namespace AutoRoids.UserFormCode
             try
             {
                 // get the base software key
-                regBaseKey = Registry.CurrentUser.OpenSubKey(strBase, true);
+                regBaseKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(strBase, true);
                 rtnValue = GetSubKey(ref regBaseKey, strGPKey, ref gpKey);
             }
             catch (Exception)
@@ -673,14 +725,20 @@ namespace AutoRoids.UserFormCode
         // Check if the Registry Key contains a subkey
         private bool HasSubKey(ref RegistryKey subkey, string value)
         {
-            foreach (string item in subkey.GetSubKeyNames())
+            if (subkey == null || string.IsNullOrEmpty(value))
+                return false;
+
+            RegistryKey testKey = null;
+            try
             {
-                if (item == value)
-                {
-                    return true;
-                }
+                testKey = subkey.OpenSubKey(value, false);
+                return testKey != null;
             }
-            return false;
+            finally
+            {
+                if (testKey != null)
+                    testKey.Close();
+            }
         }
 
         // get SubKey and or create a new one and return the new key
@@ -688,17 +746,12 @@ namespace AutoRoids.UserFormCode
         {
             try
             {
-                if (!HasSubKey(ref key, strkey))
-                {
-                    key.CreateSubKey(strkey);
-                    rtnKey = key.OpenSubKey(strkey, true);
-                    return true;
-                }
-                else
-                {
-                    rtnKey = key.OpenSubKey(strkey, true);
-                    return true;
-                }
+                rtnKey = key.OpenSubKey(strkey, true);
+
+                if (rtnKey == null)
+                    rtnKey = key.CreateSubKey(strkey);
+
+                return rtnKey != null;
             }
             catch (Exception)
             {

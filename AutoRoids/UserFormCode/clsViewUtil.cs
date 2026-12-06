@@ -3,7 +3,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
-namespace AutoRoids
+namespace AutoRoids.UserFormCode
 {
     public class clsViewUtil
     {

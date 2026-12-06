@@ -3,6 +3,7 @@ using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameLoop.Input;
 using AutoRoids.GameLoop.Timers;
 using AutoRoids.UserForm;
+using AutoRoids.Common.Storage;
 using System;
 using System.Collections.Generic;
 
@@ -42,34 +43,40 @@ namespace AutoRoids.UserFormCode
             string strExplodeRepelStrength = clsReg.GetExplodeRepelStrength(out double dblExplodeRepelStrength);
 
             xmlAutoRoids.txtRockCount.txtNum.Text = strRockCount;
+
             xmlAutoRoids.txtRockMinDistance.txtNum.Text = strRockMinDistance;
+
             xmlAutoRoids.txtRockMaxDistance.txtNum.Text = strRockMaxDistance;
 
             xmlAutoRoids.txtRockMinRotation.txtNum.Text = strRockMinRotation;
+
             xmlAutoRoids.txtRockMaxRotation.txtNum.Text = strRockMaxRotation;
 
             xmlAutoRoids.txtRockAngle.txtNum.Text = strRockAngle;
 
             xmlAutoRoids.txtShipRotation.txtNum.Text = strShipRotation;
+
             xmlAutoRoids.txtShipThrust.txtNum.Text = strShipThrust;
 
             xmlAutoRoids.txtGameScale.txtNum.Text = strGameScale;
+
             xmlAutoRoids.txtIdleDelay.txtNum.Text = strIdleDelay;
 
-            //xmlAutoRoids.chkBlocks.IsChecked = clsReg.GetShowBlocks();
             xmlAutoRoids.chkBoundingBox.IsChecked = clsReg.GetShowBoundingBox();
-            //xmlAutoRoids.chkOverlay.IsChecked = clsReg.GetShowOverlay();
             xmlAutoRoids.chkZoomToShip.IsChecked = clsReg.GetZoomToShip();
             xmlAutoRoids.chkExplodeRepelRocks.IsChecked = clsReg.GetExplodeRepelRocks();
             xmlAutoRoids.chkGravityAssist.IsChecked = clsReg.GetGravityAssist();
             xmlAutoRoids.chkGravityLines.IsChecked = clsReg.GetShowGravityLines();
             xmlAutoRoids.chkRockCollisionTransferSpeed.IsChecked = clsReg.GetRockCollisionTransferSpeed();
             xmlAutoRoids.chkRockSolidBounce.IsChecked = clsReg.GetRockSolidBounce();
+            xmlAutoRoids.chkMineCollision.IsChecked = clsReg.GetMineCollision();
             xmlAutoRoids.chkShipBounce.IsChecked = clsReg.GetShipBounce();
+            xmlAutoRoids.chkShipRedirect.IsChecked = clsReg.GetShipRedirect();
             xmlAutoRoids.chkBulletBounce.IsChecked = clsReg.GetBulletBounce();
             xmlAutoRoids.chkRockBorderBounce.IsChecked = clsReg.GetRockBorderBounce();
 
             string strGravityProfile = clsReg.GetGravityProfile();
+            string strGameMode = clsReg.GetGameMode();
             switch (strGravityProfile)
             {
                 case "Arcade":
@@ -86,6 +93,23 @@ namespace AutoRoids.UserFormCode
             }
 
             StaticRock.strGravityProfile = strGravityProfile;
+
+            switch (strGameMode)
+            {
+                case "Asteroids":
+                    xmlAutoRoids.cmbGameMode.SelectedIndex = 1;
+                    break;
+
+                case "Omega Race":
+                    xmlAutoRoids.cmbGameMode.SelectedIndex = 2;
+                    break;
+
+                default:
+                    xmlAutoRoids.cmbGameMode.SelectedIndex = 0;
+                    break;
+            }
+
+            StaticRock.strGameMode = strGameMode;
 
             xmlAutoRoids.txtBulletDelay.txtNum.Text = strBulletDelay;
             xmlAutoRoids.txtDeathBlossomDelay.txtNum.Text = strDeathBlossomDelay;

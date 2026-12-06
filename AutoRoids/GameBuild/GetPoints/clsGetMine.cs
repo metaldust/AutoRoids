@@ -40,7 +40,7 @@ namespace AutoRoids.GameBuild.GetPoints
             lstLstLine = new List<List<Point2d>> { lstEdge };
         }
 
-        internal void GetBase(out List<double> lstCircle)
+        internal void GetBaseOrigin(out List<double> lstCircle)
         {
             lstCircle = new List<double> { 5.0 };
         }

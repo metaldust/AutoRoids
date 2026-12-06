@@ -26,7 +26,7 @@ namespace AutoRoids.GameBuild.CreateLevel
                 AddBlockReference(acTrans, acDb, acBlkTbl, lstGRD);
 
             List<EngineRock> lstGameRock =
-                AddGameRock(acTrans, acDb, lstBlockReference, lstBlockName, lstLstRockPoint, lstGRD);
+                AddGameRock(acTrans, acDb, lstBlockReference, lstBlockName, lstLstRockPoint, lstGRD);       
 
             return lstGameRock;
         }
@@ -82,7 +82,24 @@ namespace AutoRoids.GameBuild.CreateLevel
                     string strBlockName = "Base";
                     lstBlockReference.Add(
                         clsAddBlock.BuildBase(acTrans, acDb, acBlkTbl,
-                                              strBlockName, "Continuous",
+                                              strBlockName, "Hidden",
+                                              lstGRD[i].ptBlockOrigin.ToPoint3d(),
+                                              lstGRD[i].intColorIndex,
+                                              lstGRD[i].dblPolylineWidth,
+                                              lstGRD[i].dblScale,
+                                              out List<Point2d> lstBasePoint));
+
+                    lstBlockName.Add(strBlockName);
+                    lstLstRockPoint.Add(lstBasePoint);
+                }
+
+
+                else if (lstGRD[i].enumType == enumType.Solid)
+                {
+                    string strBlockName = "Solid";
+                    lstBlockReference.Add(
+                        clsAddBlock.BuildSolid(acTrans, acDb, acBlkTbl,
+                                              strBlockName, "Hidden",
                                               lstGRD[i].ptBlockOrigin.ToPoint3d(),
                                               lstGRD[i].intColorIndex,
                                               lstGRD[i].dblPolylineWidth,
@@ -128,7 +145,7 @@ namespace AutoRoids.GameBuild.CreateLevel
                                                intColorIndex, 1);
 
                 clsCreateEngineRock clsCreateEngineRock = new clsCreateEngineRock();
-                clsCreateEngineRock.SetHidden(acTrans, acDb, acPline);
+                clsCreateEngineRock.SetHiddenLineType(acTrans, acDb, acPline);
 
                 EngineRock engineRock =
                          new EngineRock(acBlkRef, strBlockName, ptBlockOrigin, dblCurrentRotation, dblScale,
@@ -208,6 +225,8 @@ namespace AutoRoids.GameBuild.CreateLevel
             }
 
             return lstGameRockData;
-        }
+        }      
+
+
     }
 }

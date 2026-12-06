@@ -1,6 +1,6 @@
 ﻿using System.Windows;
 
-namespace AutoRoids
+namespace AutoRoids.ProjectManager
 {
     /// <summary>
     /// Interaction logic for winProjectManager.xaml

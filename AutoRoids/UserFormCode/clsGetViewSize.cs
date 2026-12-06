@@ -4,9 +4,9 @@ using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
-[assembly: CommandClass(typeof(AutoRoids.clsGetViewSize))]
+[assembly: CommandClass(typeof(AutoRoids.UserFormCode.clsGetViewSize))]
 
-namespace AutoRoids
+namespace AutoRoids.UserFormCode
 {
     public class clsGetViewSize
     {

@@ -57,7 +57,8 @@ namespace AutoRoids.GameLoop.Collision
             }
             else
             {
-                engineShip.ptBlockOrigin = new Point2d();
+                engineShip.ptBlockOrigin = engineShip.ptStartOrigin;
+                engineShip.dblCurrentRotation = engineShip.dblStartRotation;
                 engineShip.bolExplode = false;
                 engineShip.intExplode = 0;
 

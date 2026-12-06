@@ -107,7 +107,8 @@ namespace AutoRoids.GameLoop.Movement
                 if (Math.Abs(dblReflectedDeltaX) > 0.0000001 || Math.Abs(dblReflectedDeltaY) > 0.0000001)
                     clsMoveShip.dblLocalAngle = Math.Atan2(dblReflectedDeltaX, -dblReflectedDeltaY);
 
-                EngineShip.dblCurrentRotation = (clsMoveShip.dblLocalAngle.ToDegrees() - 90.0).NormalizeAngle();
+                if (StaticRock.bolShipRedirect)
+                    EngineShip.dblCurrentRotation = (clsMoveShip.dblLocalAngle.ToDegrees() - 90.0).NormalizeAngle();
 
                 _clsUpdateMatrix.UpdateMatrix(ref EngineShip);
             }

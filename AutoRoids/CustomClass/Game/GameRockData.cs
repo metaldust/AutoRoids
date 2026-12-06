@@ -14,6 +14,7 @@ namespace AutoRoids.CustomClass.Game
         internal double dblVector;
         internal double dblNextRotation;
         internal double dblDistance;
+
         internal double dblScale;
         internal double dblPolylineWidth;
 

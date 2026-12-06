@@ -2,16 +2,10 @@
 {
     internal enum enumSize
     {
+        None,
         Small,
         Medium,
         Large
     }
 
-    internal enum enumType
-    {
-        Rock,
-        Mine,
-        Base,
-        UFO
-    }
 }

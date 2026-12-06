@@ -1,6 +1,8 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using AutoRoids.Common.Enum;
+using AutoRoids.CustomClass.Engine;
 using AutoRoids.CustomClass.Game;
 using System;
 using System.Collections.Generic;
@@ -20,6 +22,15 @@ namespace AutoRoids.Common.Static
             var rRangeDouble = rDouble * (upperBound - lowerBound) + lowerBound;
             return rRangeDouble;
         }
+
+        internal static int GetInt(this Random random, double lowerBound, double upperBound)
+        {
+            var rDouble = random.NextDouble();
+            var rRangeDouble = rDouble * (upperBound - lowerBound) + lowerBound;
+            return (int)Math.Round(rRangeDouble); // or Floor/Ceiling/cast
+        }
+
+
 
         // Erases each valid block reference in a list.
         internal static void DeleteBlockReference(this List<BlockReference> lstBlkRef, Transaction acTrans)
@@ -184,6 +195,30 @@ namespace AutoRoids.Common.Static
         public static bool IsEven(this int value)
         {
             return value % 2 == 0;
+        }
+
+        internal static int CountEngine(this List<EngineRock> lstEngineRock)
+        {
+            if (lstEngineRock == null || lstEngineRock.Count == 0)
+                return 0;
+
+            int intCount = 0;
+
+            for (int i = 0; i < lstEngineRock.Count; i++)
+            {
+                EngineRock engineRock = lstEngineRock[i];
+                if (engineRock == null || engineRock.bolExploded)
+                    continue;
+
+                if (engineRock.enumType == enumType.Rock ||
+                    engineRock.enumType == enumType.Mine ||
+                    engineRock.enumType == enumType.Base)
+                {
+                    intCount++;
+                }
+            }
+
+            return intCount;
         }
 
         // Returns angle in degrees from pt1 to pt2.

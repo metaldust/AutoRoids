@@ -49,5 +49,28 @@ namespace AutoRoids.GameBuild.GetPoints
 
             return rtnValue;
         }
+
+        internal List<Point2d> GetSolid(Boolean bolScale)
+        {
+
+            List<Point2d> rtnValue = new List<Point2d>()
+            {
+               new Point2d(0,0),
+               new Point2d(10,0),
+               new Point2d(10,5),
+               new Point2d(0,5),
+               new Point2d(0,0)
+            };
+
+            if (bolScale)
+            {
+                for (int k = 0; k < rtnValue.Count; k++)
+                    rtnValue[k] *= 100;
+            }
+
+            return rtnValue;
+        }
+
+
     }
 }

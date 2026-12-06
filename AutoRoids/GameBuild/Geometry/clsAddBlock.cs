@@ -92,7 +92,7 @@ namespace AutoRoids.GameBuild.Geometry
             lstPoint = new List<Point2d>();
 
             clsGetMine clsGetMine = new clsGetMine();
-            clsGetMine.GetBase(out List<double> lstCircle);
+            clsGetMine.GetBaseOrigin(out List<double> lstOrigin);
 
             clsAddGeometry clsAddGeometry = new clsAddGeometry();
 
@@ -105,12 +105,12 @@ namespace AutoRoids.GameBuild.Geometry
             {
                 List<Entity> lstEntity = new List<Entity>();
 
-                for (int i = 0; i < lstCircle.Count; i++)
+                for (int i = 0; i < lstOrigin.Count; i++)
                 {
                     double dblStartAngleDegrees = 0;
 
                     lstEntity.Add(clsAddGeometry.AddPolygon(acTrans, acDb,
-                                    new Point2d(), 6, lstCircle[i],
+                                    new Point2d(), 6, lstOrigin[i],
                                     intColor, dblWidth,
                                     strLineType,
                                     dblStartAngleDegrees,
@@ -127,7 +127,7 @@ namespace AutoRoids.GameBuild.Geometry
             {
                 double dblStartAngleDegrees = 0;
 
-                lstPoint = clsAddGeometry.GetPolygonPoints(new Point2d(), 6, lstCircle[0], dblStartAngleDegrees);
+                lstPoint = clsAddGeometry.GetPolygonPoints(new Point2d(), 6, lstOrigin[0], dblStartAngleDegrees);
 
                 clsAddBlock clsAddBlock = new clsAddBlock();
                 rtnValue = clsAddBlock.InsertBlock(strBlockName, "0", intColor, acTrans, acDb);
@@ -139,6 +139,62 @@ namespace AutoRoids.GameBuild.Geometry
 
             return rtnValue;
         }
+
+        internal BlockReference BuildSolid(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
+                                   string strBlockName, string strLineType,
+                                   Point3d ptOrigin,
+                                   int intColor, double dblWidth,
+                                   double dblScale,
+                                   out List<Point2d> lstPoint)
+        {
+
+            clsGetPointsBorder clsGetPointsBorder = new clsGetPointsBorder();
+
+           //  lstPoint = clsGetPointsBorder.GetSolid(false);
+
+            clsAddGeometry clsAddGeometry = new clsAddGeometry();
+
+            BlockReference rtnValue = null;
+
+            // Open the Block table for read
+            clsGetPointsRock clsGetPointsRock = new clsGetPointsRock();
+
+            if (!acBlkTbl.Has(strBlockName))
+            {
+                List<Entity> lstEntity = new List<Entity>();
+
+                double dblStartAngleDegrees = 0;
+
+                lstEntity.Add(clsAddGeometry.AddRectangle(acTrans, acDb,
+                                new Point2d(), 80, 30,
+                                intColor, dblWidth,
+                                strLineType,
+                                dblStartAngleDegrees,
+                                out lstPoint));
+
+                rtnValue = CreateBlock(acTrans, acDb, lstEntity, strBlockName, acBlkTbl);
+
+                rtnValue.Position = ptOrigin;
+                rtnValue.ColorIndex = intColor;
+                rtnValue.ScaleFactors = new Scale3d(dblScale, dblScale, dblScale);
+            }
+            else
+            {
+                double dblStartAngleDegrees = 0;
+                lstPoint = clsAddGeometry.GetRectanglePoints(new Point2d(), 80, 30, dblStartAngleDegrees);
+
+                clsAddBlock clsAddBlock = new clsAddBlock();
+                rtnValue = clsAddBlock.InsertBlock(strBlockName, "0", intColor, acTrans, acDb);
+
+                rtnValue.Position = ptOrigin;
+                rtnValue.ColorIndex = intColor;
+                rtnValue.ScaleFactors = new Scale3d(dblScale, dblScale, dblScale);
+            }
+
+            return rtnValue;
+        }
+
+
 
         internal BlockReference BuildRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                           string strBlockName, string strLineType,
@@ -183,19 +239,29 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+
         internal BlockReference BuildBorder(Transaction acTrans, Database acDb, BlockTable acBlkTbl, string strBlockName,
                                             int intColor, int intPos, double dblWidth,
                                             double dblScale, string strLineType, out List<Point2d> lstPoint)
         {
+            clsGetPointsBorder clsGetPointsBorder = new clsGetPointsBorder();
+            lstPoint = clsGetPointsBorder.GetBorder(intPos, false);
+
+            return BuildBorder(acTrans, acDb, acBlkTbl, strBlockName,
+                                            intColor, dblWidth,
+                                         dblScale, strLineType, lstPoint);
+        }
+
+        internal BlockReference BuildBorder(Transaction acTrans, Database acDb, BlockTable acBlkTbl, string strBlockName,
+                                            int intColor, double dblWidth,
+                                            double dblScale, string strLineType, List<Point2d> lstPoint)
+        {
             BlockReference rtnValue = null;
-            lstPoint = new List<Point2d>();
+
 
             if (!acBlkTbl.Has(strBlockName))
             {
                 clsAddGeometry clsAddGeometry = new clsAddGeometry();
-
-                clsGetPointsBorder clsGetPointsBorder = new clsGetPointsBorder();
-                lstPoint = clsGetPointsBorder.GetBorder(intPos, false);
 
                 Polyline acPline = clsAddGeometry.AddPolyLine(acTrans, acDb, lstPoint, 0, dblWidth);
 

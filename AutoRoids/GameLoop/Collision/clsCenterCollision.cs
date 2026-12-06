@@ -1,4 +1,5 @@
 ﻿using Autodesk.AutoCAD.Geometry;
+using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using System;
@@ -10,25 +11,33 @@ namespace AutoRoids.GameLoop.Collision
     {
         internal Boolean CheckIsCollision()
         {
-            if (StaticRock.engineScore.lstBlkRefShip.Count > 0)
-            {
-                double minSpacing = 200;
-                for (int k = StaticRock.lstEngineRock.Count - 1; k >= 0; k--)
-                {
-                    EngineRock engineRock = StaticRock.lstEngineRock[k];
+            if (StaticRock.engineScore == null ||
+                StaticRock.engineScore.lstBlkRefShip == null ||
+                StaticRock.engineScore.lstBlkRefShip.Count == 0)
+                return false;
 
-                    if (!engineRock.bolExploded)
-                    {
-                        List<Point2d> lstPoints = engineRock.lstMatrix3d;
-                        for (int i = 0; i < lstPoints.Count; i++)
-                        {
-                            double pointDistance = lstPoints[i].GetDistanceTo(new Point2d());
-                            if (pointDistance < minSpacing)
-                            {
-                                return true;
-                            }
-                        }
-                    }
+            if (StaticRock.lstEngineRock == null || StaticRock.lstEngineRock.Count == 0)
+                return false;
+
+            Point2d ptRespawn = StaticRock.engineShip != null
+                ? StaticRock.engineShip.ptStartOrigin
+                : new Point2d();
+
+            double minSpacing = 200;
+
+            for (int k = StaticRock.lstEngineRock.Count - 1; k >= 0; k--)
+            {
+                EngineRock engineRock = StaticRock.lstEngineRock[k];
+
+                if (engineRock.bolExploded || engineRock.lstMatrix3d == null)
+                    continue;
+
+                List<Point2d> lstPoints = engineRock.lstMatrix3d;
+                for (int i = 0; i < lstPoints.Count; i++)
+                {
+                    double pointDistance = lstPoints[i].GetDistanceTo(ptRespawn);
+                    if (pointDistance < minSpacing)
+                        return true;
                 }
             }
 

@@ -1,15 +1,17 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
+using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.CustomClass.Game;
 using AutoRoids.GameBuild.Cache;
-using AutoRoids.GameBuild.CreateLevel;
-using AutoRoids.UserFormCode;
+using AutoRoids.GameBuild.CreateLevel; 
+using AutoRoids.Common.Storage;
 using System;
 using System.Collections.Generic;
 using System.Windows;
+using AutoRoids.GameBuild.Geometry;
 
 namespace AutoRoids.Engine.EngineLevel
 {
@@ -46,6 +48,8 @@ namespace AutoRoids.Engine.EngineLevel
             clsReg clsReg = new clsReg();
             clsReg.GetRockCount(out int intRockCount);
 
+            string strGameMode = StaticRock.strGameMode ?? "All";
+
             List<enumSize> lstEnumSize = new List<enumSize> { enumSize.Large };
 
             List<enumType> lstEnumType = new List<enumType> { enumType.Rock };
@@ -55,84 +59,123 @@ namespace AutoRoids.Engine.EngineLevel
             List<EngineRock> rtnValue = new List<EngineRock>();
 
             clsCreateRock clsCreateRock = new clsCreateRock();
-            List<GameRockData> lstGRD =
-                clsCreateRock.
-                GetRockData(intRockCount,
-                            lstEnumSize,
-                            lstEnumType,
-                            bolGameStart);
+            List<GameRockData> lstGRD = new List<GameRockData>();
 
-            AppendMine(lstGRD);
+            if (ShowRocks(strGameMode))
+            {
+                lstGRD =
+                    clsCreateRock.
+                    GetRockData(intRockCount,
+                                lstEnumSize,
+                                lstEnumType,
+                                bolGameStart);
+            }
+
+            if (ShowBaseAndSolids(strGameMode))
+            {
+                AppendBase(lstGRD);
+                AppendSolid(lstGRD);
+            }
 
             // Return Block Reference and Original Rock Points
             (List<BlockReference> lstBlockReference,
               List<String> lstBlockName,
-              List<List<Point2d>> lstLsCollisionPoint) =
+              List<List<Point2d>> lstLstCollisionPoint) =
                  clsCreateRock.AddBlockReference(acTrans, acDb, acBlkTbl, lstGRD);
 
             for (int i = 0; i < lstGRD.Count; i++)
             {
+                GameRockData grd = lstGRD[i];
+
                 BlockReference acBlkRef = lstBlockReference[i];
                 String strBlockName = lstBlockName[i];
 
-                GetData(lstGRD[i],
-                        out Point2d ptBlockOrigin,
-                        out double dblCurrentRotation,
-                        out double dblScale,
-                        out double dblRotation,
-                        out double dblVector,
-                        out double dblDistance,
-                        out enumSize enumSize,
-                        out enumType enumType,
-                        out int intColorIndex);
+                List<Point2d> lstCollision = lstLstCollisionPoint[i];
 
-                List<Point2d> lstCollision = lstLsCollisionPoint[i];
-
-                acBlkRef.Rotation = dblCurrentRotation.ToRadians();
+                acBlkRef.Rotation = grd.dblCurrentRotation.ToRadians();
 
                 clsCacheGetVector clsCacheGetVector = new clsCacheGetVector();
                 List<Point2d> lstPoint = new List<Point2d> { new Point2d(), new Point2d() };
-                Polyline acPline = clsCacheGetVector.GetPolyline(acTrans, acDb, lstPoint,
-                                               intColorIndex, 1);
 
-                SetHidden(acTrans, acDb, acPline);
+                double dblWidth = 1.0;
+                Polyline acPline = clsCacheGetVector.GetPolyline(acTrans, acDb, lstPoint, grd.intColorIndex, dblWidth);
+
+                SetHiddenLineType(acTrans, acDb, acPline);
 
                 EngineRock engineRock =
-                         new EngineRock(acBlkRef, strBlockName, ptBlockOrigin, dblCurrentRotation, dblScale,
-                                        dblVector, dblRotation, dblDistance,
-                                        lstCollision, enumSize, enumType, intColorIndex, acPline);
+                         new EngineRock(acBlkRef, strBlockName, grd.ptBlockOrigin, grd.dblCurrentRotation, grd.dblScale,
+                                        grd.dblVector, grd.dblNextRotation, grd.dblDistance,
+                                        lstCollision, grd.enumSize, grd.enumType, grd.intColorIndex, acPline);
 
                 rtnValue.Add(engineRock);
             }
+
+            //clsCreateRock clsCreateRock1 = new clsCreateRock();
+            //rtnValue.Add(clsCreateRock.GetSolidEngineRock(acTrans, acDb, acBlkTbl));
+
+            // Init Matrix 3d for all rocks (including Solid)
+            clsUpdateMatrix clsUpdateMatrix = new clsUpdateMatrix();
+            for (int i = 0; i < rtnValue.Count; i++)
+            {
+                EngineRock engineRock = rtnValue[i];
+                clsUpdateMatrix.UpdateMatrix(ref engineRock);
+                rtnValue[i] = engineRock;
+            }
+
+
             return rtnValue;
         }
 
-        internal void GetData(GameRockData GRD,
-                              out Point2d ptBlockOrigin,
-                              out double dblCurrentRotation,
-                              out double dblScale,
-                              out double dblRotation,
-                              out double dblVector,
-                              out double dblDistance,
-                              out enumSize enumSize,
-                              out enumType enumType,
-                              out int intColorIndex)
+        private bool ShowRocks(string strGameMode)
         {
-            ptBlockOrigin = GRD.ptBlockOrigin;
-            dblCurrentRotation = GRD.dblCurrentRotation;
-            dblScale = GRD.dblScale;
-            dblRotation = GRD.dblNextRotation;
-            dblVector = GRD.dblVector;
-            dblDistance = GRD.dblDistance;
-            enumSize = GRD.enumSize;
-            enumType = GRD.enumType;
-            intColorIndex = GRD.intColorIndex;
+            return strGameMode == "All" || strGameMode == "Asteroids";
         }
 
-        internal void AppendMine(List<GameRockData> lstGRD)
+        private bool ShowBaseAndSolids(string strGameMode)
+        {
+            return strGameMode == "All" || strGameMode == "Omega Race";
+        }
+
+        internal void AppendSolid(List<GameRockData> lstGRD)
+        {
+            List<Double> lstNextRotation = new List<double> { 0 };
+  
+
+            for (int i = 0; i < lstNextRotation.Count; i++)
+            {
+                enumSize enumSize = enumSize.Medium;
+                enumType enumType = enumType.Solid;
+                Point2d ptBlockOrigin = new Point2d(0, 0);
+                double dblCurrentRotation = 0;
+                int intColorIndex = 3;
+                int intTypeIndex = 0;
+                double dblVector = 0;
+                double dblNextRotation = lstNextRotation[i];
+                double dblDistance = 0;
+                clsCreateLevel clsCreateLevel = new clsCreateLevel();
+                double dblScale = clsCreateLevel.GetEnumSize(enumSize.Large) * StaticRock.dblGameScale;
+                double dblPolylineWidth = StaticRock.dblLineWidth;
+
+                lstGRD.Add(new GameRockData(enumSize,
+                                            enumType,
+                                            ptBlockOrigin,
+                                            dblCurrentRotation,
+                                            intColorIndex,
+                                            intTypeIndex,
+                                            dblVector,
+                                            dblNextRotation,
+                                            dblDistance,
+                                            dblScale,
+                                            dblPolylineWidth));
+            }
+
+
+        }
+
+        internal void AppendBase(List<GameRockData> lstGRD)
         {
             List<Point2d> lstOrigin = new List<Point2d>();
-                        
+
             // X 1200
             lstOrigin.Add(new Point2d(1600, 800));
             lstOrigin.Add(new Point2d(1600, -800));
@@ -171,7 +214,7 @@ namespace AutoRoids.Engine.EngineLevel
             }
         }
 
-        internal void SetHidden(Transaction acTrans, Database acDb, Polyline acPline)
+        internal void SetHiddenLineType(Transaction acTrans, Database acDb, Polyline acPline)
         {
             // Ensure linetype exists
             LinetypeTable lt = (LinetypeTable)acTrans.GetObject(acDb.LinetypeTableId, OpenMode.ForRead);

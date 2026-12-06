@@ -63,11 +63,14 @@ namespace AutoRoids.GameBuild.CreateLevel
                 lstNewEnumType.Add(lstEnumType[intRandom]);
 
                 double dblVector = dblRockAngle;
+
+                Geometry.clsRandom clsRandom = new Geometry.clsRandom();
+
                 // Spinning of Rock
-                double dblRotation = GetRandom(random, dblRockMinRotation, dblRockMaxRotation, 0.1);
+                double dblRotation = clsRandom.GetRandom(random, dblRockMinRotation, dblRockMaxRotation, 0.1);
 
                 // Distance Traveled per Idle
-                double dblDistance = GetRandom(random, dblRockMinDistance, dblRockMaxDistance, 0.1);
+                double dblDistance = clsRandom.GetRandom(random, dblRockMinDistance, dblRockMaxDistance, 0.1);
 
                 double dblPosNeg = i.IsEven() ? 1.0 : -1.0;
 
@@ -133,44 +136,6 @@ namespace AutoRoids.GameBuild.CreateLevel
             }
 
             return dblScale;
-        }
-
-        internal double Randomize(Random random, double dblValue, double dblRandom)
-        {
-            dblValue += dblRandom;
-
-            return dblValue;
-        }
-
-        internal double RandomizeNegative(Random random, double dblValue)
-        {
-            if (GetRandomBoolean(random))
-                dblValue *= -1;
-
-            return dblValue;
-        }
-
-        private static double GetRandom(Random random, double minValue, double maxValue, double increment)
-        {
-            double randomValue = minValue;
-
-            if (maxValue > minValue)
-            {
-                // Calculate the number of possible values within the range and increment
-                int numberOfPossibleValues = (int)((maxValue - minValue) / increment) + 1;
-
-                // Generate a random index within the range of possible values
-                int randomIndex = random.Next(0, numberOfPossibleValues);
-
-                // Calculate the random double value based on the random index and increment
-                randomValue = minValue + randomIndex * increment;
-            }
-            return randomValue;
-        }
-
-        private static bool GetRandomBoolean(Random random)
-        {
-            return random.Next(2) == 0;
         }
     }
 }

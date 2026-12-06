@@ -1,4 +1,5 @@
 ﻿using AutoRoids.Common.Static;
+using AutoRoids.Common.Storage;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -308,8 +309,14 @@ namespace AutoRoids.UserFormCode
             if (checkBox.Name == "chkRockSolidBounce")
                 clsReg.SetRockSolidBounce((bool)checkBox.IsChecked);
 
+            if (checkBox.Name == "chkMineCollision")
+                clsReg.SetMineCollision((bool)checkBox.IsChecked);
+
             if (checkBox.Name == "chkShipBounce")
                 clsReg.SetShipBounce((bool)checkBox.IsChecked);
+
+            if (checkBox.Name == "chkShipRedirect")
+                clsReg.SetShipRedirect((bool)checkBox.IsChecked);
 
             if (checkBox.Name == "chkBulletBounce")
                 clsReg.SetBulletBounce((bool)checkBox.IsChecked);

@@ -2,6 +2,7 @@
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace AutoRoids.Common.Formulas
 {
@@ -17,6 +18,10 @@ namespace AutoRoids.Common.Formulas
                                                          engineRock.dblCurrentRotation, engineRock.dblScale);
 
             engineRock.lstMatrix3d = clsGetMatrix3d.SetPointMatrix(engineRock.lstCollision, Matrix3d);
+            if (engineRock.lstMatrix3d == null)
+            {
+                Debug.Print("");
+            }
         }
 
         // Recomputes transformed ship geometry from current origin, rotation, and scale.

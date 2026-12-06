@@ -21,6 +21,7 @@ namespace AutoRoids.Engine.EngineUpdate
         private readonly clsCacheGetBoundingBox _clsCacheGetBoundingBox = new clsCacheGetBoundingBox();
         private readonly clsCacheGetVector _clsCacheGetVector = new clsCacheGetVector();
         private readonly List<Point2d> _lstVectorPoints = new List<Point2d>(2);
+        private const double dblTransformTolerance = 0.0001;
 
         internal void UpdateRockDataFrame()
         {
@@ -48,7 +49,8 @@ namespace AutoRoids.Engine.EngineUpdate
                             bolBorderHandled = _clsWrap.WrapRock(ref engineRock);
                     }
                     else if (engineRock.enumType == Common.Enum.enumType.Base ||
-                             engineRock.enumType == Common.Enum.enumType.Mine)
+                             engineRock.enumType == Common.Enum.enumType.Mine ||
+                             engineRock.enumType == Common.Enum.enumType.Solid)
                     {
                         bolBorderHandled = _clsWrap.BounceRock(ref engineRock);
                     }
@@ -95,8 +97,13 @@ namespace AutoRoids.Engine.EngineUpdate
                         if (!engineRock.bolExploded)
                         {
                             BlockReference acBlkRef = acTrans.GetObject(engineRock.acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
-                            acBlkRef.Position = engineRock.ptBlockOrigin.ToPoint3d();
-                            acBlkRef.Rotation = engineRock.dblCurrentRotation.ToRadians();
+                            Point3d ptTarget = engineRock.ptBlockOrigin.ToPoint3d();
+                            if (!ArePointsEqual(acBlkRef.Position, ptTarget))
+                                acBlkRef.Position = ptTarget;
+
+                            double dblTargetRotation = engineRock.dblCurrentRotation.ToRadians();
+                            if (!AreClose(acBlkRef.Rotation, dblTargetRotation))
+                                acBlkRef.Rotation = dblTargetRotation;
                         }
                         else
                         {
@@ -118,7 +125,8 @@ namespace AutoRoids.Engine.EngineUpdate
             if (!StaticRock.bolGravityLines)
             {
                 Polyline acPlineHidden = acTrans.GetObject(engineRock.acPline.ObjectId, OpenMode.ForWrite) as Polyline;
-                acPlineHidden.Visible = false;
+                if (acPlineHidden.Visible)
+                    acPlineHidden.Visible = false;
                 return;
             }
 
@@ -143,21 +151,38 @@ namespace AutoRoids.Engine.EngineUpdate
                 Polyline acPline = acTrans.GetObject(engineRock.acPline.ObjectId, OpenMode.ForWrite) as Polyline;
 
                 if (dblGapLength < 1)
-                    acPline.Visible = false;
+                {
+                    if (acPline.Visible)
+                        acPline.Visible = false;
+                }
                 else
                 {
                     _lstVectorPoints.Clear();
                     _lstVectorPoints.Add(pt1);
                     _lstVectorPoints.Add(pt2);
                     _clsCacheGetVector.ModifyPolyline(acTrans, acPline, _lstVectorPoints, engineRock.intColorIndex, 1);
-                    acPline.Visible = true;
+                    if (!acPline.Visible)
+                        acPline.Visible = true;
                 }
             }
             else
             {
                 Polyline acPline = acTrans.GetObject(engineRock.acPline.ObjectId, OpenMode.ForWrite) as Polyline;
-                acPline.Visible = false;
+                if (acPline.Visible)
+                    acPline.Visible = false;
             }
+        }
+
+        private static bool ArePointsEqual(Point3d pt1, Point3d pt2)
+        {
+            return AreClose(pt1.X, pt2.X) &&
+                   AreClose(pt1.Y, pt2.Y) &&
+                   AreClose(pt1.Z, pt2.Z);
+        }
+
+        private static bool AreClose(double x, double y)
+        {
+            return Math.Abs(x - y) <= dblTransformTolerance;
         }
 
         internal double GetLength(Point2d pt1, Point2d pt2)
@@ -196,9 +221,16 @@ namespace AutoRoids.Engine.EngineUpdate
 
                     if (EngineShip.bolVisibleShield)
                     {
-                        acBlkRef.Visible = true;
-                        acBlkRef.Rotation = EngineShip.lstRotationShield[i].ToRadians();
-                        acBlkRef.Position = EngineShip.ptBlockOrigin.ToPoint3d();
+                        if (!acBlkRef.Visible)
+                            acBlkRef.Visible = true;
+
+                        double dblTargetRotation = EngineShip.lstRotationShield[i].ToRadians();
+                        if (!AreClose(acBlkRef.Rotation, dblTargetRotation))
+                            acBlkRef.Rotation = dblTargetRotation;
+
+                        Point3d ptTarget = EngineShip.ptBlockOrigin.ToPoint3d();
+                        if (!ArePointsEqual(acBlkRef.Position, ptTarget))
+                            acBlkRef.Position = ptTarget;
                     }
                     else
                     {
@@ -219,24 +251,33 @@ namespace AutoRoids.Engine.EngineUpdate
                 {
                     acBlkRef = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
 
-                    acBlkRef.Position = EngineShip.ptBlockOrigin.ToPoint3d();
+                    Point3d ptTarget = EngineShip.ptBlockOrigin.ToPoint3d();
+                    if (!ArePointsEqual(acBlkRef.Position, ptTarget))
+                        acBlkRef.Position = ptTarget;
 
-                    acBlkRef.Rotation = EngineShip.dblCurrentRotation.ToRadians();
+                    double dblTargetRotation = EngineShip.dblCurrentRotation.ToRadians();
+                    if (!AreClose(acBlkRef.Rotation, dblTargetRotation))
+                        acBlkRef.Rotation = dblTargetRotation;
+
+                    bool bolVisible;
 
                     if (i == 1)
                     {
                         if (!EngineShip.bolExplode)
-                            acBlkRef.Visible = EngineShip.bolVisibleThrust;
+                            bolVisible = EngineShip.bolVisibleThrust;
                         else
-                            acBlkRef.Visible = false;
+                            bolVisible = false;
                     }
                     else
                     {
                         if (!EngineShip.bolExplode)
-                            acBlkRef.Visible = true;
+                            bolVisible = true;
                         else
-                            acBlkRef.Visible = false;
+                            bolVisible = false;
                     }
+
+                    if (acBlkRef.Visible != bolVisible)
+                        acBlkRef.Visible = bolVisible;
                 }
             }
         }
