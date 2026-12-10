@@ -3,10 +3,12 @@ using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.Cache;
+using AutoRoids.GameLoop.Navigation;
 using AutoRoids.GameLoop.Movement;
 using AutoRoids.Gravity;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
@@ -15,6 +17,10 @@ namespace AutoRoids.Engine.EngineUpdate
     {
         private readonly clsWrap _clsWrap = new clsWrap();
         private readonly clsGravityOrbit _clsGravityOrbit = new clsGravityOrbit();
+        private readonly NavigationManager _navigationManager = new NavigationManager();
+        private readonly MineSteeringController _mineSteeringController = new MineSteeringController();
+        private readonly List<int> _mineIndices = new List<int>(128);
+        private long _lastMineUpdateTicks;
 
         private readonly clsCacheGetBullet _clsCacheGetBullet = new clsCacheGetBullet();
         private readonly clsCacheGetExplode _clsCacheGetExplode = new clsCacheGetExplode();
@@ -29,18 +35,65 @@ namespace AutoRoids.Engine.EngineUpdate
         {
             List<EngineRock> lstEngineRock = StaticRock.lstEngineRock;
 
+            long nowTicks = Stopwatch.GetTimestamp();
+            double dtSeconds = 1.0 / 60.0;
+            if (_lastMineUpdateTicks > 0)
+            {
+                dtSeconds = (nowTicks - _lastMineUpdateTicks) / (double)Stopwatch.Frequency;
+                if (dtSeconds < 0.0001)
+                    dtSeconds = 0.0001;
+                else if (dtSeconds > 0.25)
+                    dtSeconds = 0.25;
+            }
+            _lastMineUpdateTicks = nowTicks;
+
             _clsGravityOrbit.BeginFrameContext();
             _clsGravityOrbit.AddInfluenceBoundaryPolyline();
+
+            bool bolUseMineNavigation = StaticRock.bolMineFlowFieldNavigation &&
+                                        StaticRock.engineShip != null &&
+                                        !StaticRock.engineShip.bolExplode;
+
+            if (bolUseMineNavigation)
+            {
+                _mineIndices.Clear();
+
+                if (lstEngineRock != null)
+                {
+                    for (int i = 0; i < lstEngineRock.Count; i++)
+                    {
+                        EngineRock mine = lstEngineRock[i];
+                        if (mine != null && !mine.bolExploded && mine.enumType == Common.Enum.enumType.Mine)
+                            _mineIndices.Add(i);
+                    }
+                }
+
+                _mineSteeringController.BeginFrame(lstEngineRock, _mineIndices);
+                _navigationManager.Update(StaticRock.engineShip.ptBlockOrigin, lstEngineRock);
+            }
 
             if (lstEngineRock != null)
             {
                 for (int i = 0; i < lstEngineRock.Count; i++)
                 {
                     EngineRock engineRock = lstEngineRock[i];
-                    engineRock = _clsGravityOrbit.UpdateRockOrbit(engineRock);
 
-                    engineRock.dblCurrentRotation =
-                        (engineRock.dblCurrentRotation += engineRock.dblNextRotation).NormalizeAngle();
+                    bool bolMineSteering = bolUseMineNavigation &&
+                                           engineRock.enumType == Common.Enum.enumType.Mine &&
+                                           !IsMineGravityAffecting(engineRock, lstEngineRock);
+                    if (bolMineSteering)
+                    {
+                        _mineSteeringController.UpdateMine(ref engineRock, _navigationManager, lstEngineRock, dtSeconds);
+                        engineRock.dblCurrentRotation =
+                            (engineRock.dblCurrentRotation + engineRock.dblNextRotation).NormalizeAngle();
+                    }
+                    else
+                    {
+                        engineRock = _clsGravityOrbit.UpdateRockOrbit(engineRock);
+                        engineRock.dblCurrentRotation =
+                            (engineRock.dblCurrentRotation += engineRock.dblNextRotation).NormalizeAngle();
+                    }
+
                     bool bolBorderHandled = false;
 
                     if (engineRock.enumType == Common.Enum.enumType.Rock)
@@ -63,6 +116,46 @@ namespace AutoRoids.Engine.EngineUpdate
                     lstEngineRock[i] = engineRock;
                 }
             }
+        }
+
+        private bool IsMineGravityAffecting(EngineRock mine, List<EngineRock> lstEngineRock)
+        {
+            if (mine.enumType != Common.Enum.enumType.Mine || StaticRock.engineShip == null)
+                return false;
+
+            bool bolShipGravityActive = StaticRock.bolShipGravity && !StaticRock.engineShip.bolExplode;
+            if (bolShipGravityActive)
+            {
+                double dblShipReach = Math.Max(0.0, StaticRock.dblMineGravityReach);
+                if (dblShipReach > 0.0)
+                {
+                    if (mine.ptBlockOrigin.GetDistance(StaticRock.engineShip.ptBlockOrigin) <= dblShipReach)
+                        return true;
+                }
+            }
+
+            if (!StaticRock.bolSolidGravity || lstEngineRock == null)
+                return false;
+
+            double dblSolidReach = Math.Max(0.0, StaticRock.dblSolidGravityReach);
+            if (dblSolidReach <= 0.0)
+                return false;
+
+            double dblSolidReachSq = dblSolidReach * dblSolidReach;
+            for (int i = 0; i < lstEngineRock.Count; i++)
+            {
+                EngineRock candidate = lstEngineRock[i];
+                if (candidate == null || candidate.bolExploded || candidate.enumType != Common.Enum.enumType.Solid)
+                    continue;
+
+                double dx = candidate.ptBlockOrigin.X - mine.ptBlockOrigin.X;
+                double dy = candidate.ptBlockOrigin.Y - mine.ptBlockOrigin.Y;
+                double distSq = (dx * dx) + (dy * dy);
+                if (distSq <= dblSolidReachSq)
+                    return true;
+            }
+
+            return false;
         }
 
         // Updates all renderable objects in deterministic draw/update order.

@@ -134,6 +134,12 @@
     <Compile Include="Common\Formulas\clsGetInsideBoundary.cs" />
     <Compile Include="Common\Formulas\clsGetRockIntersection.cs" />
     <Compile Include="GameLoop\Movement\clsWrap.cs" />
+    <Compile Include="GameLoop\Navigation\FlowField.cs" />
+    <Compile Include="GameLoop\Navigation\FlowFieldGenerator.cs" />
+    <Compile Include="GameLoop\Navigation\MineSteeringController.cs" />
+    <Compile Include="GameLoop\Navigation\NavigationGrid.cs" />
+    <Compile Include="GameLoop\Navigation\NavigationManager.cs" />
+    <Compile Include="GameLoop\Navigation\ObstacleRasterizer.cs" />
     <Compile Include="GameLoop\Timers\clsTimers.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetPoint.cs" />
     <Compile Include="GameBuild\Geometry\clsAddGeometry.cs" />

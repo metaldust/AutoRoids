@@ -615,6 +615,45 @@ namespace AutoRoids.Common.Storage
             return true;
         }
 
+        internal void SetMineFlowFieldNavigation(Boolean strValue)
+        {
+            SaveData("MineFlowFieldNavigation", strValue.ToString());
+        }
+
+        internal Boolean GetMineFlowFieldNavigation()
+        {
+            string strValue = GetData("MineFlowFieldNavigation");
+
+            if (strValue.Length == 0 || strValue == "True") return true;
+            return false;
+        }
+
+        internal void SetMineNavigationDebug(Boolean strValue)
+        {
+            SaveData("MineNavigationDebug", strValue.ToString());
+        }
+
+        internal Boolean GetMineNavigationDebug()
+        {
+            string strValue = GetData("MineNavigationDebug");
+
+            if (strValue.Length == 0 || strValue == "True") return true;
+            return false;
+        }
+
+        internal void SetMineSeparation(Boolean strValue)
+        {
+            SaveData("MineSeparation", strValue.ToString());
+        }
+
+        internal Boolean GetMineSeparation()
+        {
+            string strValue = GetData("MineSeparation");
+
+            if (strValue.Length == 0 || strValue == "True") return true;
+            return false;
+        }
+
         internal void SetExplodeRepelStrength(string strValue)
         {
             SaveData("ExplodeRepelStrength", strValue);

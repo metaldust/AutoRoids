@@ -372,6 +372,21 @@ namespace AutoRoids.UserFormCode
                 case "chkSolidGravity":
                     clsReg.SetSolidGravity(bolChecked);
                     break;
+
+                case "chkMineFlowFieldNavigation":
+                    clsReg.SetMineFlowFieldNavigation(bolChecked);
+                    StaticRock.bolMineFlowFieldNavigation = bolChecked;
+                    break;
+
+                case "chkMineNavigationDebug":
+                    clsReg.SetMineNavigationDebug(bolChecked);
+                    StaticRock.bolMineNavigationDebug = bolChecked;
+                    break;
+
+                case "chkMineSeparation":
+                    clsReg.SetMineSeparation(bolChecked);
+                    StaticRock.bolMineSeparation = bolChecked;
+                    break;
             }
 
             StaticRock.SetStaticRegistry(false);

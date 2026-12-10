@@ -30,7 +30,9 @@ namespace AutoRoids.Common.Static
         internal static double dblBulletOffset = 30;
 
         internal const double dblBulletMaxTravel = 2000;
+
         internal static int intBulletDelay = 150;
+
         internal static int intDeathBlossomDelay = 50;
 
         // Explode Rock Speed
@@ -79,6 +81,36 @@ namespace AutoRoids.Common.Static
         internal static double dblGravityInwardPull = 1.0;
         internal static double dblMineGravityInwardPull = 1.0;
         internal static double dblExplodeRepelStrength = 1.0;
+
+        // Mine flow-field navigation
+        internal static bool bolMineFlowFieldNavigation = true;
+        internal static bool bolMineNavigationDebug = true;
+        internal static bool bolMineSeparation = true;
+
+        internal static double dblNavWorldWidth = 3600.0;
+        internal static double dblNavWorldHeight = 2400.0;
+        internal static double dblNavCellSize = 100.0;
+        internal static double dblNavObstacleClearance = 50.0;
+        internal static double dblMineFlowUpdateIntervalSec = 1.0;
+        internal static double dblMineFlowTargetMoveThreshold = 100.0;
+
+        internal static double dblMineNavigationSpeed = 5.0;
+        internal static double dblMineMaxTurnRateDegPerSec = 240.0;
+        internal static double dblMineSteeringResponsiveness = 6.0;
+        internal static double dblMineAcceleration = 20.0;
+        internal static double dblMineDeceleration = 24.0;
+
+        internal static double dblMineAvoidanceProbeDistance = 70.0;
+        internal static double dblMineAvoidanceHysteresisSec = 0.35;
+        internal static double dblMineObstacleAvoidanceStrength = 0.25;
+        internal static double dblMineSeparationDistance = 10.0;
+        internal static double dblMineSeparationStrength = 1.1;
+
+        // Mine debug density controls (set intMineDebugBlockedStride = 0 to hide red blocked-cell boxes)
+        internal static int intMineDebugArrowStride = 1;
+        internal static int intMineDebugBlockedStride = 0;
+        internal static int intMineDebugMaxOverlayElements = 1800;
+        internal static double dblMineDebugRadius = 5000.0;
 
         // Engine Objects
         internal static List<EngineRock> lstEngineRock;
@@ -141,6 +173,9 @@ namespace AutoRoids.Common.Static
             StaticRock.bolBulletBounce = clsReg.GetBulletBounce();
             StaticRock.bolRockBorderBounce = clsReg.GetRockBorderBounce();
             StaticRock.bolSolidGravity = clsReg.GetSolidGravity();
+            StaticRock.bolMineFlowFieldNavigation = clsReg.GetMineFlowFieldNavigation();
+            StaticRock.bolMineNavigationDebug = clsReg.GetMineNavigationDebug();
+            StaticRock.bolMineSeparation = clsReg.GetMineSeparation();
             StaticRock.strGravityProfile = clsReg.GetGravityProfile();
             StaticRock.strGameMode = clsReg.GetGameMode();
             clsReg.GetGravityReach(out dblGravityReach);

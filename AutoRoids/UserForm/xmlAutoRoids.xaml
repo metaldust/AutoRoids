@@ -228,8 +228,7 @@
 
                             <CheckBox x:Name="chkZoomToShip" Content="Zoom to Ship" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkExplodeRepelRocks" Content="Explode Push" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
-
-                        </UniformGrid>
+                                               </UniformGrid>
                     </GroupBox>
 
 
@@ -258,6 +257,9 @@
                             <CheckBox x:Name="chkShipGravity" Content="Ship Gravity" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkGravityAssist" Content="Gravity Assist" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkSolidGravity" Content="Solid Gravity" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
+                            <CheckBox x:Name="chkMineFlowFieldNavigation" Content="Mine Flow Field" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
+                            <CheckBox x:Name="chkMineNavigationDebug" Content="Mine Debug" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
+                            <CheckBox x:Name="chkMineSeparation" Content="Mine Separation" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                         </UniformGrid>
                     </GroupBox>
                 </Grid>

@@ -6,6 +6,7 @@ using AutoRoids.UserForm;
 using AutoRoids.Common.Storage;
 using System;
 using System.Collections.Generic;
+using System.Windows.Controls;
 
 namespace AutoRoids.UserFormCode
 {
@@ -80,6 +81,9 @@ namespace AutoRoids.UserFormCode
             xmlAutoRoids.chkBulletBounce.IsChecked = clsReg.GetBulletBounce();
             xmlAutoRoids.chkRockBorderBounce.IsChecked = clsReg.GetRockBorderBounce();
             xmlAutoRoids.chkSolidGravity.IsChecked = clsReg.GetSolidGravity();
+            SetCheckBox(xmlAutoRoids, "chkMineFlowFieldNavigation", clsReg.GetMineFlowFieldNavigation());
+            SetCheckBox(xmlAutoRoids, "chkMineNavigationDebug", clsReg.GetMineNavigationDebug());
+            SetCheckBox(xmlAutoRoids, "chkMineSeparation", clsReg.GetMineSeparation());
 
             string strGravityProfile = clsReg.GetGravityProfile();
             string strGameMode = clsReg.GetGameMode();
@@ -142,6 +146,13 @@ namespace AutoRoids.UserFormCode
                 StaticRock.lstBoundingBox = new List<EngineBoundingBox>();
 
             StaticRock.lstBoundingBox.Clear();
+        }
+
+        private void SetCheckBox(xmlAutoRoids xmlAutoRoids, string strName, bool bolValue)
+        {
+            CheckBox chk = xmlAutoRoids.FindName(strName) as CheckBox;
+            if (chk != null)
+                chk.IsChecked = bolValue;
         }
     }
 }
