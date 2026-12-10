@@ -11,8 +11,10 @@ using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
+    // Manages player-life indicator blocks and reset/default life display.
     internal class clsUpdatePlayer
     {
+        // Removes one remaining player icon. Returns true when no icons remain.
         internal Boolean RemovePlayer(Transaction acTrans)
         {
             EngineScore engineScore = StaticRock.engineScore;
@@ -36,6 +38,7 @@ namespace AutoRoids.Engine.EngineUpdate
             return true;
         }
 
+        // Erases all existing player-life indicators from drawing.
         private void ErasePlayers(Transaction acTrans)
         {
             EngineScore engineScore = StaticRock.engineScore;
@@ -55,6 +58,7 @@ namespace AutoRoids.Engine.EngineUpdate
             }
         }
 
+        // Recreates default player-life indicators after reset/start.
         internal void AddDefaultPlayer()
         {
             Document acDoc = Application.DocumentManager.MdiActiveDocument;
@@ -85,6 +89,7 @@ namespace AutoRoids.Engine.EngineUpdate
             acDoc.Editor.Regen();
         }
 
+        // Creates one player icon block at index-based offset in the HUD row.
         private void AddPlayer(Transaction acTrans, Database acDb, BlockTable acBlkTbl, ref List<BlockReference> lstBlockReference, int i)
         {
             clsReg clsReg = new clsReg();

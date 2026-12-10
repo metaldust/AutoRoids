@@ -5,8 +5,11 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
+    // Random point generation helper used by spawn systems.
+    // Supports exclusion zones and minimum spacing constraints.
     internal class clsCreatePoints
     {
+        // Creates a time-seeded random source.
         internal Random GetRandom()
         {
             int i = (int)(DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond);
@@ -14,6 +17,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return new Random(i);
         }
 
+        // Returns one random point inside outer world bounds.
         internal Point2d GetPoint()
         {
             Random random = GetRandom();
@@ -21,6 +25,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return GetRandomPoint(random, StaticRock.dblOuterWidth, StaticRock.dblOuterHeight);
         }
 
+        // Generates multiple points with start/non-start exclusion rules.
         internal List<Point2d> GetPoints(int numPoints, Boolean bolGameStart)
         {
             Random random = GetRandom();
@@ -54,6 +59,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstTotal;
         }
 
+        // Appends generated points until target count is reached.
         private void Append(List<Point2d> lstPoint, int numPoints,
                             ref List<Point2d> lstTotal)
         {
@@ -66,6 +72,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             }
         }
 
+        // Rectangle-exclusion generator (used at game start to keep center region clear).
         private List<Point2d> GenerateRandomPoints(Random random, double outerWidth, double outerHeight,
                                                    double innerWidth, double innerHeight,
                                                    int numPoints, double minSpacing)
@@ -111,6 +118,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstPoints;
         }
 
+        // Circle-exclusion generator (used during runtime to keep area near ship clear).
         private List<Point2d> GenerateRandomPoints(Random random, Point2d centerPoint, double outerWidth, double outerHeight,
                                                    double innerRadius, int numPoints, double minSpacing)
         {
@@ -153,6 +161,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstPoints;
         }
 
+        // Raw random point in world rectangle.
         private Point2d GetRandomPoint(Random random, double outerWidth, double outerHeight)
         {
             double x = (random.NextDouble() - 0.5) * outerWidth;

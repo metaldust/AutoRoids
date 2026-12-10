@@ -13,8 +13,11 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
+    // Builds level entities (rock/mine/base/solid) as block refs and converts them
+    // into engine runtime objects with initialized movement/collision state.
     internal class clsCreateRock
     {
+        // High-level factory: generate rock data, create drawing entities, then engine objects.
         internal List<EngineRock> CreateGameRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                                  int intRockCount, List<enumSize> lstEnumSize, List<enumType> lstEnumType,
                                                  Boolean bolGameStart = true)
@@ -31,6 +34,8 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstGameRock;
         }
 
+        // Creates or inserts block references per generated rock data entry.
+        // Also returns source point lists used for engine collision geometry.
         internal (List<BlockReference> lstBlockReference,
                   List<String> lstBlockName,
                   List<List<Point2d>> lstLstRockPoint)
@@ -119,6 +124,8 @@ namespace AutoRoids.GameBuild.CreateLevel
             return (lstBlockReference, lstBlockName, lstLstRockPoint);
         }
 
+        // Converts created block refs + metadata into runtime EngineRock objects
+        // and initializes their matrix/bounding state.
         internal List<EngineRock> AddGameRock(Transaction acTrans, Database acDb,
                                               List<BlockReference> lstBlockReference,
                                               List<String> lstBlockName,
@@ -172,6 +179,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstEngineRock;
         }
 
+        // Creates randomized spawn data used to construct GameRockData entries.
         internal List<GameRockData> GetRockData(int intRockCount,
                                                 List<enumSize> lstEnumSize,
                                                 List<enumType> lstEnumType,

@@ -5,10 +5,17 @@ using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.UserFormCode
 {
+    /// <summary>
+    /// Provides view-size and view-bounds helpers for the active AutoCAD document.
+    /// </summary>
     public class clsViewUtil
     {
         private Document _dwg;
 
+        /// <summary>
+        /// Initializes a new instance bound to the specified document.
+        /// </summary>
+        /// <param name="dwg">Target AutoCAD document.</param>
         public clsViewUtil(Document dwg)
         {
             _dwg = dwg;

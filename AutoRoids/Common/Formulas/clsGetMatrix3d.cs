@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace AutoRoids.Common.Formulas
 {
+    // Matrix utilities for transforming gameplay geometry into world-space points.
     internal class clsGetMatrix3d
     {
         // Applies a transform matrix to each 2D point and returns transformed points.
@@ -22,6 +23,8 @@ namespace AutoRoids.Common.Formulas
         }
 
         // Builds a combined translation, rotation, and scale matrix.
+        // Multiplication order matters: local shape is scaled/rotated around origin,
+        // then displaced to world origin position.
         internal Matrix3d CreateTransformMatrix(Point3d ptOrigin, double dblAngleInDegrees, double dblScale)
         {
             // Create translation matrix for the origin

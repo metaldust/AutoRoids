@@ -6,8 +6,13 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
+    /// <summary>
+    /// Produces randomized spawn-time movement and scale metadata for rock-like level entities.
+    /// </summary>
     public class clsCreateLevel
     {
+        // Expands template size/type lists into per-instance runtime values:
+        // travel angle, spin rate, speed, and scale.
         internal void GetDataRock(ref int intRockCount,
                                   ref List<enumSize> lstEnumSize,
                                   ref List<enumType> lstEnumType,
@@ -89,7 +94,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             lstEnumType = lstNewEnumType;
         }
 
-
+        // Returns scale for next split size and mutates enum to next smaller class.
         internal double GetNextSize(ref enumSize enumSize)
         {
             double dblScale = 0;
@@ -113,6 +118,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return dblScale;
         }
 
+        // Returns base world scale for a given rock size tier.
         internal double GetEnumSize(enumSize enumSize)
         {
             double dblScale = 0;

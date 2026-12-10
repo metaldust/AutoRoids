@@ -10,6 +10,7 @@ using System.Windows.Media.Animation;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
+    // Creates explosion particles/death-blossom bullets and spawn fragments after destruction.
     internal class clsCreateExplode
     {
         private const int intDefaultExplodeBurstCount = 8;
@@ -17,11 +18,13 @@ namespace AutoRoids.GameBuild.CreateLevel
         private const int intLowerActiveExplosionsLimit = 50;
         private const int intUpperActiveExplosionsLimit = 100;
 
+        // Adds one radial explosion burst centered at ptOrigin.
         internal void AddExplode(Point2d ptOrigin, double dblScale, int intColor)
         {
             AddExplode(ptOrigin, dblScale, intColor, 0.0);
         }
 
+        // Adds explosion rays rotated from a base direction.
         internal void AddExplode(Point2d ptOrigin, double dblScale, int intColor, double dblBaseAngle)
         {
             if (StaticRock.lstExplode == null)
@@ -44,6 +47,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             }
         }
 
+        // Dynamically limits new explosion count based on current active load.
         private int GetPerEventExplosionLimit(int intActiveExplosions)
         {
             if (intActiveExplosions > intUpperActiveExplosionsLimit)
@@ -61,6 +65,7 @@ namespace AutoRoids.GameBuild.CreateLevel
 
         internal static double dblRotateAngle = 0;
 
+        // Emits rotating radial bullet pattern from ship center.
         internal void AddDeathBlossom(Point2d ptOrigin)
         {
             if (StaticRock.lstExplode == null)
@@ -88,6 +93,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             dblRotateAngle = dblRotateAngle.NormalizeAngle();
         }
 
+        // Spawns child rocks/mines from destroyed parent and rewires runtime vectors/speeds.
         internal List<EngineRock>
             CreateNewExplodedRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                   string strBlockName,
@@ -170,6 +176,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstGameRock;
         }
 
+        // Clears all active explosion particles.
         internal void EraseGameExplode()
         {
             if (StaticRock.lstExplode != null)

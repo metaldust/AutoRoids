@@ -13,6 +13,9 @@ using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Common.Static
 {
+    /// <summary>
+    /// Shared extension methods for geometry, IDs, numeric helpers, and AutoCAD entities.
+    /// </summary>
     public static class clsExtension
     {
         // Returns random double in [lowerBound, upperBound).
@@ -92,7 +95,9 @@ namespace AutoRoids.Common.Static
             return new List<Point2d> { pt1, pt2, pt3, pt4, pt1 };
         }
 
-        // Returns midpoint between two points.
+        /// <summary>
+        /// Returns the midpoint between two 2D points.
+        /// </summary>
         public static Point2d GetMidPoint(this Point2d pt1, Point2d pt3)
         {
             return new Point2d((pt1.X + pt3.X) / 2, (pt1.Y + pt3.Y) / 2);
@@ -125,7 +130,9 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
-        // Validates block reference and database ownership in current transaction/document.
+        /// <summary>
+        /// Validates that a block reference exists, is not erased, and belongs to the active document database.
+        /// </summary>
         [HandleProcessCorruptedStateExceptions, SecurityCritical]
         public static Boolean IsValid(this BlockReference acBlkRef, Transaction acTrans)
         {
@@ -159,7 +166,9 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
-        // Validates object id and ensures it belongs to current drawing database.
+        /// <summary>
+        /// Validates that an object id exists, is not erased, and belongs to the active document database.
+        /// </summary>
         public static Boolean IsValid(this ObjectId objId, Transaction acTrans)
         {
             try
@@ -191,7 +200,9 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
-        // Returns true when integer is even.
+        /// <summary>
+        /// Returns whether an integer value is even.
+        /// </summary>
         public static bool IsEven(this int value)
         {
             return value % 2 == 0;
@@ -221,7 +232,9 @@ namespace AutoRoids.Common.Static
             return intCount;
         }
 
-        // Returns angle in degrees from pt1 to pt2.
+        /// <summary>
+        /// Returns heading angle in degrees from <paramref name="pt1"/> to <paramref name="pt2"/>.
+        /// </summary>
         public static double GetAngle(this Point2d pt1, Point2d pt2)
         {
             double xDiff = pt2.X - pt1.X;
@@ -229,7 +242,9 @@ namespace AutoRoids.Common.Static
             return Math.Atan2(yDiff, xDiff) * 180.0 / Math.PI;
         }
 
-        // Normalizes an angle into [0, 360).
+        /// <summary>
+        /// Normalizes an angle into the range [0, 360).
+        /// </summary>
         public static double NormalizeAngle(this double angle)
         {
             // Use modulo to ensure the angle is in the range [0, 360)
@@ -242,7 +257,9 @@ namespace AutoRoids.Common.Static
             return normalizedAngle;
         }
 
-        // Parses string to double (0 on parse failure).
+        /// <summary>
+        /// Parses a string to <see cref="double"/>; returns 0 when parsing fails.
+        /// </summary>
         public static double ToDouble(this String strValue)
         {
             double.TryParse(strValue, out double dblValue);
@@ -299,7 +316,9 @@ namespace AutoRoids.Common.Static
             return new Point2d(newX, newY);
         }
 
-        // Converts Point3dCollection to List<Point2d>.
+        /// <summary>
+        /// Converts a <see cref="Point3dCollection"/> to a list of <see cref="Point2d"/>.
+        /// </summary>
         public static List<Point2d> ToPoint2d(this Point3dCollection ptCol)
         {
             List<Point2d> rtnValue = new List<Point2d>();
@@ -311,13 +330,17 @@ namespace AutoRoids.Common.Static
             return rtnValue;
         }
 
-        // Converts Point3d to Point2d.
+        /// <summary>
+        /// Converts a 3D point to a 2D point by dropping Z.
+        /// </summary>
         public static Point2d ToPoint2d(this Point3d pt3)
         {
             return new Point2d(pt3.X, pt3.Y);
         }
 
-        // Converts Point2d to Point3d (z=0).
+        /// <summary>
+        /// Converts a 2D point to a 3D point with Z set to 0.
+        /// </summary>
         public static Point3d ToPoint3d(this Point2d pt2)
         {
             return new Point3d(pt2.X, pt2.Y, 0);
@@ -325,13 +348,17 @@ namespace AutoRoids.Common.Static
 
         private const double Epsilon = 1e-10;
 
-        // Floating-point near-zero test.
+        /// <summary>
+        /// Returns true when the value is near zero using epsilon tolerance.
+        /// </summary>
         public static bool IsZero(this double d)
         {
             return Math.Abs(d) < Epsilon;
         }
 
-        // Validates ObjectId against a specific database.
+        /// <summary>
+        /// Validates an object id against a specific database.
+        /// </summary>
         public static Boolean IsObjectIdValid(this ObjectId objId, Database acDb)
         {
             try
@@ -353,7 +380,9 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
-        // Validates entity/ObjectId against a specific database.
+        /// <summary>
+        /// Validates an entity object id against a specific database.
+        /// </summary>
         public static Boolean IsObjectIdValid(this Entity acEntity, Database acDb)
         {
             if (acEntity.Database == acDb)
@@ -400,11 +429,17 @@ namespace AutoRoids.Common.Static
             return intPos;
         }
 
+        /// <summary>
+        /// Converts degrees to radians.
+        /// </summary>
         public static double ToRadians(this double val)
         {
             return (Math.PI / 180) * val;
         }
 
+        /// <summary>
+        /// Converts radians to degrees.
+        /// </summary>
         public static double ToDegrees(this double val)
         {
             return val * (180.0 / Math.PI);

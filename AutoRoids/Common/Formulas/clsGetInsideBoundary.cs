@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace AutoRoids.Common.Formulas
 {
+    // Point-in-polygon helper used by bullet/ship/rock collision checks.
     internal class clsGetInsideBoundary
     {
         // Returns true if a point is inside or on the edge of a polygon.
@@ -15,7 +16,10 @@ namespace AutoRoids.Common.Formulas
             return IsInside(lstPt, pt);
         }
 
-        // Ray-casting point-in-polygon test with edge/vertex checks.
+        // Ray-casting point-in-polygon test with explicit edge/vertex handling:
+        // - returns true immediately for exact vertex hits
+        // - returns true for horizontal-edge containment
+        // - otherwise toggles parity on left-side ray intersections
         private bool IsInside(List<Point2d> lstPoints, Point2d point)
         {
             bool result = false;

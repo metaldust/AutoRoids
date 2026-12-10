@@ -13,10 +13,13 @@ using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
+    // Master per-frame orchestrator for gameplay simulation and drawing updates.
+    // Handles timing gates, transaction scope, subsystem ordering, and perf counters.
     internal class clsUpdateLoop
     {
         private const double dblUpdateScreenIntervalMs = 16.0;
 
+        // Snapshot payload returned to UI for frame/per-stage telemetry display.
         internal struct GameLoopPerfSnapshot
         {
             internal long TotalFrames;
@@ -57,6 +60,7 @@ namespace AutoRoids.Engine.EngineUpdate
         private static long _updateScreenTicks;
         private static long _lastUpdateScreenTicks;
 
+        // Resets all aggregated performance counters.
         internal static void ResetPerfCounters()
         {
             Interlocked.Exchange(ref _totalFrames, 0);
@@ -75,6 +79,7 @@ namespace AutoRoids.Engine.EngineUpdate
             Interlocked.Exchange(ref _lastUpdateScreenTicks, 0);
         }
 
+        // Returns thread-safe performance averages for the last sampling window.
         internal static GameLoopPerfSnapshot GetPerfSnapshot()
         {
             long totalFrames = Interlocked.Read(ref _totalFrames);
@@ -115,6 +120,7 @@ namespace AutoRoids.Engine.EngineUpdate
             };
         }
 
+        // Records a frame that was skipped due to idle-delay or invalid doc context.
         private static void RecordSkippedFrame(long startTicks)
         {
             long elapsedTicks = Stopwatch.GetTimestamp() - startTicks;
@@ -123,6 +129,7 @@ namespace AutoRoids.Engine.EngineUpdate
             Interlocked.Add(ref _skippedTicks, elapsedTicks);
         }
 
+        // Records a frame that executed full update logic.
         private static void RecordUpdatedFrame(long startTicks)
         {
             long elapsedTicks = Stopwatch.GetTimestamp() - startTicks;
@@ -131,6 +138,8 @@ namespace AutoRoids.Engine.EngineUpdate
             Interlocked.Add(ref _updatedTicks, elapsedTicks);
         }
 
+        // Executes one game-loop frame.
+        // Order is important: simulation, collision, bullet movement, graphics, commit.
         internal void GameLoop(int intElapsed, int intIdleDelay)
         {
             long startTicks = Stopwatch.GetTimestamp();
@@ -220,6 +229,7 @@ namespace AutoRoids.Engine.EngineUpdate
             RecordUpdatedFrame(startTicks);
         }
 
+        // Resets per-frame cache cursors and transient line/debris containers.
         private void ResetCacheCounter(Transaction acTrans)
         {
             if (StaticRock.lstShipDebris == null)

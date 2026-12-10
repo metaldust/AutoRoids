@@ -10,6 +10,7 @@ using System.Collections.Generic;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
+    // Applies input-driven ship state changes (movement, thrust visuals, shield state).
     internal class clsUpdateShip
     {
         private readonly clsKeyboard _clsKeyboard = new clsKeyboard();
@@ -17,6 +18,7 @@ namespace AutoRoids.Engine.EngineUpdate
         private readonly clsMoveShip _clsMoveShip = new clsMoveShip();
         private readonly clsMoveHyperSpace _clsMoveHyperSpace = new clsMoveHyperSpace();
 
+        // Runs one ship control update and returns the raw input directions used.
         internal List<enumDirection> MoveShip()
         {
             EngineShip EngineShip = StaticRock.engineShip;
@@ -35,6 +37,7 @@ namespace AutoRoids.Engine.EngineUpdate
             return lstDirection;
         }
 
+        // Commits computed position/rotation and updates thrust/shield visual flags.
         internal void SetCurrentPosition(Point2d pt, Double dblAngle, Boolean bolHideThrust,
                                       Boolean bolToggleThrust, Boolean bolShowShield)
         {

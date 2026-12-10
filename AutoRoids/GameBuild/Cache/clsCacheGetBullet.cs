@@ -7,12 +7,15 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
+    // Reuses a pool of bullet block references to minimize per-frame entity churn.
     internal class clsCacheGetBullet
     {
         internal static List<BlockReference> lstBullet;
         internal static List<Boolean> lstVisible;
         internal static int intBlkRef;
 
+        // Returns a visible bullet entity for the current frame slot.
+        // Repositions/recolors cached entities when available; creates new only when needed.
         internal BlockReference GetBullet(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Point2d pt, int intColorIndex)
         {
             if (lstBullet == null)
@@ -53,6 +56,7 @@ namespace AutoRoids.GameBuild.Cache
             return acBlkRef;
         }
 
+        // Hides any pooled bullet entities that were not reused this frame.
         internal void HideBullet(Transaction acTrans)
         {
             if (lstBullet != null)

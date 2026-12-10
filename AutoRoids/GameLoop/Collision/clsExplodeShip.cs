@@ -12,6 +12,8 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Collision
 {
+    // Drives ship explosion lifecycle: fragment generation, drift/rotation animation,
+    // respawn reset, and player-life removal checks.
     internal class clsExplodeShip
     {
         private static List<List<Point2d>> _lstLstMyLine = new List<List<Point2d>>();
@@ -21,6 +23,7 @@ namespace AutoRoids.GameLoop.Collision
         private static double _dblDriftY;
         private readonly clsGravityExplode _clsGravityExplode = new clsGravityExplode();
 
+        // Public frame entry point while ship is in explosion state.
         internal void ExplodeShip(Transaction acTrans)
         {
             EngineShip engineShip = StaticRock.engineShip;
@@ -28,6 +31,10 @@ namespace AutoRoids.GameLoop.Collision
             ExplodeShip(engineShip, acTrans);
         }
 
+        // Internal explosion state machine:
+        // - initialize fragments and drift
+        // - animate debris until timeout/center-clear
+        // - restore ship baseline state and consume life
         private void ExplodeShip(EngineShip engineShip, Transaction acTrans)
         {
             clsCenterCollision clsCenterCollision = new clsCenterCollision();
@@ -76,6 +83,7 @@ namespace AutoRoids.GameLoop.Collision
             }
         }
 
+        // Captures initial drift vector from gravity model at explosion start.
         private void CaptureShipDrift()
         {
             Point2d ptDrift = _clsGravityExplode.GetShipExplodeDrift();
@@ -84,17 +92,20 @@ namespace AutoRoids.GameLoop.Collision
             _dblDriftY = ptDrift.Y;
         }
 
+        // Applies current frame drift vector to a debris segment.
         private void ApplyDrift(List<Point2d> lstMyLine)
         {
             for (int i = 0; i < lstMyLine.Count; i++)
                 lstMyLine[i] = new Point2d(lstMyLine[i].X + _dblDriftX, lstMyLine[i].Y + _dblDriftY);
         }
 
+        // Dampens drift over time for natural debris slow-down.
         private void DecayDrift()
         {
             _clsGravityExplode.DecayDebrisDrift(ref _dblDriftX, ref _dblDriftY);
         }
 
+        // Pushes current debris lines into render/update cache.
         private void CreateShipDebris(List<List<Point2d>> lstLstMyLine)
         {
             List<GameLine> lstGameLine = new List<GameLine>();
@@ -107,6 +118,7 @@ namespace AutoRoids.GameLoop.Collision
             StaticRock.lstShipDebris.Add(new EngineShipDebris(lstGameLine, 3, 1));
         }
 
+        // Initializes per-segment random rotation and radial offset values.
         private List<List<Point2d>> SetRandomValues(EngineShip engineShip)
         {
             clsCreatePoints clsGeneratePoints = new clsCreatePoints();
@@ -128,6 +140,7 @@ namespace AutoRoids.GameLoop.Collision
             return lstLstMyLine;
         }
 
+        // Applies outward translation from ship center plus local segment spin.
         private List<Point2d> Rotate(List<Point2d> lstMyLine, Point2d ptOrigin,
                                       double dblOffset, double dblRotation)
         {
@@ -153,6 +166,7 @@ namespace AutoRoids.GameLoop.Collision
             return lstMyLine;
         }
 
+        // Rotates one line segment around its midpoint.
         private void RotatePoints(ref Point2d start, ref Point2d end, Point2d midPoint, double angleInDegrees)
         {
             angleInDegrees = angleInDegrees.ToRadians();

@@ -7,8 +7,11 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Geometry
 {
+    // Block-construction helper for all major gameplay shapes (rock, mine, base, solid, ship, etc.).
+    // Creates block definitions once and reuses them via insertion thereafter.
     internal class clsAddBlock
     {
+        // Builds mine geometry (rings + spokes), then returns an inserted block reference.
         internal BlockReference BuildMine(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                           string strBlockName, string strLineType,
                                           Point3d ptOrigin, double dblRotation,
@@ -81,6 +84,7 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+        // Builds base geometry (hex rings) and returns positioned/scaled block reference.
         internal BlockReference BuildBase(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                         string strBlockName, string strLineType,
                                         Point3d ptOrigin,
@@ -140,6 +144,7 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+        // Builds a solid obstacle rectangle block and returns positioned instance.
         internal BlockReference BuildSolid(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                            string strBlockName, string strLineType,
                                            Point3d ptOrigin,
@@ -192,8 +197,7 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
-
-
+        // Builds rock polyline block from predefined point templates.
         internal BlockReference BuildRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                           string strBlockName, string strLineType,
                                           Point3d ptOrigin, double dblRotation,

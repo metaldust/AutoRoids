@@ -10,6 +10,7 @@ using System.Collections.Generic;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
+    // Updates rock simulation state and renders all cached scene geometry each frame.
     internal class clsUpdateRock
     {
         private readonly clsWrap _clsWrap = new clsWrap();
@@ -23,6 +24,7 @@ namespace AutoRoids.Engine.EngineUpdate
         private readonly List<Point2d> _lstVectorPoints = new List<Point2d>(2);
         private const double dblTransformTolerance = 0.0001;
 
+        // Applies gravity-orbit and border-rule motion updates for every rock-like entity.
         internal void UpdateRockDataFrame()
         {
             List<EngineRock> lstEngineRock = StaticRock.lstEngineRock;
@@ -63,6 +65,7 @@ namespace AutoRoids.Engine.EngineUpdate
             }
         }
 
+        // Updates all renderable objects in deterministic draw/update order.
         internal void UpdateGraphics(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
         {
             ProcessRock(acTrans, acDb);
@@ -80,6 +83,7 @@ namespace AutoRoids.Engine.EngineUpdate
             ProcessBoundingBox(acTrans, acDb);
         }
 
+        // Synchronizes rock block references + vector lines, and removes exploded entities.
         internal void ProcessRock(Transaction acTrans, Database acDb)
         {
             List<EngineRock> lstEngineRock = StaticRock.lstEngineRock;
@@ -120,6 +124,7 @@ namespace AutoRoids.Engine.EngineUpdate
             }
         }
 
+        // Draws/updates per-rock gravity line vectors when enabled.
         private void ProcessVector(Transaction acTrans, Database acDb, EngineRock engineRock)
         {
             if (!StaticRock.bolGravityLines)
@@ -184,6 +189,8 @@ namespace AutoRoids.Engine.EngineUpdate
             }
         }
 
+        // Resolves gravity-line source for rock or mine types.
+        // Mines can target ship or nearest solid, while regular rocks target ship blend.
         private bool TryGetGravityLineSource(EngineRock engineRock, out Point2d ptSource, out bool bolMineTrackingLine)
         {
             bolMineTrackingLine = false;
@@ -222,6 +229,7 @@ namespace AutoRoids.Engine.EngineUpdate
             return false;
         }
 
+        // Finds nearest valid solid origin for mine gravity targeting with lock reuse.
         private bool TryGetNearestSolidOrigin(EngineRock mineRock, out Point2d ptSolidOrigin)
         {
             ptSolidOrigin = new Point2d();
@@ -286,6 +294,7 @@ namespace AutoRoids.Engine.EngineUpdate
             return bolFound;
         }
 
+        // Determines whether ship->mine tracking line should be visible under current rules.
         private bool ShouldShowShipGravityLine(EngineRock engineRock)
         {
             if (!StaticRock.bolShipGravity || StaticRock.engineShip == null)
@@ -305,6 +314,7 @@ namespace AutoRoids.Engine.EngineUpdate
             return GetLength(ptShip, engineRock.ptBlockOrigin) <= dblReach;
         }
 
+        // Tolerance-based transform checks prevent redundant AutoCAD property writes.
         private static bool ArePointsEqual(Point3d pt1, Point3d pt2)
         {
             return AreClose(pt1.X, pt2.X) &&
@@ -317,6 +327,7 @@ namespace AutoRoids.Engine.EngineUpdate
             return Math.Abs(x - y) <= dblTransformTolerance;
         }
 
+        // Basic 2D length helper used by vector line gap calculations.
         internal double GetLength(Point2d pt1, Point2d pt2)
         {
             double dx = pt2.X - pt1.X;
@@ -324,6 +335,7 @@ namespace AutoRoids.Engine.EngineUpdate
             return Math.Sqrt((dx * dx) + (dy * dy));
         }
 
+        // Returns a point shifted from ptA toward ptB by fixed linear distance.
         private Point2d GetPointAlongLine(Point2d ptA, Point2d ptB, double distanceAlong = 100.0)
         {
             double dx = ptB.X - ptA.X;

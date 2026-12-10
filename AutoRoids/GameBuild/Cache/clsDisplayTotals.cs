@@ -6,8 +6,10 @@ using System.Threading.Tasks;
 
 namespace AutoRoids.GameBuild.Cache
 {
+    // Computes aggregate cache counts for diagnostics/telemetry display.
     internal class clsDisplayTotals
     {
+        // Sums currently allocated cache entries across key pooled systems.
         internal int DisplayCache()
         {
             int intTotal = 0;

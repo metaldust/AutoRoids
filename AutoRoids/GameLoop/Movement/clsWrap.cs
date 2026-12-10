@@ -8,12 +8,15 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Movement
 {
+    // Centralizes border interaction for rocks, ship, and generic point/box motion:
+    // wrap, bounce, and boundary clamp calculations.
     internal class clsWrap
     {
         private readonly clsUpdateMatrix _clsUpdateMatrix = new clsUpdateMatrix();
         private readonly clsGetPointsBorder _clsGetPointsBorder = new clsGetPointsBorder();
         private readonly clsGetBoundingBox _clsGetBoundingBox = new clsGetBoundingBox();
 
+        // Wrap-mode update for rocks; returns true when a wrap occurred.
         internal bool WrapRock(ref EngineRock engineRock)
         {
             _clsUpdateMatrix.UpdateMatrix(ref engineRock);
@@ -36,6 +39,7 @@ namespace AutoRoids.GameLoop.Movement
             return bolWrapped;
         }
 
+        // Bounce-mode update for rocks; returns true when a bounce occurred.
         internal bool BounceRock(ref EngineRock engineRock)
         {
             _clsUpdateMatrix.UpdateMatrix(ref engineRock);
@@ -59,6 +63,7 @@ namespace AutoRoids.GameLoop.Movement
             return bolBounced;
         }
 
+        // Wrap-mode update for the ship using current delta motion.
         internal void WrapShip(ref EngineShip EngineShip, double dblDeltaX, double dblDeltaY)
         {
             _clsUpdateMatrix.UpdateMatrix(ref EngineShip);
@@ -75,6 +80,7 @@ namespace AutoRoids.GameLoop.Movement
                 _clsUpdateMatrix.UpdateMatrix(ref EngineShip);
         }
 
+        // Clamp/bounce-mode update for the ship; updates travel heading on bounce.
         internal bool BoundShip(ref EngineShip EngineShip, double dblDeltaX, double dblDeltaY)
         {
             _clsUpdateMatrix.UpdateMatrix(ref EngineShip);
@@ -116,6 +122,7 @@ namespace AutoRoids.GameLoop.Movement
             return bolBounded;
         }
 
+        // Utility helper used for geometric debug/math derivation.
         internal void CalculateRiseOverRun(double angleInDegrees, double distance, out double rise, out double run)
         {
             // Convert angle to radians (Math.Sin and Math.Cos functions in C# use radians)
@@ -126,6 +133,8 @@ namespace AutoRoids.GameLoop.Movement
             run = distance * Math.Cos(angleInRadians);
         }
 
+        // Generic AABB wrap behavior against border AABB.
+        // Returns true if position was wrapped.
         internal Boolean WrapPosition(List<Point2d> lstBox, List<Point2d> lstBorder,
                                       int intColorIndex, Boolean bolAddBounding,
                                       double dblDeltaX, double dblDeltaY, ref Point2d ptPosition)
@@ -184,6 +193,8 @@ namespace AutoRoids.GameLoop.Movement
             return rtnValue;
         }
 
+        // Generic AABB bounce behavior for reflected trajectory objects.
+        // Returns true when border collision occurs and vector is reflected.
         internal Boolean BouncePosition(List<Point2d> lstBox, List<Point2d> lstBorder,
                                         int intColorIndex, Boolean bolAddBounding,
                                         double dblDeltaX, double dblDeltaY,
@@ -251,6 +262,8 @@ namespace AutoRoids.GameLoop.Movement
             return rtnValue;
         }
 
+        // Generic AABB clamp behavior that reports axis bounce flags
+        // without modifying an angle/vector itself.
         internal Boolean BoundPosition(List<Point2d> lstBox, List<Point2d> lstBorder,
                                        int intColorIndex, Boolean bolAddBounding,
                                        double dblDeltaX, double dblDeltaY,

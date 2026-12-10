@@ -5,8 +5,10 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
+    // Generates static starfield point positions with minimum spacing.
     internal class clsCreateStarfield
     {
+        // Public starfield generator with tuned world padding and density values.
         internal List<Point2d> GetStarField()
         {
             clsCreatePoints clsGeneratePoints = new clsCreatePoints();
@@ -14,6 +16,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return GetStarField(random, StaticRock.dblOuterWidth + 425, StaticRock.dblOuterHeight + 425, 100, 100);
         }
 
+        // Internal random point sampler with min-distance rejection.
         private List<Point2d> GetStarField(Random random, double outerWidth, double outerHeight,
                                          int numPoints, double minSpacing)
         {

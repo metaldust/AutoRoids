@@ -10,6 +10,8 @@ using System.Collections.Generic;
 
 namespace AutoRoids.Gravity
 {
+    // Computes gravity-influenced rock motion with border-aware steering suppression,
+    // profile-based responsiveness, and optional debug influence boundaries.
     internal class clsGravityOrbit
     {
         private const double dblGravityDisableThreshold = 100.0;
@@ -119,6 +121,7 @@ namespace AutoRoids.Gravity
             return engineRock;
         }
                 
+        // Blend-steers away from ship while preserving motion continuity.
         // Pushes a rock's heading away from the ship while the ship is exploding.
         private void ApplyExplodeRepulsion(EngineRock engineRock, Point2d ptShipOrigin, double dblRepelStrength)
         {
@@ -139,6 +142,7 @@ namespace AutoRoids.Gravity
             engineRock.dblVector = BlendAngle(engineRock.dblVector, dblAwayAngle.NormalizeAngle(), dblBlend);
         }
 
+        // Main gravity steering path for non-mine entities.
         // Gradually steers a rock using inward pull + tangential orbit bias based on distance, mass, and speed.
         private void ApplyGravitySteering(EngineRock engineRock, Point2d ptShipOrigin)
         {
@@ -228,6 +232,7 @@ namespace AutoRoids.Gravity
             }
         }
 
+        // Specialized steering for mine entities combining ship and solid influence sources.
         private void ApplyMineGravitySteering(EngineRock engineRock, Point2d ptShipOrigin)
         {
             double dblHeadingX = Math.Cos(engineRock.dblVector.ToRadians());

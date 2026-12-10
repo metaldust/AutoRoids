@@ -7,8 +7,10 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Collision
 {
+    // Checks whether the ship respawn area is currently unsafe due to nearby rock geometry.
     internal class clsCenterCollision
     {
+        // Returns true when any active rock vertex is within minimum spacing of respawn origin.
         internal Boolean CheckIsCollision()
         {
             if (StaticRock.engineScore == null ||

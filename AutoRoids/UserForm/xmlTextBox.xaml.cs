@@ -14,17 +14,26 @@ namespace AutoRoids.UserForm
     {
         private readonly clsTextInput clsTextInput = new clsTextInput();
 
+        /// <summary>
+        /// Initializes the textbox control wrapper.
+        /// </summary>
         public xmlTextBox()
         {
             InitializeComponent();
         }
 
+        /// <summary>
+        /// Dependency property backing field for <see cref="GrpHeader"/>.
+        /// </summary>
         public static readonly DependencyProperty GrpHeaderProperty = DependencyProperty.Register(
         nameof(GrpHeader),
         typeof(string),
         typeof(xmlTextBox),
         new PropertyMetadata(""));
 
+        /// <summary>
+        /// Gets or sets the group header text shown by this control.
+        /// </summary>
         public string GrpHeader
         {
             get => (string)GetValue(GrpHeaderProperty);

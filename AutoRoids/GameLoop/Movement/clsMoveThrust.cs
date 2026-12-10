@@ -5,8 +5,10 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Movement
 {
+    // Controls thrust visual/audio toggle cadence and key-up reset behavior.
     internal class clsMoveThrust
     {
+        // Updates thrust state from input; outputs whether thrust effect should toggle.
         internal Boolean Thrust(List<enumDirection> lstDirection, out Boolean bolToggle)
         {
             bolToggle = false;
@@ -21,6 +23,7 @@ namespace AutoRoids.GameLoop.Movement
             return true;
         }
 
+        // 50ms cadence gate for thrust effect pulsing while thrust key is held.
         internal Boolean ToggleThrust()
         {
             Boolean rtnValue = false;

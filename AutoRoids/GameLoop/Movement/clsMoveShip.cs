@@ -9,11 +9,14 @@ using System.Diagnostics;
 
 namespace AutoRoids.GameLoop.Movement
 {
+    // Owns ship motion update for one frame: rotation, thrust physics,
+    // gravity assist, world wrap/bounce, and optional camera follow.
     internal class clsMoveShip
     {
         private readonly clsWrap _clsWrap = new clsWrap();
         private readonly clsZoom _clsZoom = new clsZoom();
 
+        // Main per-frame ship movement pipeline.
         internal void ProcessShipMovement(ref EngineShip EngineShip, List<enumDirection> lstDirection)
         {
             Point2d pt = EngineShip.ptBlockOrigin;
@@ -45,6 +48,8 @@ namespace AutoRoids.GameLoop.Movement
             }
         }
 
+        // Applies mine-driven pull on the ship using reach + smooth falloff,
+        // then clamps total per-frame gravity step for stability.
         private void ApplyShipGravity(ref Point2d ptShip)
         {
             if (StaticRock.lstEngineRock == null || StaticRock.lstEngineRock.Count == 0)
@@ -100,6 +105,7 @@ namespace AutoRoids.GameLoop.Movement
             ptShip = new Point2d(ptShip.X + dblTotalX, ptShip.Y + dblTotalY);
         }
 
+        // Applies left/right input to ship rotation angle.
         internal void GetRotate(List<enumDirection> lstDirection, ref double dblAngle)
         {
             for (int i = 0; i < lstDirection.Count; i++)
@@ -121,6 +127,8 @@ namespace AutoRoids.GameLoop.Movement
         public static double dblAccelerationAngle = 0.0;
         public static double dblVelocity = 0.0;
 
+        // Integrates thrust/drag and heading change using vector composition,
+        // then applies final position delta.
         private void ShipPhysics(Boolean m_bAccelerating, double dblAngleLocal, ref Point2d position)
         {
             dblAccelerationAngle = (dblAngleLocal + 90.0).ToRadians();
@@ -190,6 +198,7 @@ namespace AutoRoids.GameLoop.Movement
             position = ptNew;
         }
 
+        // Optional physics debug output for local tuning.
         private void ShowDebug(Point2d position, Point2d ptNew)
         {
             double dblLength = ptNew.GetDistance(position);

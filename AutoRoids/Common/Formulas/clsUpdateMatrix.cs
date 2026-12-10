@@ -6,6 +6,7 @@ using System.Diagnostics;
 
 namespace AutoRoids.Common.Formulas
 {
+    // Rebuilds transformed world-space geometry for engine entities.
     internal class clsUpdateMatrix
     {
         // Recomputes transformed rock geometry from current origin, rotation, and scale.
@@ -20,11 +21,13 @@ namespace AutoRoids.Common.Formulas
             engineRock.lstMatrix3d = clsGetMatrix3d.SetPointMatrix(engineRock.lstCollision, Matrix3d);
             if (engineRock.lstMatrix3d == null)
             {
+                // Diagnostic placeholder retained from previous debugging.
                 Debug.Print("");
             }
         }
 
         // Recomputes transformed ship geometry from current origin, rotation, and scale.
+        // Handles all ship polyline parts in one pass.
         internal void UpdateMatrix(ref EngineShip engineShip)
         {
             clsGetMatrix3d clsGetMatrix3d = new clsGetMatrix3d();

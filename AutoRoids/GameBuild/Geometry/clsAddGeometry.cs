@@ -9,8 +9,11 @@ using Application = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AutoRoids.GameBuild.Geometry
 {
+    // Low-level geometry creation helper for lines/polygons/points.
+    // Adds entities directly to model space within caller-owned transaction.
     internal class clsAddGeometry
     {
+        // Creates a polyline from point list with optional close flag and linetype.
         internal Polyline AddPolyLine(Transaction acTrans, Database acDb, List<Point2d> lstPoint, double dblWidth = 0,
                                       string strLineType = "Continuous", Boolean bolClosePolyline = true)
         {
@@ -46,6 +49,7 @@ namespace AutoRoids.GameBuild.Geometry
             return acPline;
         }
 
+        // Creates a simple circle entity in model space.
         internal Entity AddCircle(Transaction acTrans, Database acDb, double dblSize, double dblWidth = 0, string strLineType = "Continuous")
         {
             int intColor = 0;
@@ -72,6 +76,7 @@ namespace AutoRoids.GameBuild.Geometry
             return acCircle;
         }
 
+        // Ensures requested linetype exists in current drawing, loading from acad.lin when missing.
         public static void LoadLinetype(string strLineType)
         {
             // Get the current document and database
@@ -97,6 +102,7 @@ namespace AutoRoids.GameBuild.Geometry
             }
         }
 
+        // Creates a DBPoint marker in model space.
         internal DBPoint AddPoint(Transaction acTrans, Database acDb, Point2d ptPoint)
         {
             int intColor = 0;
@@ -121,8 +127,7 @@ namespace AutoRoids.GameBuild.Geometry
             return acPoint;
         }
 
-
-
+        // Builds regular polygon point set and returns as closed polyline.
         internal Polyline AddPolygon(Transaction acTrans, Database acDb,
                                      Point2d ptCenter, int intSides, double dblRadius,
                                      int intColor, double dblWidth,
@@ -135,6 +140,7 @@ namespace AutoRoids.GameBuild.Geometry
             return AddPolyLine(acTrans, acDb, lstPoint, dblWidth, strLineType, true);
         }
 
+        // Builds rectangle points (optionally rotated) and returns as closed polyline.
         internal Polyline AddRectangle(Transaction acTrans, Database acDb,
                                        Point2d ptCenter, double dblWidth, double dblHeight,
                                        double dblLineWidth,
@@ -147,6 +153,7 @@ namespace AutoRoids.GameBuild.Geometry
             return AddPolyLine(acTrans, acDb, lstPoint, dblLineWidth, strLineType, true);
         }
 
+        // Generates vertex list for a regular polygon around a center.
         internal List<Point2d> GetPolygonPoints(Point2d ptCenter, int intSides, double dblRadius, double dblStartAngleDegrees)
         {
             List<Point2d> lstPoint = new List<Point2d>();
@@ -163,6 +170,7 @@ namespace AutoRoids.GameBuild.Geometry
             return lstPoint;
         }
 
+        // Generates 4 rectangle corners around center, then applies optional rotation.
         internal List<Point2d> GetRectanglePoints(Point2d ptCenter, double dblWidth, double dblheight, double dblStartAngleDegrees)
         {
             double dblHalfWidth = dblWidth / 2.0;

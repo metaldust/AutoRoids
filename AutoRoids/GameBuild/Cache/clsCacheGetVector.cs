@@ -9,12 +9,15 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
+    // Polyline cache for gravity/vector lines.
+    // Reuses entities and toggles visibility by frame index usage.
     internal class clsCacheGetVector
     {
         internal static List<Polyline> lstPolyline;
         internal static List<Boolean> lstVisible;
         internal static int intPolyline;
 
+        // Returns a vector polyline for current slot (reuse-first pool behavior).
         internal Polyline GetPolyline(Transaction acTrans, Database acDb, List<Point2d> lstPoint,
                                        int intColor, double dblWidth)
         {
@@ -46,6 +49,7 @@ namespace AutoRoids.GameBuild.Cache
             return acPline;
         }
 
+        // Updates existing vector line geometry when vertex count already matches.
         internal void ModifyPolyline(Transaction acTrans, Polyline acPoly, List<Point2d> lstPoint,
                                      int intColor, double dblWidth)
         {
@@ -67,6 +71,7 @@ namespace AutoRoids.GameBuild.Cache
             }
         }
 
+        // Hides all vector polylines currently marked visible.
         internal void HidePolyline(Transaction acTrans)
         {
             if (lstPolyline != null)
@@ -91,6 +96,7 @@ namespace AutoRoids.GameBuild.Cache
             }
         }
 
+        // Hides pooled vector polylines beyond active count for this frame.
         internal void HideRemaining(Transaction acTrans)
         {
             if (lstPolyline != null)
@@ -113,6 +119,7 @@ namespace AutoRoids.GameBuild.Cache
             }
         }
 
+        // Computes expected line count from current vector debug model data.
         private int GetCount()
         {
             int intLineCount = 0;

@@ -10,6 +10,9 @@ using System.Drawing;
 
 namespace AutoRoids.UserFormCode
 {
+    /// <summary>
+    /// Hosts and displays the AutoRoids WPF palette inside AutoCAD.
+    /// </summary>
     public class clsPalette
     {
         private static PaletteSet _ps = null;
@@ -18,6 +21,9 @@ namespace AutoRoids.UserFormCode
         private const int intWidth = 220;
         private const int intHeight = 200;
 
+        /// <summary>
+        /// Creates (if needed) and shows the AutoRoids palette UI.
+        /// </summary>
         [CommandMethod("AutoRoids")]
         public void ShowWPFPalette()
         {

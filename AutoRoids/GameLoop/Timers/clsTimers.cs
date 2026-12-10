@@ -2,11 +2,13 @@
 
 namespace AutoRoids.GameLoop.Timers
 {
+    // Global timer container used by game loop systems for input/action throttling.
     internal static class clsTimers
     {
         internal static GameStopWatch GameStopWatch;
     }
 
+    // Stopwatch bundle so related cooldown/state timers can be reset and managed together.
     internal class GameStopWatch
     {
         internal Stopwatch StopWatchIdle;

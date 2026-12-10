@@ -7,8 +7,11 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Movement
 {
+    // Applies hyperspace input with cooldown throttling and random relocation.
     internal class clsMoveHyperSpace
     {
+        // Teleports the ship when Hyperspace input is active and cooldown has elapsed.
+        // Returns true only when relocation occurred this frame.
         internal Boolean HyperSpace(List<enumDirection> lstDirection, ref Point2d ptOrigin)
         {
             Boolean rtnValue = false;

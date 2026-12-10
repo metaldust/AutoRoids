@@ -10,6 +10,8 @@
 
 //namespace AutoRoids.GameBuild.Cache
 //{
+//    // Legacy/disabled rock cache prototype kept for reference.
+//    // Current runtime rock creation/update path uses clsCreateRock + EngineRock lists.
 //    internal class clsCacheGetRock
 //    {
 //        internal static List<GameRockData> lstGameRockData = new List<GameRockData>();

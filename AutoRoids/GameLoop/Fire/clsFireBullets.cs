@@ -13,11 +13,13 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Fire
 {
+    // Handles bullet creation, lifecycle movement, boundary behavior,
+    // and solid-object bounce/ejection safeguards.
     internal class clsFireBullets
     {
         private readonly clsGetInsideBoundary _clsGetInsideBoundary = new clsGetInsideBoundary();
 
-
+        // Counts active gameplay targets (Rock/Mine/Base) that are not exploded.
         internal int CountEngine()
         {
             int intTotal = 0;
@@ -43,7 +45,7 @@ namespace AutoRoids.GameLoop.Fire
             return intTotal;
         }
 
-
+        // Counts active bullets currently in flight.
         internal int CountBullet()
         {
             int intTotal = 0;
@@ -57,6 +59,9 @@ namespace AutoRoids.GameLoop.Fire
             return intTotal;
         }
 
+        // Routes fire input per frame.
+        // - Normal fire when Fire is pressed and Shield is not held.
+        // - Death blossom when its input is active and Shield is not held.
         internal void FireBullet(List<enumDirection> lstDirection)
         {
             if (CountEngine() == 0)
@@ -76,6 +81,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Advances bullets, tracks traveled distance, and removes expired rounds.
         internal void OffsetBullets()
         {
             double dblOffset = StaticRock.dblBulletOffset;
@@ -106,7 +112,6 @@ namespace AutoRoids.GameLoop.Fire
                 }
                 else
                 {
-                    clsDeleteEntity clsDeleteEntity = new clsDeleteEntity();
                     StaticRock.lstBullets.RemoveAt(i);
 
                     //List<EngineBoundingBox>  lstBoundingBox = StaticRock.lstBoundingBox;
@@ -115,6 +120,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Spawns one ship bullet if fire delay cooldown permits.
         internal void AddBullet()
         {
             if (CountEngine() == 0)
@@ -136,6 +142,7 @@ namespace AutoRoids.GameLoop.Fire
             ;
         }
 
+        // Triggers radial explosion-shot pattern with independent cooldown.
         internal void AddDeathBlossom()
         {
             if (CountEngine() == 0)
@@ -149,6 +156,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Computes muzzle point from ship heading and scale-adjusted nose offset.
         internal Point2d GetStartPoint(out double dblAngle)
         {
             dblAngle = StaticRock.engineShip.dblCurrentRotation;
@@ -160,6 +168,7 @@ namespace AutoRoids.GameLoop.Fire
             return ptOrigin.CalculatePoint(StaticRock.engineShip.dblCurrentRotation, dblOffset);
         }
 
+        // Generic cooldown gate used by normal fire and death-blossom fire paths.
         internal Boolean CanFire(int intDelay)
         {
             Boolean rtnValue = false;
@@ -184,6 +193,9 @@ namespace AutoRoids.GameLoop.Fire
             return rtnValue;
         }
 
+        // Applies world boundary behavior to bullets:
+        // - Wrap mode (teleport across border), or
+        // - Bounce mode (reflect from border/solids)
         internal void WrapBullet()
         {
             clsGetPointsBorder clsGetPointsBorder = new clsGetPointsBorder();
@@ -213,6 +225,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Performs one bullet border interaction step using current configuration.
         internal void WrapBullet(double dblScale, ref Point2d pt, ref double dblAngle, List<Point2d> lstBorder)
         {
             clsWrap clsWrap = new clsWrap();
@@ -246,11 +259,13 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Validates a rectangle-style box list contains enough points.
         private static bool HasBox(List<Point2d> lstBox)
         {
             return lstBox != null && lstBox.Count >= 4;
         }
 
+        // Fast point-vs-AABB pre-check before expensive polygon operations.
         private static bool IsPointInBoundingBox(Point2d pt, List<Point2d> lstBox)
         {
             if (!HasBox(lstBox))
@@ -264,6 +279,7 @@ namespace AutoRoids.GameLoop.Fire
             return pt.X >= left && pt.X <= right && pt.Y >= bottom && pt.Y <= top;
         }
 
+        // Fast segment-vs-AABB overlap pre-check used for swept bullet tests.
         private static bool SegmentMayIntersectBoundingBox(Point2d pt1, Point2d pt2, List<Point2d> lstBox)
         {
             if (!HasBox(lstBox))

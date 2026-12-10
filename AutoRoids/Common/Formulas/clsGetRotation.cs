@@ -3,6 +3,7 @@ using System;
 
 namespace AutoRoids.Common.Formulas
 {
+    // Simple geometric point rotation helper around arbitrary center.
     internal class clsGetRotation
     {
         // Rotates a point around a center by a specified angle in degrees.

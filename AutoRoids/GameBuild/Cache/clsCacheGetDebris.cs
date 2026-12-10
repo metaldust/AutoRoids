@@ -7,12 +7,15 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
+    // Polyline cache for ship-debris line segments.
+    // Keeps a reusable pool and toggles visibility frame-to-frame.
     internal class clsCacheGetDebris
     {
         internal static List<Polyline> lstPolyline;
         internal static List<Boolean> lstVisible;
         internal static int intPolyline;
 
+        // Fetches/creates one debris polyline for current slot and applies latest geometry.
         internal Polyline GetDebris(Transaction acTrans, Database acDb, List<Point2d> lstPoint,
                                     int intColor, double dblWidth)
         {
@@ -46,6 +49,7 @@ namespace AutoRoids.GameBuild.Cache
             return acPline;
         }
 
+        // Updates an existing debris polyline when point count matches.
         internal void ModifyDebris(Transaction acTrans, Polyline acPoly, List<Point2d> lstPoint,
                                      int intColor, double dblWidth)
         {
@@ -67,6 +71,7 @@ namespace AutoRoids.GameBuild.Cache
             }
         }
 
+        // Hides debris polylines not used in the active frame.
         internal void HideDebris(Transaction acTrans)
         {
             if (lstPolyline != null)

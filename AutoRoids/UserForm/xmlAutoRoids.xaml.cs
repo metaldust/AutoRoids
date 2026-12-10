@@ -33,6 +33,9 @@ namespace AutoRoids.UserForm
         private bool _bolBorderFlashActive;
         private int _intBorderFlashToggleCount;
 
+        /// <summary>
+        /// Initializes the AutoRoids control and wires startup initialization.
+        /// </summary>
         public xmlAutoRoids()
         {
             InitializeComponent();
@@ -349,6 +352,9 @@ namespace AutoRoids.UserForm
             Keyboard.ClearFocus();
         }
 
+        /// <summary>
+        /// Starts the UI dispatcher timer used to force lightweight periodic UI/message pumping.
+        /// </summary>
         public void StartTimer()
         {
             DispatcherTimer dt = new DispatcherTimer

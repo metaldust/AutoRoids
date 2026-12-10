@@ -4,6 +4,7 @@ using AutoRoids.Common.Storage;
 
 namespace AutoRoids.Gravity
 {
+    // Utility for explosion debris drift derived from current ship motion.
     internal class clsGravityExplode
     {
         internal double dblDebrisDecayFactor = 0.989;

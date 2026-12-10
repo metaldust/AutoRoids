@@ -10,6 +10,9 @@ namespace AutoRoids.ProjectManager
     /// </summary>
     public partial class xmlProjectManager : UserControl
     {
+        /// <summary>
+        /// Initializes the project manager control and loads sample tree/list data.
+        /// </summary>
         public xmlProjectManager()
         {
             InitializeComponent();

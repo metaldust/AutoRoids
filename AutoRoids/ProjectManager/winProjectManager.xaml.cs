@@ -7,6 +7,9 @@ namespace AutoRoids.ProjectManager
     /// </summary>
     public partial class winProjectManager : Window
     {
+        /// <summary>
+        /// Initializes the project manager window.
+        /// </summary>
         public winProjectManager()
         {
             InitializeComponent();

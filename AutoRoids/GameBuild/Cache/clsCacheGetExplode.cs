@@ -7,12 +7,15 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
+    // Reuses explosion block references to avoid repeated block creation/deletion.
     internal class clsCacheGetExplode
     {
         internal static List<BlockReference> lstExplode;
         internal static List<Boolean> lstIsVisible;
         internal static int intBlkRef;
 
+        // Returns a visible explosion block for the current frame index.
+        // Reuses cached instances whenever possible.
         internal BlockReference GetExplode(Transaction acTrans, Database acDb,
                                            BlockTable acBlkTbl, Point2d pt, int intColorIndex)
         {
@@ -52,6 +55,7 @@ namespace AutoRoids.GameBuild.Cache
             return acBlkRef;
         }
 
+        // Removes erased references from cache list to keep index alignment valid.
         internal List<BlockReference> DeleteErased(List<BlockReference> lstValue)
         {
             for (int i = lstValue.Count - 1; i >= 0; i--)
@@ -65,6 +69,7 @@ namespace AutoRoids.GameBuild.Cache
             return lstValue;
         }
 
+        // Hides explosion blocks that are no longer active in current frame data.
         internal void HideExplode(Transaction acTrans)
         {
             if (lstExplode != null)

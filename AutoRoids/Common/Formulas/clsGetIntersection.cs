@@ -2,6 +2,7 @@
 
 namespace AutoRoids.Common.Formulas
 {
+    // Segment/segment intersection utilities based on 2D vector cross products.
     internal class clsGetIntersection
     {
         // Finds segment intersection point using vector cross-product math.
@@ -58,39 +59,71 @@ namespace AutoRoids.Common.Formulas
         }
     }
 
+    /// <summary>
+    /// Lightweight immutable 2D vector type used by intersection math.
+    /// </summary>
     public class Vector
     {
+        /// <summary>
+        /// X component.
+        /// </summary>
         public readonly double X;
+
+        /// <summary>
+        /// Y component.
+        /// </summary>
         public readonly double Y;
 
-        // Constructors.
+        /// <summary>
+        /// Initializes a vector with explicit components.
+        /// </summary>
+        /// <param name="x">X component.</param>
+        /// <param name="y">Y component.</param>
         public Vector(double x, double y)
         { X = x; Y = y; }
 
+        /// <summary>
+        /// Initializes an invalid/empty vector (NaN components).
+        /// </summary>
         public Vector() : this(double.NaN, double.NaN)
         {
         }
 
+        /// <summary>
+        /// Subtracts two vectors.
+        /// </summary>
         public static Vector operator -(Vector v, Vector w)
         {
             return new Vector(v.X - w.X, v.Y - w.Y);
         }
 
+        /// <summary>
+        /// Adds two vectors.
+        /// </summary>
         public static Vector operator +(Vector v, Vector w)
         {
             return new Vector(v.X + w.X, v.Y + w.Y);
         }
 
+        /// <summary>
+        /// Computes dot product.
+        /// </summary>
         public static double operator *(Vector v, Vector w)
         {
             return v.X * w.X + v.Y * w.Y;
         }
 
+        /// <summary>
+        /// Multiplies a vector by a scalar.
+        /// </summary>
         public static Vector operator *(Vector v, double mult)
         {
             return new Vector(v.X * mult, v.Y * mult);
         }
 
+        /// <summary>
+        /// Multiplies a vector by a scalar.
+        /// </summary>
         public static Vector operator *(double mult, Vector v)
         {
             return new Vector(v.X * mult, v.Y * mult);
@@ -102,6 +135,11 @@ namespace AutoRoids.Common.Formulas
             return X * v.Y - Y * v.X;
         }
 
+        /// <summary>
+        /// Compares vectors using tolerance-based component checks.
+        /// </summary>
+        /// <param name="obj">Object to compare.</param>
+        /// <returns>True when both components match within tolerance.</returns>
         public override bool Equals(object obj)
         {
             var v = (Vector)obj;
