@@ -9,33 +9,33 @@ namespace AutoRoids.GameBuild.Cache
 {
     internal class clsCacheGetExplode
     {
-        internal static List<BlockReference> _lstExplode;
-        internal static List<Boolean> _lstIsVisible;
+        internal static List<BlockReference> lstExplode;
+        internal static List<Boolean> lstIsVisible;
         internal static int intBlkRef;
 
         internal BlockReference GetExplode(Transaction acTrans, Database acDb,
                                            BlockTable acBlkTbl, Point2d pt, int intColorIndex)
         {
-            if (_lstExplode == null)
-                _lstExplode = new List<BlockReference>();
+            if (lstExplode == null)
+                lstExplode = new List<BlockReference>();
 
-            if (_lstIsVisible == null)
-                _lstIsVisible = new List<Boolean>();
+            if (lstIsVisible == null)
+                lstIsVisible = new List<Boolean>();
 
-            _lstExplode = DeleteErased(_lstExplode);
+            lstExplode = DeleteErased(lstExplode);
 
             BlockReference acBlkRef = null;
 
-            if (intBlkRef < _lstExplode.Count)
+            if (intBlkRef < lstExplode.Count)
             {
-                acBlkRef = _lstExplode[intBlkRef];
+                acBlkRef = lstExplode[intBlkRef];
 
                 acBlkRef = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
                 acBlkRef.Position = pt.ToPoint3d();
                 acBlkRef.Visible = true;
                 acBlkRef.ColorIndex = intColorIndex;
                 acBlkRef.ScaleFactors = new Scale3d(3 * StaticRock.dblGameScale);
-                _lstIsVisible[intBlkRef] = true;
+                lstIsVisible[intBlkRef] = true;
             }
             else
             {
@@ -43,8 +43,8 @@ namespace AutoRoids.GameBuild.Cache
 
                 acBlkRef = clsAddBlock.BuildBullet(acTrans, acDb, acBlkTbl, "Explode", intColorIndex, 3 * StaticRock.dblGameScale);
                 acBlkRef.Position = pt.ToPoint3d();
-                _lstExplode.Add(acBlkRef);
-                _lstIsVisible.Add(true);
+                lstExplode.Add(acBlkRef);
+                lstIsVisible.Add(true);
             }
 
             intBlkRef++;
@@ -67,22 +67,22 @@ namespace AutoRoids.GameBuild.Cache
 
         internal void HideExplode(Transaction acTrans)
         {
-            if (_lstExplode != null)
+            if (lstExplode != null)
             {
                 int intCount = 0;
                 if (StaticRock.lstExplode.Count > 0)
                     intCount = StaticRock.lstExplode.Count - 1;
 
-                for (int i = intCount; i < _lstExplode.Count; i++)
+                for (int i = intCount; i < lstExplode.Count; i++)
                 {
-                    if (_lstIsVisible[i])
+                    if (lstIsVisible[i])
                     {
-                        BlockReference acBlkRef = _lstExplode[i];
+                        BlockReference acBlkRef = lstExplode[i];
                         if (acBlkRef.ObjectId.IsValid && !acBlkRef.ObjectId.IsErased)
                         {
                             acBlkRef = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
                             acBlkRef.Visible = false;
-                            _lstIsVisible[i] = false;
+                            lstIsVisible[i] = false;
                         }
                     }
                 }

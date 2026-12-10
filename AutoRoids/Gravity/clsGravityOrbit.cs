@@ -1,4 +1,5 @@
-﻿using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
@@ -51,6 +52,13 @@ namespace AutoRoids.Gravity
         internal EngineRock UpdateRockOrbit(EngineRock engineRock)
         {
             Point2d ptLinearOrigin = engineRock.ptBlockOrigin.CalculatePoint(engineRock.dblVector, engineRock.dblDistance);
+
+            if (engineRock.enumType == enumType.Solid)
+            {
+                engineRock.dblGravityBlend = 0.0;
+                engineRock.ptBlockOrigin = ptLinearOrigin;
+                return engineRock;
+            }
 
             if (StaticRock.engineShip == null)
             {
@@ -110,68 +118,7 @@ namespace AutoRoids.Gravity
 
             return engineRock;
         }
-
-
-
-
-        //// Updates a rock for one frame by applying explosion repulsion, border rules, and gravity steering.
-        //internal EngineRock UpdateRockOrbit(EngineRock engineRock)
-        //{
-        //    Point2d ptLinearOrigin = engineRock.ptBlockOrigin.CalculatePoint(engineRock.dblVector, engineRock.dblDistance);
-
-        //    if (StaticRock.engineShip == null)
-        //    {
-        //        engineRock.bolSuspendGravityUntilWrap = false;
-        //        engineRock.dblGravityBlend = 0.0;
-        //        engineRock.ptBlockOrigin = ptLinearOrigin;
-        //        return engineRock;
-        //    }
-
-        //    Point2d ptShipOrigin = StaticRock.engineShip.ptBlockOrigin;
-
-        //    if (StaticRock.engineShip.bolExplode)
-        //    {
-        //        engineRock.bolSuspendGravityUntilWrap = false;
-        //        engineRock.dblGravityBlend = 0.0;
-        //        double dblExplodeRepelStrength = Math.Max(0.0, StaticRock.dblExplodeRepelStrength);
-
-        //        if (StaticRock.bolExplodeRepelRocks && dblExplodeRepelStrength > 0.0)
-        //        {
-        //            ApplyExplodeRepulsion(engineRock, ptShipOrigin, dblExplodeRepelStrength);
-        //            double dblExplodeSpeedBoost = 1.0 + (0.35 * dblExplodeRepelStrength);
-        //            engineRock.ptBlockOrigin =
-        //                engineRock.ptBlockOrigin.CalculatePoint(engineRock.dblVector,
-        //                                                        engineRock.dblDistance * dblExplodeSpeedBoost);
-        //        }
-        //        else
-        //        {
-        //            engineRock.ptBlockOrigin = ptLinearOrigin;
-        //        }
-
-        //        return engineRock;
-        //    }
-
-        //    if (engineRock.bolSuspendGravityUntilWrap)
-        //    {
-        //        engineRock.dblGravityBlend = 0.0;
-        //        engineRock.ptBlockOrigin = ptLinearOrigin;
-        //        return engineRock;
-        //    }
-
-        //    if (IsRockNearBorderOutbound(engineRock))
-        //    {
-        //        engineRock.bolSuspendGravityUntilWrap = true;
-        //        engineRock.dblGravityBlend = 0.0;
-        //        engineRock.ptBlockOrigin = ptLinearOrigin;
-        //        return engineRock;
-        //    }
-
-        //    ApplyGravitySteering(engineRock, ptShipOrigin);
-        //    engineRock.ptBlockOrigin = engineRock.ptBlockOrigin.CalculatePoint(engineRock.dblVector, engineRock.dblDistance);
-
-        //    return engineRock;
-        //}
-
+                
         // Pushes a rock's heading away from the ship while the ship is exploding.
         private void ApplyExplodeRepulsion(EngineRock engineRock, Point2d ptShipOrigin, double dblRepelStrength)
         {
@@ -195,8 +142,20 @@ namespace AutoRoids.Gravity
         // Gradually steers a rock using inward pull + tangential orbit bias based on distance, mass, and speed.
         private void ApplyGravitySteering(EngineRock engineRock, Point2d ptShipOrigin)
         {
+            if (engineRock.enumType == enumType.Solid && !StaticRock.bolSolidGravity)
+            {
+                engineRock.dblGravityBlend = 0.0;
+                return;
+            }
+
             if (engineRock.dblDistance == 0)
                 return;
+
+            if (engineRock.enumType == enumType.Mine)
+            {
+                ApplyMineGravitySteering(engineRock, ptShipOrigin);
+                return;
+            }
 
             double dblToShipX = ptShipOrigin.X - engineRock.ptBlockOrigin.X;
             double dblToShipY = ptShipOrigin.Y - engineRock.ptBlockOrigin.Y;
@@ -237,7 +196,10 @@ namespace AutoRoids.Gravity
 
             double dblInboundFactor = Math.Max(0.0, dblInwardDot);
             double dblOrbitFactor = engineRock.dblGravityBlend * (1.0 - (dblInboundFactor * 0.85));
-            double dblInwardPull = engineRock.enumType == enumType.Mine
+            bool bolUseMineGravitySettings = engineRock.enumType == enumType.Mine ||
+                                             (engineRock.enumType == enumType.Solid && StaticRock.bolSolidGravity);
+
+            double dblInwardPull = bolUseMineGravitySettings
                 ? Math.Max(0.0, StaticRock.dblMineGravityInwardPull)
                 : Math.Max(0.0, StaticRock.dblGravityInwardPull);
             double dblCoreAssist = StaticRock.bolGravityAssist ? GetCoreInwardAssist(engineRock, dblShipDistance) : 0.0;
@@ -264,6 +226,218 @@ namespace AutoRoids.Gravity
             {
                 engineRock.dblVector = (engineRock.dblVector + (Math.Sign(dblDelta) * dblTurnAmount)).NormalizeAngle();
             }
+        }
+
+        private void ApplyMineGravitySteering(EngineRock engineRock, Point2d ptShipOrigin)
+        {
+            double dblHeadingX = Math.Cos(engineRock.dblVector.ToRadians());
+            double dblHeadingY = Math.Sin(engineRock.dblVector.ToRadians());
+
+            double dblSourceX = 0.0;
+            double dblSourceY = 0.0;
+            double dblCombinedSourceInfluence = 0.0;
+            double dblNearestSourceDistance = double.MaxValue;
+            double dblAssistReach = 0.0;
+
+            // Ship -> Mine influence (uses Mine Gravity Reach)
+            double dblShipReach = Math.Max(0.0, StaticRock.dblMineGravityReach);
+            bool bolShipGravityActive = StaticRock.engineShip != null &&
+                                        !StaticRock.engineShip.bolExplode;
+            bool bolShipPriorityOverride = false;
+
+            if (StaticRock.bolShipGravity && bolShipGravityActive && dblShipReach > 0.0)
+            {
+                double dxShip = ptShipOrigin.X - engineRock.ptBlockOrigin.X;
+                double dyShip = ptShipOrigin.Y - engineRock.ptBlockOrigin.Y;
+                double dblShipDistance = Math.Sqrt((dxShip * dxShip) + (dyShip * dyShip));
+
+                bolShipPriorityOverride = dblShipDistance <= dblShipReach;
+
+                if (dblShipDistance > 0.0001)
+                {
+                    double dblShipInfluence = GetDistanceBlend(dblShipDistance,
+                                                               Math.Max(300.0, dblShipReach),
+                                                               Math.Max(100.0, dblShipReach * GetNearRadiusRatio()));
+
+                    if (dblShipInfluence > 0.0)
+                    {
+                        dblSourceX += (dxShip / dblShipDistance) * dblShipInfluence;
+                        dblSourceY += (dyShip / dblShipDistance) * dblShipInfluence;
+                        dblCombinedSourceInfluence += dblShipInfluence;
+                        dblNearestSourceDistance = Math.Min(dblNearestSourceDistance, dblShipDistance);
+                        dblAssistReach = Math.Max(dblAssistReach, dblShipReach);
+                    }
+                }
+            }
+
+            // Solid -> Mine influence (uses Solid Gravity Reach)
+            double dblSolidReach = Math.Max(0.0, StaticRock.dblSolidGravityReach);
+            if (!bolShipPriorityOverride &&
+                TryGetSolidGravitySource(engineRock, dblSolidReach, out Point2d ptSolidOrigin, out double dblSolidDistance))
+            {
+                double dxSolid = ptSolidOrigin.X - engineRock.ptBlockOrigin.X;
+                double dySolid = ptSolidOrigin.Y - engineRock.ptBlockOrigin.Y;
+
+                if (dblSolidDistance > 0.0001)
+                {
+                    double dblSolidInfluence = GetDistanceBlend(dblSolidDistance,
+                                                                Math.Max(300.0, dblSolidReach),
+                                                                Math.Max(100.0, dblSolidReach * GetNearRadiusRatio()));
+
+                    if (dblSolidInfluence > 0.0)
+                    {
+                        dblSourceX += (dxSolid / dblSolidDistance) * dblSolidInfluence;
+                        dblSourceY += (dySolid / dblSolidDistance) * dblSolidInfluence;
+                        dblCombinedSourceInfluence += dblSolidInfluence;
+                        dblNearestSourceDistance = Math.Min(dblNearestSourceDistance, dblSolidDistance);
+                        dblAssistReach = Math.Max(dblAssistReach, dblSolidReach);
+                    }
+                }
+            }
+
+            double dblSourceLen = Math.Sqrt((dblSourceX * dblSourceX) + (dblSourceY * dblSourceY));
+            if (dblSourceLen <= 0.0001)
+            {
+                engineRock.dblGravityBlend = UpdateGravityBlend(engineRock.dblGravityBlend, 0.0, engineRock, GetRockWeightFactor(engineRock));
+                return;
+            }
+
+            double dblInwardX = dblSourceX / dblSourceLen;
+            double dblInwardY = dblSourceY / dblSourceLen;
+
+            double dblTangentAX = -dblInwardY;
+            double dblTangentAY = dblInwardX;
+            double dblTangentBX = -dblTangentAX;
+            double dblTangentBY = -dblTangentAY;
+
+            double dblDotA = (dblHeadingX * dblTangentAX) + (dblHeadingY * dblTangentAY);
+            double dblTangentX = dblDotA >= 0 ? dblTangentAX : dblTangentBX;
+            double dblTangentY = dblDotA >= 0 ? dblTangentAY : dblTangentBY;
+
+            double dblBorderInfluence = GetGravityInfluence(engineRock);
+            double dblDistanceInfluence = Math.Min(1.0, dblCombinedSourceInfluence);
+            double dblSpeedGravityFactor = GetSpeedGravityFactor(engineRock);
+            double dblWeightFactor = GetRockWeightFactor(engineRock);
+            double dblMaxInfluence = Math.Max(0.0, Math.Min(1.0, StaticRock.dblGravityMaxInfluence));
+
+            double dblTargetBlend = ((dblBorderInfluence * dblDistanceInfluence * dblSpeedGravityFactor) / dblWeightFactor) * dblMaxInfluence;
+            engineRock.dblGravityBlend = UpdateGravityBlend(engineRock.dblGravityBlend, dblTargetBlend, engineRock, dblWeightFactor);
+
+            if (engineRock.dblGravityBlend <= 0.001)
+                return;
+
+            double dblInwardDot = (dblHeadingX * dblInwardX) + (dblHeadingY * dblInwardY);
+            dblInwardDot = Math.Max(-1.0, Math.Min(1.0, dblInwardDot));
+
+            double dblInboundFactor = Math.Max(0.0, dblInwardDot);
+            double dblOrbitFactor = engineRock.dblGravityBlend * (1.0 - (dblInboundFactor * 0.85));
+            double dblInwardPull = Math.Max(0.0, StaticRock.dblMineGravityInwardPull);
+            double dblCoreAssist = (StaticRock.bolGravityAssist && dblAssistReach > 0.0 && dblNearestSourceDistance < double.MaxValue)
+                ? GetCoreInwardAssistForReach(dblNearestSourceDistance, dblAssistReach)
+                : 0.0;
+            double dblEffectiveInwardPull = Math.Max(dblInwardPull, dblCoreAssist * 0.55);
+            double dblInwardFactor = engineRock.dblGravityBlend * (0.35 + (dblInboundFactor * 0.75)) * dblEffectiveInwardPull;
+
+            double dblDesiredX = dblHeadingX + (dblInwardX * dblInwardFactor) + (dblTangentX * dblOrbitFactor * 0.80);
+            double dblDesiredY = dblHeadingY + (dblInwardY * dblInwardFactor) + (dblTangentY * dblOrbitFactor * 0.80);
+            double dblDesiredLength = Math.Sqrt((dblDesiredX * dblDesiredX) + (dblDesiredY * dblDesiredY));
+
+            if (dblDesiredLength <= 0.0001)
+                return;
+
+            dblDesiredX /= dblDesiredLength;
+            dblDesiredY /= dblDesiredLength;
+
+            double dblDesiredAngle = Math.Atan2(dblDesiredY, dblDesiredX) * 180.0 / Math.PI;
+            double dblDelta = NormalizeAngleDelta(dblDesiredAngle - engineRock.dblVector);
+
+            double dblTurnCap = (2.0 + (engineRock.dblGravityBlend * Math.Max(1.0, StaticRock.dblGravityTurnStrength))) / dblWeightFactor;
+            double dblTurnAmount = Math.Min(Math.Abs(dblDelta), dblTurnCap);
+
+            if (dblTurnAmount > 0.0)
+                engineRock.dblVector = (engineRock.dblVector + (Math.Sign(dblDelta) * dblTurnAmount)).NormalizeAngle();
+        }
+
+        private bool TryGetSolidGravitySource(EngineRock mineRock, double dblSolidReach, out Point2d ptSolidOrigin, out double dblSolidDistance)
+        {
+            ptSolidOrigin = new Point2d();
+            dblSolidDistance = double.MaxValue;
+
+            if (!StaticRock.bolSolidGravity || dblSolidReach <= 0.0 || StaticRock.lstEngineRock == null)
+            {
+                mineRock.objSolidGravityLock = ObjectId.Null;
+                return false;
+            }
+
+            // Keep lock while still in range.
+            if (!mineRock.objSolidGravityLock.IsNull)
+            {
+                EngineRock lockedSolid = FindSolidByObjectId(mineRock.objSolidGravityLock);
+                if (lockedSolid != null)
+                {
+                    double dxLocked = lockedSolid.ptBlockOrigin.X - mineRock.ptBlockOrigin.X;
+                    double dyLocked = lockedSolid.ptBlockOrigin.Y - mineRock.ptBlockOrigin.Y;
+                    double dblLockedDistance = Math.Sqrt((dxLocked * dxLocked) + (dyLocked * dyLocked));
+
+                    if (dblLockedDistance <= dblSolidReach)
+                    {
+                        ptSolidOrigin = lockedSolid.ptBlockOrigin;
+                        dblSolidDistance = dblLockedDistance;
+                        return true;
+                    }
+                }
+
+                mineRock.objSolidGravityLock = ObjectId.Null;
+            }
+
+            // Acquire nearest in range when no active lock.
+            EngineRock nearestSolid = null;
+            double dblMinDistanceSq = double.MaxValue;
+            double dblMaxDistanceSq = dblSolidReach * dblSolidReach;
+
+            for (int i = 0; i < StaticRock.lstEngineRock.Count; i++)
+            {
+                EngineRock candidate = StaticRock.lstEngineRock[i];
+
+                if (candidate == null || candidate.bolExploded || candidate.enumType != enumType.Solid)
+                    continue;
+
+                double dx = candidate.ptBlockOrigin.X - mineRock.ptBlockOrigin.X;
+                double dy = candidate.ptBlockOrigin.Y - mineRock.ptBlockOrigin.Y;
+                double dblDistanceSq = (dx * dx) + (dy * dy);
+
+                if (dblDistanceSq <= dblMaxDistanceSq && dblDistanceSq < dblMinDistanceSq)
+                {
+                    dblMinDistanceSq = dblDistanceSq;
+                    nearestSolid = candidate;
+                }
+            }
+
+            if (nearestSolid == null)
+                return false;
+
+            mineRock.objSolidGravityLock = nearestSolid.acBlkRef.ObjectId;
+            ptSolidOrigin = nearestSolid.ptBlockOrigin;
+            dblSolidDistance = Math.Sqrt(dblMinDistanceSq);
+            return true;
+        }
+
+        private EngineRock FindSolidByObjectId(ObjectId objId)
+        {
+            if (objId.IsNull || StaticRock.lstEngineRock == null)
+                return null;
+
+            for (int i = 0; i < StaticRock.lstEngineRock.Count; i++)
+            {
+                EngineRock candidate = StaticRock.lstEngineRock[i];
+                if (candidate == null || candidate.bolExploded || candidate.enumType != enumType.Solid)
+                    continue;
+
+                if (candidate.acBlkRef != null && candidate.acBlkRef.ObjectId == objId)
+                    return candidate;
+            }
+
+            return null;
         }
 
         // Draws debug boundary polylines for gravity disable and blend regions.
@@ -574,6 +748,22 @@ namespace AutoRoids.Gravity
                 return 1.0;
 
             double dblT = (dblNear - dblShipDistance) / (dblNear - dblCore);
+            return dblT * dblT * (3.0 - (2.0 * dblT));
+        }
+
+        private double GetCoreInwardAssistForReach(double dblDistance, double dblReach)
+        {
+            double dblFar = Math.Max(300.0, dblReach);
+            double dblNear = Math.Max(100.0, dblFar * GetNearRadiusRatio());
+
+            if (dblDistance >= dblNear)
+                return 0.0;
+
+            double dblCore = Math.Max(40.0, dblNear * 0.35);
+            if (dblDistance <= dblCore)
+                return 1.0;
+
+            double dblT = (dblNear - dblDistance) / (dblNear - dblCore);
             return dblT * dblT * (3.0 - (2.0 * dblT));
         }
 

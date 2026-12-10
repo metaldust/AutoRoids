@@ -8,10 +8,10 @@ namespace AutoRoids.Common.Formulas
 {
     internal class clsGetBoundingBox
     {
-        // Adds a polyline-style bounding box into debug cache state when bounding box display is enabled.
-        internal void AddBoundingBox(List<Point2d> lstBox, int intIndexColor)
+        // Adds a polyline-style bounding box into debug cache state.
+        internal void AddBoundingBox(List<Point2d> lstBox, int intIndexColor, bool bolForceShow = false)
         {
-            if (StaticRock.bolBoundingBox)
+            if (StaticRock.bolBoundingBox || bolForceShow)
             {
                 List<List<Point2d>> lstLstMyLine = lstBox.GroupIntoLines();
 

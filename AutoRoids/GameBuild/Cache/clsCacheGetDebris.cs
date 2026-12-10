@@ -33,7 +33,7 @@ namespace AutoRoids.GameBuild.Cache
             else
             {
                 clsAddGeometry clsPolylineAdd = new clsAddGeometry();
-                acPline = clsPolylineAdd.AddPolyLine(acTrans, acDb, lstPoint, intColor, dblWidth);
+                acPline = clsPolylineAdd.AddPolyLine(acTrans, acDb, lstPoint, dblWidth);
 
                 lstPolyline.Add(acPline);
                 lstVisible.Add(true);

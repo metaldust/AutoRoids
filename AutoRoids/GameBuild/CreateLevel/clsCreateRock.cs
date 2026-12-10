@@ -42,6 +42,9 @@ namespace AutoRoids.GameBuild.CreateLevel
 
             List<List<Point2d>> lstLstRockPoint = new List<List<Point2d>>();
 
+            Random random = new Random();
+            int intRandomColor = random.GetInt(1, 254);
+
             for (int i = 0; i < lstGRD.Count; i++)
             {
                 if (lstGRD[i].enumType == enumType.Rock)
@@ -62,14 +65,16 @@ namespace AutoRoids.GameBuild.CreateLevel
                     lstLstRockPoint.Add(lstRockPoint);
                 }
                 else if (lstGRD[i].enumType == enumType.Mine)
-                {
+                {      
+                   
+
                     string strBlockName = "Mine";
                     lstBlockReference.Add(
                         clsAddBlock.BuildMine(acTrans, acDb, acBlkTbl,
                                               strBlockName, "Continuous",
                                               lstGRD[i].ptBlockOrigin.ToPoint3d(),
                                               lstGRD[i].dblNextRotation,
-                                              lstGRD[i].intColorIndex,
+                                              intRandomColor,
                                               lstGRD[i].dblPolylineWidth,
                                               lstGRD[i].dblScale,
                                               out List<Point2d> lstMinePoint));

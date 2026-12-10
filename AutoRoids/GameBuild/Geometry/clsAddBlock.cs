@@ -49,7 +49,7 @@ namespace AutoRoids.GameBuild.Geometry
 
                     lstEntity.Add(clsAddGeometry.AddPolygon(acTrans, acDb,
                                     new Point2d(), 12, lstCircle[i],
-                                    intColor, dblWidth,
+                                    0, dblWidth,
                                     strLineType,
                                     dblStartAngleDegrees,
                                     out List<Point2d> lstPoint));
@@ -57,7 +57,7 @@ namespace AutoRoids.GameBuild.Geometry
 
                 for (int i = 0; i < lstLstLine.Count; i++)
                 {
-                    lstEntity.Add(clsAddGeometry.AddPolyLine(acTrans, acDb, lstLstLine[i], intColor, dblWidth, strLineType));
+                    lstEntity.Add(clsAddGeometry.AddPolyLine(acTrans, acDb, lstLstLine[i], dblWidth, strLineType));
                 }
 
                 rtnValue = CreateBlock(acTrans, acDb, lstEntity, strBlockName, acBlkTbl);
@@ -141,16 +141,14 @@ namespace AutoRoids.GameBuild.Geometry
         }
 
         internal BlockReference BuildSolid(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
-                                   string strBlockName, string strLineType,
-                                   Point3d ptOrigin,
-                                   int intColor, double dblWidth,
-                                   double dblScale,
-                                   out List<Point2d> lstPoint)
+                                           string strBlockName, string strLineType,
+                                           Point3d ptOrigin,
+                                           int intColor, double dblWidth,
+                                           double dblScale,
+                                           out List<Point2d> lstPoint)
         {
 
             clsGetPointsBorder clsGetPointsBorder = new clsGetPointsBorder();
-
-           //  lstPoint = clsGetPointsBorder.GetSolid(false);
 
             clsAddGeometry clsAddGeometry = new clsAddGeometry();
 
@@ -166,8 +164,8 @@ namespace AutoRoids.GameBuild.Geometry
                 double dblStartAngleDegrees = 0;
 
                 lstEntity.Add(clsAddGeometry.AddRectangle(acTrans, acDb,
-                                new Point2d(), 80, 30,
-                                intColor, dblWidth,
+                                new Point2d(), 40, 30,
+                                dblWidth,
                                 strLineType,
                                 dblStartAngleDegrees,
                                 out lstPoint));
@@ -181,7 +179,7 @@ namespace AutoRoids.GameBuild.Geometry
             else
             {
                 double dblStartAngleDegrees = 0;
-                lstPoint = clsAddGeometry.GetRectanglePoints(new Point2d(), 80, 30, dblStartAngleDegrees);
+                lstPoint = clsAddGeometry.GetRectanglePoints(new Point2d(), 40, 30, dblStartAngleDegrees);
 
                 clsAddBlock clsAddBlock = new clsAddBlock();
                 rtnValue = clsAddBlock.InsertBlock(strBlockName, "0", intColor, acTrans, acDb);
@@ -213,7 +211,7 @@ namespace AutoRoids.GameBuild.Geometry
             {
                 clsAddGeometry clsAddGeometry = new clsAddGeometry();
 
-                Polyline acPline = clsAddGeometry.AddPolyLine(acTrans, acDb, lstPoint, 0, dblWidth);
+                Polyline acPline = clsAddGeometry.AddPolyLine(acTrans, acDb, lstPoint, dblWidth);
 
                 acPline.Linetype = strLineType;
 
@@ -263,7 +261,7 @@ namespace AutoRoids.GameBuild.Geometry
             {
                 clsAddGeometry clsAddGeometry = new clsAddGeometry();
 
-                Polyline acPline = clsAddGeometry.AddPolyLine(acTrans, acDb, lstPoint, 0, dblWidth);
+                Polyline acPline = clsAddGeometry.AddPolyLine(acTrans, acDb, lstPoint, dblWidth);
 
                 acPline.Linetype = strLineType;
 
@@ -301,7 +299,7 @@ namespace AutoRoids.GameBuild.Geometry
             {
                 clsAddGeometry clsAddGeometry = new clsAddGeometry();
 
-                Polyline acPline = clsAddGeometry.AddPolyLine(acTrans, acDb, lstPoint, 0, dblWidth, strLineType, bolClosePolyline);
+                Polyline acPline = clsAddGeometry.AddPolyLine(acTrans, acDb, lstPoint, dblWidth, strLineType, bolClosePolyline);
 
                 acPline.Linetype = strLineType;
 
@@ -469,7 +467,7 @@ namespace AutoRoids.GameBuild.Geometry
                                             OpenMode.ForWrite) as BlockTableRecord;
 
             clsAddGeometry clsAddGeometry = new clsAddGeometry();
-            Entity acCircle = clsAddGeometry.AddCircle(acTrans, acDb, 1, 0, 0, "Continuous");
+            Entity acCircle = clsAddGeometry.AddCircle(acTrans, acDb, 1, 0, "Continuous");
 
             clsAddHatch clsAddHatch = new clsAddHatch();
             string strPattern = "Solid";

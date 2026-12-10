@@ -9,23 +9,23 @@ namespace AutoRoids.GameBuild.Cache
 {
     internal class clsCacheGetBullet
     {
-        internal static List<BlockReference> _lstBullet;
-        internal static List<Boolean> _lstIsVisible;
+        internal static List<BlockReference> lstBullet;
+        internal static List<Boolean> lstVisible;
         internal static int intBlkRef;
 
         internal BlockReference GetBullet(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Point2d pt, int intColorIndex)
         {
-            if (_lstBullet == null)
-                _lstBullet = new List<BlockReference>();
+            if (lstBullet == null)
+                lstBullet = new List<BlockReference>();
 
-            if (_lstIsVisible == null)
-                _lstIsVisible = new List<Boolean>();
+            if (lstVisible == null)
+                lstVisible = new List<Boolean>();
 
             BlockReference acBlkRef = null;
 
-            if (intBlkRef < _lstBullet.Count)
+            if (intBlkRef < lstBullet.Count)
             {
-                acBlkRef = _lstBullet[intBlkRef];
+                acBlkRef = lstBullet[intBlkRef];
 
                 if (acBlkRef.IsValid(acTrans))
                 {
@@ -35,7 +35,7 @@ namespace AutoRoids.GameBuild.Cache
                     acBlkRef.ColorIndex = intColorIndex;
                     acBlkRef.ScaleFactors = new Scale3d(4 * StaticRock.dblGameScale);
                 }
-                _lstIsVisible[intBlkRef] = true;
+                lstVisible[intBlkRef] = true;
             }
             else
             {
@@ -44,8 +44,8 @@ namespace AutoRoids.GameBuild.Cache
                 acBlkRef = clsAddBlock.BuildBullet(acTrans, acDb, acBlkTbl, "Bullet", 3, 4 * StaticRock.dblGameScale);
                 acBlkRef.Position = pt.ToPoint3d();
                 acBlkRef.ColorIndex = intColorIndex;
-                _lstBullet.Add(acBlkRef);
-                _lstIsVisible.Add(true);
+                lstBullet.Add(acBlkRef);
+                lstVisible.Add(true);
             }
 
             intBlkRef++;
@@ -55,24 +55,24 @@ namespace AutoRoids.GameBuild.Cache
 
         internal void HideBullet(Transaction acTrans)
         {
-            if (_lstBullet != null)
+            if (lstBullet != null)
             {
                 int intCount = 0;
                 if (StaticRock.lstBullets.Count > 0)
                     intCount = StaticRock.lstBullets.Count - 1;
 
-                if (_lstIsVisible.Contains(true))
+                if (lstVisible.Contains(true))
                 {
-                    for (int i = intCount; i < _lstBullet.Count; i++)
+                    for (int i = intCount; i < lstBullet.Count; i++)
                     {
-                        if (_lstIsVisible[i])
+                        if (lstVisible[i])
                         {
-                            BlockReference acBlkRef = _lstBullet[i];
+                            BlockReference acBlkRef = lstBullet[i];
                             if (acBlkRef.ObjectId.IsValid && !acBlkRef.ObjectId.IsErased)
                             {
                                 acBlkRef = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
                                 acBlkRef.Visible = false;
-                                _lstIsVisible[i] = false;
+                                lstVisible[i] = false;
                             }
                         }
                     }

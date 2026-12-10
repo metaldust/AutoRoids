@@ -36,6 +36,7 @@ namespace AutoRoids.UserFormCode
             string strDeathBlossomDelay = clsReg.GetDeathBlossomDelay(out int dblDeathBlossomDelay);
             string strGravityReach = clsReg.GetGravityReach(out double dblGravityReach);
             string strMineGravityReach = clsReg.GetMineGravityReach(out double dblMineGravityReach);
+            string strSolidGravityReach = clsReg.GetSolidGravityReach(out double dblSolidGravityReach);
             string strGravityTurnStrength = clsReg.GetGravityTurnStrength(out double dblGravityTurnStrength);
             string strGravityMaxInfluence = clsReg.GetGravityMaxInfluence(out double dblGravityMaxInfluence);
             string strGravityInwardPull = clsReg.GetGravityInwardPull(out double dblGravityInwardPull);
@@ -63,17 +64,22 @@ namespace AutoRoids.UserFormCode
             xmlAutoRoids.txtIdleDelay.txtNum.Text = strIdleDelay;
 
             xmlAutoRoids.chkBoundingBox.IsChecked = clsReg.GetShowBoundingBox();
+            xmlAutoRoids.chkCellDebugBox.IsChecked = clsReg.GetShowCellDebugBox();
+            xmlAutoRoids.chkDebugCellCompareLines.IsChecked = clsReg.GetShowDebugCellCompareLines();
             xmlAutoRoids.chkZoomToShip.IsChecked = clsReg.GetZoomToShip();
             xmlAutoRoids.chkExplodeRepelRocks.IsChecked = clsReg.GetExplodeRepelRocks();
             xmlAutoRoids.chkGravityAssist.IsChecked = clsReg.GetGravityAssist();
+            xmlAutoRoids.chkShipGravity.IsChecked = clsReg.GetShipGravity();
             xmlAutoRoids.chkGravityLines.IsChecked = clsReg.GetShowGravityLines();
             xmlAutoRoids.chkRockCollisionTransferSpeed.IsChecked = clsReg.GetRockCollisionTransferSpeed();
             xmlAutoRoids.chkRockSolidBounce.IsChecked = clsReg.GetRockSolidBounce();
             xmlAutoRoids.chkMineCollision.IsChecked = clsReg.GetMineCollision();
+            xmlAutoRoids.chkMineExplodeBase.IsChecked = clsReg.GetMineExplodeBase();
             xmlAutoRoids.chkShipBounce.IsChecked = clsReg.GetShipBounce();
             xmlAutoRoids.chkShipRedirect.IsChecked = clsReg.GetShipRedirect();
             xmlAutoRoids.chkBulletBounce.IsChecked = clsReg.GetBulletBounce();
             xmlAutoRoids.chkRockBorderBounce.IsChecked = clsReg.GetRockBorderBounce();
+            xmlAutoRoids.chkSolidGravity.IsChecked = clsReg.GetSolidGravity();
 
             string strGravityProfile = clsReg.GetGravityProfile();
             string strGameMode = clsReg.GetGameMode();
@@ -115,6 +121,8 @@ namespace AutoRoids.UserFormCode
             xmlAutoRoids.txtDeathBlossomDelay.txtNum.Text = strDeathBlossomDelay;
             xmlAutoRoids.txtGravityReach.txtNum.Text = strGravityReach;
             xmlAutoRoids.txtMineGravityReach.txtNum.Text = strMineGravityReach;
+            xmlAutoRoids.txtSolidGravityReach.txtNum.Text = strSolidGravityReach;
+
             xmlAutoRoids.txtGravityTurnStrength.txtNum.Text = strGravityTurnStrength;
             xmlAutoRoids.txtGravityMaxInfluence.txtNum.Text = strGravityMaxInfluence;
             xmlAutoRoids.txtGravityInwardPull.txtNum.Text = strGravityInwardPull;

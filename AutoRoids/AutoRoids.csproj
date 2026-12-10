@@ -102,6 +102,7 @@
     <Compile Include="GameBuild\Cache\clsCacheGetExplode.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetDebris.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetRock.cs" />
+    <Compile Include="GameBuild\Cache\clsDisplayTotals.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateBullet.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateCommon.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateExplode.cs" />
@@ -152,6 +153,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Redundant\clsRedundantCode.cs" />
     <Compile Include="UserFormCode\clsGetViewSize.cs" />
+    <Compile Include="UserFormCode\clsReg.cs" />
     <Compile Include="UserFormCode\clsViewUtil.cs" />
     <Compile Include="UserFormCode\clsInit.cs" />
     <Compile Include="UserFormCode\clsPalette.cs" />

@@ -157,8 +157,13 @@ namespace AutoRoids.Engine.EngineUpdate
                     Interlocked.Add(ref _rockUpdateTicks, Stopwatch.GetTimestamp() - stageTicks);
 
                     stageTicks = Stopwatch.GetTimestamp();
-                    if (StaticRock.bolRockSolidBounce || StaticRock.bolMineCollision)
-                        _clsFireCollision.BounceRockSolidCollision();
+                    bool bolNeedsRockPairCollision = StaticRock.bolRockSolidBounce || StaticRock.bolMineCollision || StaticRock.bolMineExplodeBase;
+
+                    if (!bolNeedsRockPairCollision)
+                        _clsFireCollision.DrawCellDebugIfEnabled();
+
+                    if (bolNeedsRockPairCollision)
+                        _clsFireCollision.BounceRockSolidCollision(acTrans, acDb, acBlkTbl);
                     Interlocked.Add(ref _bounceTicks, Stopwatch.GetTimestamp() - stageTicks);
 
                     stageTicks = Stopwatch.GetTimestamp();

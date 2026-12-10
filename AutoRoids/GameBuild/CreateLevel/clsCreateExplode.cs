@@ -6,6 +6,7 @@ using AutoRoids.CustomClass.Engine;
 using AutoRoids.Common.Storage;
 using System;
 using System.Collections.Generic;
+using System.Windows.Media.Animation;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
@@ -107,7 +108,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             {
                 enumType = enumType.Mine;
                 intCount = random.GetInt(6, 10);
-                intColorIndex = 1;
+                // intColorIndex = random.GetInt(1, 6);
             }
             List<double> lstDirection = new List<double>();
 
@@ -144,7 +145,8 @@ namespace AutoRoids.GameBuild.CreateLevel
             double dblScaledMax = dblMax * dblDistanceScale;
 
             for (int i = 0; i < lstGameRock.Count; i++)
-            {
+            {        
+
                 double dblRandomAngle = random.GetDouble(0, 0);
 
                 lstGameRock[i].acBlkRef.Position = ptOrigin.ToPoint3d();

@@ -264,6 +264,22 @@ namespace AutoRoids.Common.Storage
             return "1450";
         }
 
+        internal void SetSolidGravityReach(string strValue)
+        {
+            SaveData("SolidGravityReach", strValue);
+        }
+
+        internal string GetSolidGravityReach(out double dblSolidGravityReach)
+        {
+            string strValue = GetData("SolidGravityReach");
+
+            if (double.TryParse(strValue, out dblSolidGravityReach) && dblSolidGravityReach >= 0)
+                return strValue;
+
+            dblSolidGravityReach = 1450;
+            return "1450";
+        }
+
         internal void SetGravityTurnStrength(string strValue)
         {
             if (!double.TryParse(strValue, out double dblGravityTurnStrength))
@@ -404,6 +420,32 @@ namespace AutoRoids.Common.Storage
             return false;
         }
 
+        internal void SetShowCellDebugBox(Boolean strValue)
+        {
+            SaveData("ShowCellDebugBox", strValue.ToString());
+        }
+
+        internal Boolean GetShowCellDebugBox()
+        {
+            string strValue = GetData("ShowCellDebugBox");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
+        internal void SetShowDebugCellCompareLines(Boolean strValue)
+        {
+            SaveData("ShowDebugCellCompareLines", strValue.ToString());
+        }
+
+        internal Boolean GetShowDebugCellCompareLines()
+        {
+            string strValue = GetData("ShowDebugCellCompareLines");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
         internal void SetShowGravityLines(Boolean strValue)
         {
             SaveData("ShowGravityLines", strValue.ToString());
@@ -443,6 +485,19 @@ namespace AutoRoids.Common.Storage
             return false;
         }
 
+        internal void SetShipGravity(Boolean strValue)
+        {
+            SaveData("ShipGravity", strValue.ToString());
+        }
+
+        internal Boolean GetShipGravity()
+        {
+            string strValue = GetData("ShipGravity");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
         internal void SetRockCollisionTransferSpeed(Boolean strValue)
         {
             SaveData("RockCollisionTransferSpeed", strValue.ToString());
@@ -480,6 +535,19 @@ namespace AutoRoids.Common.Storage
 
             if (strValue.Length == 0 || strValue == "True") return true;
             return false;
+        }
+
+        internal void SetMineExplodeBase(Boolean strValue)
+        {
+            SaveData("MineExplodeBase", strValue.ToString());
+        }
+
+        internal Boolean GetMineExplodeBase()
+        {
+            string strValue = GetData("MineExplodeBase");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
         }
 
         internal void SetShipBounce(Boolean strValue)
@@ -529,6 +597,19 @@ namespace AutoRoids.Common.Storage
         internal Boolean GetRockBorderBounce()
         {
             string strValue = GetData("RockBorderBounce");
+
+            if (strValue.Length == 0 || strValue == "False") return false;
+            return true;
+        }
+
+        internal void SetSolidGravity(Boolean strValue)
+        {
+            SaveData("SolidGravity", strValue.ToString());
+        }
+
+        internal Boolean GetSolidGravity()
+        {
+            string strValue = GetData("SolidGravity");
 
             if (strValue.Length == 0 || strValue == "False") return false;
             return true;

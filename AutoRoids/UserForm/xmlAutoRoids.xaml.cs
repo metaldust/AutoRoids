@@ -1,9 +1,10 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.DatabaseServices; 
+using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.Engine.EngineLevel;
 using AutoRoids.Engine.EngineUpdate;
+using AutoRoids.GameBuild.Cache;
 using AutoRoids.GameLoop.Fire;
 using AutoRoids.GameLoop.Timers;
 using AutoRoids.UserFormCode;
@@ -166,6 +167,9 @@ namespace AutoRoids.UserForm
                 double dblAvgFrameMs = _intFpsFrameCount > 0 ? (_dblFpsFrameMsTotal / _intFpsFrameCount) : 0.0;
                 double dblFps = dblAvgFrameMs > 0.0 ? (1000.0 / dblAvgFrameMs) : 0.0;
                 txtFrameRate.Text = dblFps.ToString("0.0");
+                txtGridCellSize.Text = clsFireCollision.GetGridCellSize().ToString("0");
+                DisplayTotals();
+                DisplayCache();
 
                 clsUpdateLoop.GameLoopPerfSnapshot perf = clsUpdateLoop.GetPerfSnapshot();
                 double dblSkipPct = perf.TotalFrames > 0 ? (perf.SkippedFrames * 100.0 / perf.TotalFrames) : 0.0;
@@ -179,6 +183,30 @@ namespace AutoRoids.UserForm
                 _intFpsFrameCount = 0;
                 _stopWatchFpsWindow.Restart();
             }
+        }
+
+        private void DisplayTotals()
+        {
+            clsFireBullets clsFireBullets = new clsFireBullets();
+            int intEngineCount = clsFireBullets.CountEngine();
+            int intBulletCount = clsFireBullets.CountBullet();
+
+            txtTotals.Text = (intEngineCount + intBulletCount).ToString();
+        }
+
+        private void DisplayCache()
+        {
+            int intCacheCount = 0;
+
+            //intCacheCount += clsCacheGetRock.lstRock?.Count ?? 0;
+            //intCacheCount += clsCacheGetBullet.lstBullet?.Count ?? 0;
+            //intCacheCount += clsCacheGetExplode.lstExplode?.Count ?? 0;
+            //intCacheCount += clsCacheGetPoint.lstPoint?.Count ?? 0;
+            intCacheCount += clsCacheGetVector.lstPolyline?.Count ?? 0;
+            //intCacheCount += clsCacheGetBoundingBox.lstPolyline?.Count ?? 0;
+            //intCacheCount += clsCacheGetDebris.lstPolyline?.Count ?? 0;
+
+            txtCache.Text = intCacheCount.ToString();
         }
 
         private void btnReset_Click(object sender, RoutedEventArgs e)

@@ -36,6 +36,7 @@ namespace AutoRoids.CustomClass.Engine
         internal Boolean bolExploded;
         internal bool bolSuspendGravityUntilWrap;
         internal double dblGravityBlend;
+        internal ObjectId objSolidGravityLock = ObjectId.Null;
 
         internal Polyline acPline;
 

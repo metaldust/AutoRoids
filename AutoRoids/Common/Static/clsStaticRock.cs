@@ -52,22 +52,28 @@ namespace AutoRoids.Common.Static
         internal static double dblGameScale;
 
         internal static Boolean bolBoundingBox;
+        internal static Boolean bolCellDebugBox;
+        internal static Boolean bolDebugCellCompareLines;
 
         internal static Boolean bolZoomToShip;
         internal static Boolean bolExplodeRepelRocks;
         internal static Boolean bolGravityAssist;
+        internal static Boolean bolShipGravity;
         internal static Boolean bolGravityLines;
         internal static Boolean bolRockCollisionTransferSpeed;
         internal static Boolean bolRockSolidBounce;
         internal static Boolean bolMineCollision;
+        internal static Boolean bolMineExplodeBase;
         internal static Boolean bolShipBounce;
         internal static Boolean bolShipRedirect;
         internal static Boolean bolBulletBounce;
         internal static Boolean bolRockBorderBounce;
+        internal static Boolean bolSolidGravity;
         internal static string strGravityProfile = "Balanced";
         internal static string strGameMode = "All";
         internal static double dblGravityReach = 1450;
         internal static double dblMineGravityReach = 1450;
+        internal static double dblSolidGravityReach = 1450;
         internal static double dblGravityTurnStrength = 10;
         internal static double dblGravityMaxInfluence = 1.0;
         internal static double dblGravityInwardPull = 1.0;
@@ -119,21 +125,27 @@ namespace AutoRoids.Common.Static
             clsReg.GetBulletDelay(out intBulletDelay);
 
             StaticRock.bolBoundingBox = clsReg.GetShowBoundingBox();
+            StaticRock.bolCellDebugBox = clsReg.GetShowCellDebugBox();
+            StaticRock.bolDebugCellCompareLines = clsReg.GetShowDebugCellCompareLines();
             StaticRock.bolZoomToShip = clsReg.GetZoomToShip();
             StaticRock.bolExplodeRepelRocks = clsReg.GetExplodeRepelRocks();
             StaticRock.bolGravityAssist = clsReg.GetGravityAssist();
+            StaticRock.bolShipGravity = clsReg.GetShipGravity();
             StaticRock.bolGravityLines = clsReg.GetShowGravityLines();
             StaticRock.bolRockCollisionTransferSpeed = clsReg.GetRockCollisionTransferSpeed();
             StaticRock.bolRockSolidBounce = clsReg.GetRockSolidBounce();
             StaticRock.bolMineCollision = clsReg.GetMineCollision();
+            StaticRock.bolMineExplodeBase = clsReg.GetMineExplodeBase();
             StaticRock.bolShipBounce = clsReg.GetShipBounce();
             StaticRock.bolShipRedirect = clsReg.GetShipRedirect();
             StaticRock.bolBulletBounce = clsReg.GetBulletBounce();
             StaticRock.bolRockBorderBounce = clsReg.GetRockBorderBounce();
+            StaticRock.bolSolidGravity = clsReg.GetSolidGravity();
             StaticRock.strGravityProfile = clsReg.GetGravityProfile();
             StaticRock.strGameMode = clsReg.GetGameMode();
             clsReg.GetGravityReach(out dblGravityReach);
             clsReg.GetMineGravityReach(out dblMineGravityReach);
+            clsReg.GetSolidGravityReach(out dblSolidGravityReach);
             clsReg.GetGravityTurnStrength(out dblGravityTurnStrength);
             clsReg.GetGravityMaxInfluence(out dblGravityMaxInfluence);
             clsReg.GetGravityInwardPull(out dblGravityInwardPull);

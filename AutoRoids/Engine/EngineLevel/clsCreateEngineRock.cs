@@ -6,7 +6,7 @@ using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.CustomClass.Game;
 using AutoRoids.GameBuild.Cache;
-using AutoRoids.GameBuild.CreateLevel; 
+using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.Common.Storage;
 using System;
 using System.Collections.Generic;
@@ -138,14 +138,14 @@ namespace AutoRoids.Engine.EngineLevel
 
         internal void AppendSolid(List<GameRockData> lstGRD)
         {
-            List<Double> lstNextRotation = new List<double> { 0 };
-  
+            List<Double> lstNextRotation = new List<double> { 0.0, 0.0 };
+            List<Point2d> lstOrigin = new List<Point2d> { new Point2d(700, 0), new Point2d(-700, 0) };
 
             for (int i = 0; i < lstNextRotation.Count; i++)
             {
                 enumSize enumSize = enumSize.Medium;
                 enumType enumType = enumType.Solid;
-                Point2d ptBlockOrigin = new Point2d(0, 0);
+                Point2d ptBlockOrigin = lstOrigin[i];
                 double dblCurrentRotation = 0;
                 int intColorIndex = 3;
                 int intTypeIndex = 0;
@@ -174,24 +174,30 @@ namespace AutoRoids.Engine.EngineLevel
 
         internal void AppendBase(List<GameRockData> lstGRD)
         {
+            Random random = new Random();
             List<Point2d> lstOrigin = new List<Point2d>();
 
             // X 1200
+            lstOrigin.Add(new Point2d(0, 0));
             lstOrigin.Add(new Point2d(1600, 800));
             lstOrigin.Add(new Point2d(1600, -800));
             lstOrigin.Add(new Point2d(-1600, 800));
             lstOrigin.Add(new Point2d(-1600, -800));
 
-            List<Double> lstNextRotation = new List<double> { -1, 1, 1, -1 };
+            List<Double> lstNextRotation = new List<double> { -1, 1, 1, -1, 1 };
+            List<int> lstNextColor = new List<int> { 1, 2, 3, 4, 6 };
             //TR, BR,TL,BL:
 
-            for (int i = 0; i < 4; i++)
+            Shuffle(lstNextRotation);
+            Shuffle(lstNextColor);
+       
+            for (int i = 0; i < lstNextRotation.Count; i++)
             {
                 enumSize enumSize = enumSize.Medium;
                 enumType enumType = enumType.Base;
                 Point2d ptBlockOrigin = lstOrigin[i];
                 double dblCurrentRotation = 0;
-                int intColorIndex = 1;
+                int intColorIndex = lstNextColor[i];
                 int intTypeIndex = 0;
                 double dblVector = 0;
                 double dblNextRotation = lstNextRotation[i];
@@ -213,6 +219,26 @@ namespace AutoRoids.Engine.EngineLevel
                                             dblPolylineWidth));
             }
         }
+
+        private static void Shuffle<T>(IList<T> list, Random rng = null)
+        {
+            if (list == null || list.Count < 2)
+                return;
+
+            rng = rng ?? new Random();
+
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                T temp = list[i];
+                list[i] = list[j];
+                list[j] = temp;
+            }
+        }
+
+
+
+
 
         internal void SetHiddenLineType(Transaction acTrans, Database acDb, Polyline acPline)
         {

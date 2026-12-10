@@ -1,4 +1,4 @@
-﻿using AutoRoids.Common.Static;
+﻿ using AutoRoids.Common.Static;
 using AutoRoids.Common.Storage;
 using System;
 using System.Collections.Generic;
@@ -17,6 +17,7 @@ namespace AutoRoids.UserFormCode
                                                        "txtShipThrust", "txtGameScale",
                                                        "txtGravityReach", "txtGravityTurnStrength",
                                                        "txtMineGravityReach",
+                                                       "txtSolidGravityReach",
                                                        "txtGravityMaxInfluence", "txtGravityInwardPull",
                                                        "txtMineGravityInwardPull",
                                                        "txtExplodeRepelStrength" };
@@ -140,6 +141,10 @@ namespace AutoRoids.UserFormCode
                     clsReg.SetMineGravityReach(strValue);
                     break;
 
+                case "txtSolidGravityReach":
+                    clsReg.SetSolidGravityReach(strValue);
+                    break;
+
                 case "txtGravityTurnStrength":
                     clsReg.SetGravityTurnStrength(strValue);
                     break;
@@ -218,6 +223,9 @@ namespace AutoRoids.UserFormCode
                 case "txtMineGravityReach":
                     return clsReg.GetMineGravityReach(out dblValue);
 
+                case "txtSolidGravityReach":
+                    return clsReg.GetSolidGravityReach(out dblValue);
+
                 case "txtGravityTurnStrength":
                     return clsReg.GetGravityTurnStrength(out dblValue);
 
@@ -282,47 +290,89 @@ namespace AutoRoids.UserFormCode
 
             clsReg clsReg = new clsReg();
 
-            if (checkBox.Name == "chkBoundingBox")
-                clsReg.SetShowBoundingBox((bool)checkBox.IsChecked);
+            bool bolChecked = (bool)checkBox.IsChecked;
 
-            if (checkBox.Name == "chkBlocks")
-                clsReg.SetShowBlocks((bool)checkBox.IsChecked);
+            switch (checkBox.Name)
+            {
+                case "chkBoundingBox":
+                    clsReg.SetShowBoundingBox(bolChecked);
+                    break;
 
-            if (checkBox.Name == "chkOverlay")
-                clsReg.SetShowOverlay((bool)checkBox.IsChecked);
+                case "chkDebugCellCompareLines":
+                    clsReg.SetShowDebugCellCompareLines(bolChecked);
+                    StaticRock.bolDebugCellCompareLines = bolChecked;
+                    break;
 
-            if (checkBox.Name == "chkZoomToShip")
-                clsReg.SetZoomToShip((bool)checkBox.IsChecked);
+                case "chkCellDebugBox":
+                    clsReg.SetShowCellDebugBox(bolChecked);
+                    StaticRock.bolCellDebugBox = bolChecked;
+                    break;
 
-            if (checkBox.Name == "chkExplodeRepelRocks")
-                clsReg.SetExplodeRepelRocks((bool)checkBox.IsChecked);
+                case "chkBlocks":
+                    clsReg.SetShowBlocks(bolChecked);
+                    break;
 
-            if (checkBox.Name == "chkGravityAssist")
-                clsReg.SetGravityAssist((bool)checkBox.IsChecked);
+                case "chkOverlay":
+                    clsReg.SetShowOverlay(bolChecked);
+                    break;
 
-            if (checkBox.Name == "chkGravityLines")
-                clsReg.SetShowGravityLines((bool)checkBox.IsChecked);
+                case "chkZoomToShip":
+                    clsReg.SetZoomToShip(bolChecked);
+                    break;
 
-            if (checkBox.Name == "chkRockCollisionTransferSpeed")
-                clsReg.SetRockCollisionTransferSpeed((bool)checkBox.IsChecked);
+                case "chkExplodeRepelRocks":
+                    clsReg.SetExplodeRepelRocks(bolChecked);
+                    break;
 
-            if (checkBox.Name == "chkRockSolidBounce")
-                clsReg.SetRockSolidBounce((bool)checkBox.IsChecked);
+                case "chkGravityAssist":
+                    clsReg.SetGravityAssist(bolChecked);
+                    break;
 
-            if (checkBox.Name == "chkMineCollision")
-                clsReg.SetMineCollision((bool)checkBox.IsChecked);
+                case "chkShipGravity":
+                    clsReg.SetShipGravity(bolChecked);
+                    break;
 
-            if (checkBox.Name == "chkShipBounce")
-                clsReg.SetShipBounce((bool)checkBox.IsChecked);
+                case "chkGravityLines":
+                    clsReg.SetShowGravityLines(bolChecked);
+                    StaticRock.bolGravityLines = bolChecked;
+                    break;
 
-            if (checkBox.Name == "chkShipRedirect")
-                clsReg.SetShipRedirect((bool)checkBox.IsChecked);
+                case "chkRockCollisionTransferSpeed":
+                    clsReg.SetRockCollisionTransferSpeed(bolChecked);
+                    break;
 
-            if (checkBox.Name == "chkBulletBounce")
-                clsReg.SetBulletBounce((bool)checkBox.IsChecked);
+                case "chkRockSolidBounce":
+                    clsReg.SetRockSolidBounce(bolChecked);
+                    break;
 
-            if (checkBox.Name == "chkRockBorderBounce")
-                clsReg.SetRockBorderBounce((bool)checkBox.IsChecked);
+                case "chkMineCollision":
+                    clsReg.SetMineCollision(bolChecked);
+                    break;
+
+                case "chkMineExplodeBase":
+                    clsReg.SetMineExplodeBase(bolChecked);
+                    break;
+
+                case "chkShipBounce":
+                    clsReg.SetShipBounce(bolChecked);
+                    break;
+
+                case "chkShipRedirect":
+                    clsReg.SetShipRedirect(bolChecked);
+                    break;
+
+                case "chkBulletBounce":
+                    clsReg.SetBulletBounce(bolChecked);
+                    break;
+
+                case "chkRockBorderBounce":
+                    clsReg.SetRockBorderBounce(bolChecked);
+                    break;
+
+                case "chkSolidGravity":
+                    clsReg.SetSolidGravity(bolChecked);
+                    break;
+            }
 
             StaticRock.SetStaticRegistry(false);
         }

@@ -26,6 +26,10 @@ namespace AutoRoids.GameLoop.Movement
             EngineShip.dblCurrentRotation = dblAngleLocal;
 
             ShipPhysics(lstDirection.Contains(enumDirection.Up), dblAngleLocal, ref pt);
+
+            if (StaticRock.bolShipGravity)
+                ApplyShipGravity(ref pt);
+
             EngineShip.ptBlockOrigin = pt;
 
             double dblDeltaX = pt.X - ptStart.X;
@@ -39,6 +43,61 @@ namespace AutoRoids.GameLoop.Movement
             {
                 _clsZoom.ZoomToPoint(pt.ToPoint3d());
             }
+        }
+
+        private void ApplyShipGravity(ref Point2d ptShip)
+        {
+            if (StaticRock.lstEngineRock == null || StaticRock.lstEngineRock.Count == 0)
+                return;
+
+            double dblTotalX = 0.0;
+            double dblTotalY = 0.0;
+            double dblMineReach = System.Math.Max(0.0, StaticRock.dblMineGravityReach);
+            double dblPullStrength = System.Math.Max(0.0, StaticRock.dblMineGravityInwardPull);
+
+            if (dblMineReach <= 0.0 || dblPullStrength <= 0.0)
+                return;
+
+            for (int i = 0; i < StaticRock.lstEngineRock.Count; i++)
+            {
+                EngineRock engineRock = StaticRock.lstEngineRock[i];
+
+                if (engineRock == null || engineRock.bolExploded)
+                    continue;
+
+                bool bolAffectsShip = engineRock.enumType == enumType.Mine;
+
+                if (!bolAffectsShip)
+                    continue;
+
+                double dx = engineRock.ptBlockOrigin.X - ptShip.X;
+                double dy = engineRock.ptBlockOrigin.Y - ptShip.Y;
+                double dblDistance = System.Math.Sqrt((dx * dx) + (dy * dy));
+
+                if (dblDistance <= 0.0001 || dblDistance >= dblMineReach)
+                    continue;
+
+                double ux = dx / dblDistance;
+                double uy = dy / dblDistance;
+                double dblT = (dblMineReach - dblDistance) / dblMineReach;
+                double dblSmooth = dblT * dblT * (3.0 - (2.0 * dblT));
+                double dblStep = dblPullStrength * 0.02 * dblSmooth;
+
+                dblTotalX += ux * dblStep;
+                dblTotalY += uy * dblStep;
+            }
+
+            const double dblMaxGravityStep = 2.5;
+            double dblTotalLength = System.Math.Sqrt((dblTotalX * dblTotalX) + (dblTotalY * dblTotalY));
+
+            if (dblTotalLength > dblMaxGravityStep && dblTotalLength > 0.0001)
+            {
+                double dblScale = dblMaxGravityStep / dblTotalLength;
+                dblTotalX *= dblScale;
+                dblTotalY *= dblScale;
+            }
+
+            ptShip = new Point2d(ptShip.X + dblTotalX, ptShip.Y + dblTotalY);
         }
 
         internal void GetRotate(List<enumDirection> lstDirection, ref double dblAngle)

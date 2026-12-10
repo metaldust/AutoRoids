@@ -19,6 +19,18 @@ namespace AutoRoids.UserForm
             InitializeComponent();
         }
 
+        public static readonly DependencyProperty GrpHeaderProperty = DependencyProperty.Register(
+        nameof(GrpHeader),
+        typeof(string),
+        typeof(xmlTextBox),
+        new PropertyMetadata(""));
+
+        public string GrpHeader
+        {
+            get => (string)GetValue(GrpHeaderProperty);
+            set => SetValue(GrpHeaderProperty, value);
+        }
+
         private void txtNum_TextChanged(object sender, TextChangedEventArgs e)
         {
             string strName = (this).Name;

@@ -130,23 +130,34 @@ namespace AutoRoids.Engine.EngineUpdate
                 return;
             }
 
-            if (engineRock.dblGravityBlend > 0)
+            if (TryGetGravityLineSource(engineRock, out Point2d ptSource, out bool bolMineTrackingLine))
             {
-                Point2d ptShipOrigin = StaticRock.engineShip.ptBlockOrigin;
-
                 Point2d ptRock = engineRock.ptBlockOrigin;
-                const double dblShipOffset = 100.0;
-                double dblRockOffset = 150.0;
+                Point2d pt1;
+                Point2d pt2;
+                double dblGapLength;
 
-                if (engineRock.enumSize == Common.Enum.enumSize.Medium)
-                    dblRockOffset = 100.0;
+                if (bolMineTrackingLine)
+                {
+                    pt1 = ptSource;
+                    pt2 = ptRock;
+                    dblGapLength = GetLength(pt1, pt2);
+                }
+                else
+                {
+                    const double dblSourceOffset = 100.0;
+                    double dblRockOffset = 150.0;
 
-                if (engineRock.enumSize == Common.Enum.enumSize.Small)
-                    dblRockOffset = 65.0;
+                    if (engineRock.enumSize == Common.Enum.enumSize.Medium)
+                        dblRockOffset = 100.0;
 
-                Point2d pt1 = GetPointAlongLine(ptShipOrigin, ptRock, dblShipOffset);
-                Point2d pt2 = GetPointAlongLine(ptRock, ptShipOrigin, dblRockOffset);
-                double dblGapLength = GetLength(ptShipOrigin, ptRock) - (dblShipOffset + dblRockOffset);
+                    if (engineRock.enumSize == Common.Enum.enumSize.Small)
+                        dblRockOffset = 65.0;
+
+                    pt1 = GetPointAlongLine(ptSource, ptRock, dblSourceOffset);
+                    pt2 = GetPointAlongLine(ptRock, ptSource, dblRockOffset);
+                    dblGapLength = GetLength(ptSource, ptRock) - (dblSourceOffset + dblRockOffset);
+                }
 
                 Polyline acPline = acTrans.GetObject(engineRock.acPline.ObjectId, OpenMode.ForWrite) as Polyline;
 
@@ -171,6 +182,127 @@ namespace AutoRoids.Engine.EngineUpdate
                 if (acPline.Visible)
                     acPline.Visible = false;
             }
+        }
+
+        private bool TryGetGravityLineSource(EngineRock engineRock, out Point2d ptSource, out bool bolMineTrackingLine)
+        {
+            bolMineTrackingLine = false;
+            ptSource = new Point2d();
+
+            if (StaticRock.engineShip == null)
+                return false;
+
+            Point2d ptShip = StaticRock.engineShip.ptBlockOrigin;
+
+            if (engineRock.enumType == Common.Enum.enumType.Mine)
+            {
+                if (ShouldShowShipGravityLine(engineRock))
+                {
+                    ptSource = ptShip;
+                    bolMineTrackingLine = true;
+                    return true;
+                }
+
+                if (StaticRock.bolSolidGravity && TryGetNearestSolidOrigin(engineRock, out Point2d ptSolid))
+                {
+                    ptSource = ptSolid;
+                    bolMineTrackingLine = true;
+                    return true;
+                }
+
+                return false;
+            }
+
+            if (engineRock.dblGravityBlend > 0)
+            {
+                ptSource = ptShip;
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool TryGetNearestSolidOrigin(EngineRock mineRock, out Point2d ptSolidOrigin)
+        {
+            ptSolidOrigin = new Point2d();
+
+            if (StaticRock.lstEngineRock == null || StaticRock.lstEngineRock.Count == 0)
+                return false;
+
+            double dblSolidReach = Math.Max(0.0, StaticRock.dblSolidGravityReach);
+            if (dblSolidReach <= 0.0)
+                return false;
+
+            double dblMaxDistSq = dblSolidReach * dblSolidReach;
+
+            if (!mineRock.objSolidGravityLock.IsNull)
+            {
+                for (int i = 0; i < StaticRock.lstEngineRock.Count; i++)
+                {
+                    EngineRock locked = StaticRock.lstEngineRock[i];
+
+                    if (locked == null || locked.bolExploded || locked.enumType != Common.Enum.enumType.Solid)
+                        continue;
+
+                    if (locked.acBlkRef == null || locked.acBlkRef.ObjectId != mineRock.objSolidGravityLock)
+                        continue;
+
+                    double dxLocked = locked.ptBlockOrigin.X - mineRock.ptBlockOrigin.X;
+                    double dyLocked = locked.ptBlockOrigin.Y - mineRock.ptBlockOrigin.Y;
+                    double dblLockedDistSq = (dxLocked * dxLocked) + (dyLocked * dyLocked);
+
+                    if (dblLockedDistSq <= dblMaxDistSq)
+                    {
+                        ptSolidOrigin = locked.ptBlockOrigin;
+                        return true;
+                    }
+
+                    break;
+                }
+            }
+
+            bool bolFound = false;
+            double dblMinDistSq = double.MaxValue;
+
+            for (int i = 0; i < StaticRock.lstEngineRock.Count; i++)
+            {
+                EngineRock candidate = StaticRock.lstEngineRock[i];
+
+                if (candidate == null || candidate.bolExploded || candidate.enumType != Common.Enum.enumType.Solid)
+                    continue;
+
+                double dx = candidate.ptBlockOrigin.X - mineRock.ptBlockOrigin.X;
+                double dy = candidate.ptBlockOrigin.Y - mineRock.ptBlockOrigin.Y;
+                double dblDistSq = (dx * dx) + (dy * dy);
+
+                if (dblDistSq <= dblMaxDistSq && dblDistSq < dblMinDistSq)
+                {
+                    dblMinDistSq = dblDistSq;
+                    ptSolidOrigin = candidate.ptBlockOrigin;
+                    bolFound = true;
+                }
+            }
+
+            return bolFound;
+        }
+
+        private bool ShouldShowShipGravityLine(EngineRock engineRock)
+        {
+            if (!StaticRock.bolShipGravity || StaticRock.engineShip == null)
+                return false;
+
+            if (StaticRock.engineShip.bolExplode)
+                return false;
+
+            if (engineRock.enumType != Common.Enum.enumType.Mine)
+                return false;
+
+            double dblReach = Math.Max(0.0, StaticRock.dblMineGravityReach);
+            if (dblReach <= 0.0)
+                return false;
+
+            Point2d ptShip = StaticRock.engineShip.ptBlockOrigin;
+            return GetLength(ptShip, engineRock.ptBlockOrigin) <= dblReach;
         }
 
         private static bool ArePointsEqual(Point3d pt1, Point3d pt2)
@@ -345,18 +477,11 @@ namespace AutoRoids.Engine.EngineUpdate
                 {
                     _clsCacheGetBoundingBox.HideRemaining(acTrans);
 
-                    List<Point2d> lstPoints = new List<Point2d>(2) { new Point2d(), new Point2d() };
-
                     for (int i = 0; i < StaticRock.lstBoundingBox.Count; i++)
                     {
-                        EngineBoundingBox ShipDebris = StaticRock.lstBoundingBox[i];
-
-                        for (int j = 0; j < ShipDebris.lstLine.Count; j++)
-                        {
-                            lstPoints[0] = ShipDebris.lstLine[j].ptStart;
-                            lstPoints[1] = ShipDebris.lstLine[j].ptEnd;
-                            _clsCacheGetBoundingBox.GetPolyline(acTrans, acDb, lstPoints, ShipDebris.intColor, 1, "Continuous");
-                        }
+                        EngineBoundingBox shipDebris = StaticRock.lstBoundingBox[i];
+                        List<Point2d> lstPoints = shipDebris.lstLine.LineToPoint();
+                        _clsCacheGetBoundingBox.GetPolyline(acTrans, acDb, lstPoints, shipDebris.intColor, 1, "Continuous");
                     }
                 }
                 else

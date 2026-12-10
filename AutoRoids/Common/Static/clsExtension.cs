@@ -257,6 +257,13 @@ namespace AutoRoids.Common.Static
 
             if (lstLine.Count > 0)
             {
+                if (lstLine.Count == 1)
+                {
+                    rtnValue.Add(lstLine[0].ptStart);
+                    rtnValue.Add(lstLine[0].ptEnd);
+                    return rtnValue;
+                }
+
                 for (int i = 0; i < lstLine.Count; i++)
                     rtnValue.Add(lstLine[i].ptStart);
                 rtnValue.Add(lstLine[0].ptStart);

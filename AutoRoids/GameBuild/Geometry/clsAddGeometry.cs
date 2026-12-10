@@ -11,10 +11,10 @@ namespace AutoRoids.GameBuild.Geometry
 {
     internal class clsAddGeometry
     {
-        internal Polyline AddPolyLine(Transaction acTrans, Database acDb, List<Point2d> lstPoint, int intColor, double dblWidth = 0,
+        internal Polyline AddPolyLine(Transaction acTrans, Database acDb, List<Point2d> lstPoint, double dblWidth = 0,
                                       string strLineType = "Continuous", Boolean bolClosePolyline = true)
         {
-            intColor = 0;
+            int intColor = 0;
 
             LoadLinetype(strLineType);
 
@@ -46,8 +46,10 @@ namespace AutoRoids.GameBuild.Geometry
             return acPline;
         }
 
-        internal Entity AddCircle(Transaction acTrans, Database acDb, double dblSize, int intColor, double dblWidth = 0, string strLineType = "Continuous")
+        internal Entity AddCircle(Transaction acTrans, Database acDb, double dblSize, double dblWidth = 0, string strLineType = "Continuous")
         {
+            int intColor = 0;
+
             LoadLinetype(strLineType);
 
             BlockTable acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForRead) as BlockTable;
@@ -66,8 +68,6 @@ namespace AutoRoids.GameBuild.Geometry
             // Add the new object to the block table record and the transaction
             acBlkTblRec.AppendEntity(acCircle);
             acTrans.AddNewlyCreatedDBObject(acCircle, true);
-
-            // acPline = acTrans.GetObject(acPline.ObjectId, OpenMode.ForWrite) as Polyline;
 
             return acCircle;
         }
@@ -97,8 +97,10 @@ namespace AutoRoids.GameBuild.Geometry
             }
         }
 
-        internal DBPoint AddPoint(Transaction acTrans, Database acDb, Point2d ptPoint, int intColor)
+        internal DBPoint AddPoint(Transaction acTrans, Database acDb, Point2d ptPoint)
         {
+            int intColor = 0;
+
             BlockTable acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForRead) as BlockTable;
             // Open the Block table record Model space for write
             BlockTableRecord acBlkTblRec = acTrans.GetObject(acBlkTbl[BlockTableRecord.ModelSpace],
@@ -130,19 +132,19 @@ namespace AutoRoids.GameBuild.Geometry
         {
             lstPoint = GetPolygonPoints(ptCenter, intSides, dblRadius, dblStartAngleDegrees);
 
-            return AddPolyLine(acTrans, acDb, lstPoint, intColor, dblWidth, strLineType, true);
+            return AddPolyLine(acTrans, acDb, lstPoint, dblWidth, strLineType, true);
         }
 
         internal Polyline AddRectangle(Transaction acTrans, Database acDb,
                                        Point2d ptCenter, double dblWidth, double dblHeight,
-                                       int intColor, double dblLineWidth,
+                                       double dblLineWidth,
                                        string strLineType,
                                        double dblStartAngleDegrees,
                                        out List<Point2d> lstPoint)
         {
             lstPoint = GetRectanglePoints(ptCenter, dblWidth, dblHeight, dblStartAngleDegrees);
 
-            return AddPolyLine(acTrans, acDb, lstPoint, intColor, dblLineWidth, strLineType, true);
+            return AddPolyLine(acTrans, acDb, lstPoint, dblLineWidth, strLineType, true);
         }
 
         internal List<Point2d> GetPolygonPoints(Point2d ptCenter, int intSides, double dblRadius, double dblStartAngleDegrees)
