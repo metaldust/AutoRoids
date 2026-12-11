@@ -66,6 +66,7 @@ namespace AutoRoids.Common.Static
         internal static Boolean bolRockSolidBounce;
         internal static Boolean bolMineCollision;
         internal static Boolean bolMineExplodeBase;
+        internal static Boolean bolShipCollision;
         internal static Boolean bolShipBounce;
         internal static Boolean bolShipRedirect;
         internal static Boolean bolBulletBounce;
@@ -168,6 +169,7 @@ namespace AutoRoids.Common.Static
             StaticRock.bolRockSolidBounce = clsReg.GetRockSolidBounce();
             StaticRock.bolMineCollision = clsReg.GetMineCollision();
             StaticRock.bolMineExplodeBase = clsReg.GetMineExplodeBase();
+            StaticRock.bolShipCollision = clsReg.GetShipCollision();
             StaticRock.bolShipBounce = clsReg.GetShipBounce();
             StaticRock.bolShipRedirect = clsReg.GetShipRedirect();
             StaticRock.bolBulletBounce = clsReg.GetBulletBounce();

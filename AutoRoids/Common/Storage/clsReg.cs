@@ -550,6 +550,19 @@ namespace AutoRoids.Common.Storage
             return true;
         }
 
+        internal void SetShipCollision(Boolean strValue)
+        {
+            SaveData("ShipCollision", strValue.ToString());
+        }
+
+        internal Boolean GetShipCollision()
+        {
+            string strValue = GetData("ShipCollision");
+
+            if (strValue.Length == 0 || strValue == "True") return true;
+            return false;
+        }
+
         internal void SetShipBounce(Boolean strValue)
         {
             SaveData("ShipBounce", strValue.ToString());

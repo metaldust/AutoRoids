@@ -844,6 +844,10 @@ namespace AutoRoids.GameLoop.Fire
 
                 if (!engineRock.bolExploded)
                 {
+                    if (!StaticRock.bolShipCollision &&
+                        (engineRock.enumType == enumType.Mine || engineRock.enumType == enumType.Rock))
+                        continue;
+
                     List<Point2d> lstRock = engineRock.lstMatrix3d;
                     if (lstShip == null || lstRock == null)
                         continue;

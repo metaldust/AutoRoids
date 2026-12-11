@@ -4,8 +4,14 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Navigation
 {
+    // Converts obstacle polygons into blocked cells on a NavigationGrid.
+    // Keeps obstacle geometry independent from the grid representation.
     internal class ObstacleRasterizer
     {
+        // Full rasterization entry point:
+        // - clears previous blocked state,
+        // - blocks outer boundary cells,
+        // - marks interior/near-edge cells for each polygon using clearance.
         internal void Rasterize(NavigationGrid grid, List<List<Point2d>> polygons, double clearance)
         {
             grid.ClearBlocked();
@@ -20,6 +26,7 @@ namespace AutoRoids.GameLoop.Navigation
                 RasterizePolygon(grid, polygons[i], expandedClearance);
         }
 
+        // Forces the outer ring of cells to blocked so entities stay inside bounds.
         private void MarkBoundary(NavigationGrid grid)
         {
             for (int x = 0; x < grid.Width; x++)
@@ -35,6 +42,9 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
+        // Rasterizes a single polygon into the grid.
+        // Any cell center inside polygon or within clearance distance of polygon edges
+        // is marked blocked.
         private void RasterizePolygon(NavigationGrid grid, List<Point2d> polygon, double clearance)
         {
             if (polygon == null || polygon.Count < 3)
@@ -71,6 +81,7 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
+        // Computes axis-aligned bounds for one polygon.
         private void GetBounds(List<Point2d> polygon, out double minX, out double maxX, out double minY, out double maxY)
         {
             minX = polygon[0].X;
@@ -88,6 +99,7 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
+        // Standard odd-even point-in-polygon test.
         private bool PointInPolygon(Point2d point, List<Point2d> polygon)
         {
             bool inside = false;
@@ -108,6 +120,8 @@ namespace AutoRoids.GameLoop.Navigation
             return inside;
         }
 
+        // Returns shortest distance from a point to polygon edges.
+        // Uses squared distances internally for efficiency.
         private double DistanceToPolygon(Point2d point, List<Point2d> polygon)
         {
             double minDistanceSq = double.MaxValue;
@@ -128,6 +142,8 @@ namespace AutoRoids.GameLoop.Navigation
             return Math.Sqrt(minDistanceSq);
         }
 
+        // Returns squared distance from point P to line segment AB.
+        // Projects onto AB and clamps projection to segment extents.
         private double DistanceToSegmentSq(Point2d p, Point2d a, Point2d b)
         {
             double abx = b.X - a.X;

@@ -353,6 +353,11 @@ namespace AutoRoids.UserFormCode
                     clsReg.SetMineExplodeBase(bolChecked);
                     break;
 
+                case "chkShipCollision":
+                    clsReg.SetShipCollision(bolChecked);
+                    StaticRock.bolShipCollision = bolChecked;
+                    break;
+
                 case "chkShipBounce":
                     clsReg.SetShipBounce(bolChecked);
                     break;

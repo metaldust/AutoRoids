@@ -4,6 +4,8 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Navigation
 {
+    // Builds integration cost and direction data for a shared flow field.
+    // Uses Dijkstra from target cell and supports 8-direction movement.
     internal class FlowFieldGenerator
     {
         private static readonly int[] _neighborDx = { -1, 0, 1, -1, 1, -1, 0, 1 };
@@ -12,6 +14,8 @@ namespace AutoRoids.GameLoop.Navigation
         private readonly MinHeap _heap = new MinHeap();
         private readonly Queue<int> _queue = new Queue<int>(128);
 
+        // Generates a complete flow field from a target grid cell.
+        // Returns false if no reachable target cell can be chosen.
         internal bool Generate(NavigationGrid grid, FlowField flowField, int targetCellX, int targetCellY)
         {
             flowField.Reset(grid.CellCount);
@@ -65,6 +69,9 @@ namespace AutoRoids.GameLoop.Navigation
             return true;
         }
 
+        // Chooses actual target cell for Dijkstra.
+        // If requested target is blocked, performs local flood search to find nearest
+        // unblocked substitute cell.
         private int FindBestTargetCell(NavigationGrid grid, int targetCellX, int targetCellY)
         {
             if (!grid.IsInBounds(targetCellX, targetCellY))
@@ -110,6 +117,9 @@ namespace AutoRoids.GameLoop.Navigation
             return -1;
         }
 
+        // Converts integration costs into local steering vectors.
+        // For each cell, picks the neighboring traversable cell with the lowest
+        // integration cost and points toward it.
         private void BuildDirections(NavigationGrid grid, FlowField flowField)
         {
             float[] integration = flowField.Integration;
@@ -173,11 +183,13 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
+        // Returns true if neighbor index corresponds to diagonal movement.
         private bool IsDiagonal(int n)
         {
             return _neighborDx[n] != 0 && _neighborDy[n] != 0;
         }
 
+        // Prevents diagonal corner-cutting through blocked cardinal neighbors.
         private bool IsDiagonalCornerBlocked(NavigationGrid grid, int fromX, int fromY, int toX, int toY)
         {
             int sideX = toX;
@@ -187,19 +199,24 @@ namespace AutoRoids.GameLoop.Navigation
             return grid.IsBlocked(sideX, sideY) || grid.IsBlocked(side2X, side2Y);
         }
 
+        // Lightweight binary min-heap for Dijkstra open set.
+        // Stores (cellIndex, cost) pairs.
         private sealed class MinHeap
         {
             private int[] _indices = new int[256];
             private float[] _costs = new float[256];
             private int _count;
 
+            // Current number of heap items.
             internal int Count => _count;
 
+            // Clears heap content without releasing backing arrays.
             internal void Clear()
             {
                 _count = 0;
             }
 
+            // Inserts a node and restores heap order by bubbling up.
             internal void Push(int index, float cost)
             {
                 EnsureCapacity(_count + 1);
@@ -221,6 +238,7 @@ namespace AutoRoids.GameLoop.Navigation
                 }
             }
 
+            // Removes minimum-cost node and restores heap order by bubbling down.
             internal void Pop(out int index, out float cost)
             {
                 index = _indices[0];
@@ -253,6 +271,7 @@ namespace AutoRoids.GameLoop.Navigation
                 }
             }
 
+            // Grows arrays when capacity is insufficient.
             private void EnsureCapacity(int size)
             {
                 if (_indices.Length >= size)
@@ -266,6 +285,7 @@ namespace AutoRoids.GameLoop.Navigation
                 Array.Resize(ref _costs, newSize);
             }
 
+            // Swaps two heap entries.
             private void Swap(int a, int b)
             {
                 int tempIndex = _indices[a];

@@ -76,6 +76,7 @@ namespace AutoRoids.UserFormCode
             xmlAutoRoids.chkRockSolidBounce.IsChecked = clsReg.GetRockSolidBounce();
             xmlAutoRoids.chkMineCollision.IsChecked = clsReg.GetMineCollision();
             xmlAutoRoids.chkMineExplodeBase.IsChecked = clsReg.GetMineExplodeBase();
+            SetCheckBox(xmlAutoRoids, "chkShipCollision", clsReg.GetShipCollision());
             xmlAutoRoids.chkShipBounce.IsChecked = clsReg.GetShipBounce();
             xmlAutoRoids.chkShipRedirect.IsChecked = clsReg.GetShipRedirect();
             xmlAutoRoids.chkBulletBounce.IsChecked = clsReg.GetBulletBounce();

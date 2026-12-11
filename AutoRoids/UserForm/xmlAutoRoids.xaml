@@ -237,6 +237,7 @@
                             <TextBlock Text="Collision / Bounce" TextWrapping="NoWrap" />
                         </GroupBox.Header>
                         <UniformGrid Columns="2" Margin="6,4,6,6">
+                            <CheckBox x:Name="chkShipCollision" Content="Ship Collision" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkRockSolidBounce" Content="RockSol Bounce" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkShipBounce" Content="Ship Border" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkMineCollision" Content="Mine Bounce" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />

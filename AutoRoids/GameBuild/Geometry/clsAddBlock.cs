@@ -169,7 +169,7 @@ namespace AutoRoids.GameBuild.Geometry
                 double dblStartAngleDegrees = 0;
 
                 lstEntity.Add(clsAddGeometry.AddRectangle(acTrans, acDb,
-                                new Point2d(), 30, 30,
+                                new Point2d(), 40, 30,
                                 dblWidth,
                                 strLineType,
                                 dblStartAngleDegrees,
@@ -184,7 +184,7 @@ namespace AutoRoids.GameBuild.Geometry
             else
             {
                 double dblStartAngleDegrees = 0;
-                lstPoint = clsAddGeometry.GetRectanglePoints(new Point2d(), 30, 30, dblStartAngleDegrees);
+                lstPoint = clsAddGeometry.GetRectanglePoints(new Point2d(), 40, 30, dblStartAngleDegrees);
 
                 clsAddBlock clsAddBlock = new clsAddBlock();
                 rtnValue = clsAddBlock.InsertBlock(strBlockName, "0", intColor, acTrans, acDb);

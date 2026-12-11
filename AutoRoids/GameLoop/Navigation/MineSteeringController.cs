@@ -8,16 +8,21 @@ using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Navigation
 {
+    // Per-mine steering logic that combines global flow direction with
+    // local obstacle avoidance and optional neighbor separation.
     internal class MineSteeringController
     {
         private readonly Dictionary<ObjectId, MineSteeringState> _steeringState = new Dictionary<ObjectId, MineSteeringState>();
         private readonly MineSpatialHash _separationHash = new MineSpatialHash();
 
+        // Builds spatial hash once per frame for efficient separation queries.
         internal void BeginFrame(List<EngineRock> rocks, List<int> mineIndices)
         {
             _separationHash.Build(rocks, mineIndices, Math.Max(10.0, StaticRock.dblMineSeparationDistance));
         }
 
+        // Updates one mine's steering/motion for the frame.
+        // Keeps spawn speed fixed, only adjusts heading.
         internal void UpdateMine(ref EngineRock mine, NavigationManager navigationManager, List<EngineRock> rocks, double dtSeconds)
         {
             if (navigationManager == null || navigationManager.Grid == null)
@@ -76,6 +81,8 @@ namespace AutoRoids.GameLoop.Navigation
             SaveState(mine.acBlkRef != null ? mine.acBlkRef.ObjectId : ObjectId.Null, state);
         }
 
+        // Gets desired global direction from flow field;
+        // falls back to direct ship-seeking when flow data is unavailable.
         private Vector2d GetDesiredDirection(EngineRock mine, NavigationManager navigationManager)
         {
             if (navigationManager.TryGetDirection(mine.ptBlockOrigin, out Vector2d flowDirection) && flowDirection.Length > 0.0001)
@@ -90,6 +97,8 @@ namespace AutoRoids.GameLoop.Navigation
             return Normalize(dx, dy, AngleToDirection(mine.dblVector));
         }
 
+        // Produces local avoidance steering when forward probes detect blocked cells.
+        // Uses side-lock hysteresis to reduce left/right oscillation.
         private Vector2d GetAvoidanceDirection(EngineRock mine,
                                                Vector2d desired,
                                                Vector2d heading,
@@ -126,6 +135,8 @@ namespace AutoRoids.GameLoop.Navigation
             return new Vector2d();
         }
 
+        // Chooses whether to avoid left or right.
+        // Prefers side with better probe clearance, then ship alignment tie-break.
         private int SelectAvoidanceSide(EngineRock mine, Vector2d desired, NavigationGrid grid, double probeDistance)
         {
             Vector2d left = new Vector2d(-desired.Y, desired.X);
@@ -150,6 +161,7 @@ namespace AutoRoids.GameLoop.Navigation
             return leftDot >= rightDot ? 1 : -1;
         }
 
+        // Scores a probe direction by sampling a few points and penalizing blocked hits.
         private double ScoreProbeDirection(Point2d origin, Vector2d direction, NavigationGrid grid, double probeDistance)
         {
             if (direction.Length <= 0.0001)
@@ -170,6 +182,7 @@ namespace AutoRoids.GameLoop.Navigation
             return samples - blockedPenalty;
         }
 
+        // Forward obstacle probe used by avoidance logic.
         private bool IsBlockedAhead(Point2d origin, double headingDeg, NavigationGrid grid, double probeDistance)
         {
             Vector2d heading = AngleToDirection(headingDeg);
@@ -186,12 +199,14 @@ namespace AutoRoids.GameLoop.Navigation
             return false;
         }
 
+        // Converts heading angle (degrees) into unit direction vector.
         private Vector2d AngleToDirection(double angleDeg)
         {
             double radians = angleDeg.ToRadians();
             return new Vector2d(Math.Cos(radians), Math.Sin(radians));
         }
 
+        // Normalizes vector (x,y), with fallback if magnitude is near zero.
         private Vector2d Normalize(double x, double y, Vector2d fallback)
         {
             double len = Math.Sqrt((x * x) + (y * y));
@@ -201,6 +216,8 @@ namespace AutoRoids.GameLoop.Navigation
             return new Vector2d(x / len, y / len);
         }
 
+        // Legacy helper retained for potential future speed blending.
+        // Not currently used because mine speed is fixed to spawn speed.
         private double MoveTowards(double current, double target, double accelStep, double decelStep)
         {
             if (current < target)
@@ -209,6 +226,7 @@ namespace AutoRoids.GameLoop.Navigation
             return Math.Max(target, current - decelStep);
         }
 
+        // Wraps angle delta into [-180, 180] for shortest-turn steering.
         private double NormalizeDelta(double delta)
         {
             while (delta > 180.0)
@@ -220,6 +238,7 @@ namespace AutoRoids.GameLoop.Navigation
             return delta;
         }
 
+        // Returns cached steering state for a mine, creating one if missing.
         private MineSteeringState GetState(ObjectId objectId)
         {
             if (!_steeringState.TryGetValue(objectId, out MineSteeringState state))
@@ -231,11 +250,13 @@ namespace AutoRoids.GameLoop.Navigation
             return state;
         }
 
+        // Stores updated per-mine steering state.
         private void SaveState(ObjectId objectId, MineSteeringState state)
         {
             _steeringState[objectId] = state;
         }
 
+        // Per-mine temporal steering memory.
         private sealed class MineSteeringState
         {
             internal int AvoidanceSide;
@@ -244,11 +265,13 @@ namespace AutoRoids.GameLoop.Navigation
             internal double SpawnSpeed;
         }
 
+        // Lightweight spatial hash for mine-neighbor lookup used by separation steering.
         private sealed class MineSpatialHash
         {
             private readonly Dictionary<long, List<int>> _cells = new Dictionary<long, List<int>>();
             private double _cellSize = 40.0;
 
+            // Rebuilds hash from active mine indices.
             internal void Build(List<EngineRock> rocks, List<int> mineIndices, double separationDistance)
             {
                 _cells.Clear();
@@ -281,6 +304,8 @@ namespace AutoRoids.GameLoop.Navigation
                 }
             }
 
+            // Computes normalized repulsion direction from nearby mines.
+            // Searches only local neighboring hash cells to avoid all-to-all checks.
             internal Vector2d GetSeparation(EngineRock mine, List<EngineRock> rocks, double separationDistance)
             {
                 double separationDistanceSq = separationDistance * separationDistance;
@@ -331,11 +356,13 @@ namespace AutoRoids.GameLoop.Navigation
                 return new Vector2d(repulseX / len, repulseY / len);
             }
 
+            // Maps world coordinate to spatial hash cell coordinate.
             private int ToCell(double value)
             {
                 return (int)Math.Floor(value / _cellSize);
             }
 
+            // Packs integer cell coordinates into one dictionary key.
             private long MakeKey(int x, int y)
             {
                 return ((long)x << 32) ^ (uint)y;

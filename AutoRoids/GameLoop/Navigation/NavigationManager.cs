@@ -10,6 +10,8 @@ using System.Diagnostics;
 
 namespace AutoRoids.GameLoop.Navigation
 {
+    // Coordinates grid/raster/flow-field lifecycle and exposes shared direction lookups.
+    // Also maintains optional debug overlay cache for navigation visualization.
     internal class NavigationManager
     {
         private readonly ObstacleRasterizer _rasterizer = new ObstacleRasterizer();
@@ -30,6 +32,12 @@ namespace AutoRoids.GameLoop.Navigation
         internal NavigationGrid Grid => _grid;
         internal FlowField FlowField => _flowField;
 
+        // Per-frame navigation manager update.
+        // Decides whether flow field must be regenerated based on:
+        // - target cell change,
+        // - movement threshold,
+        // - optional interval trigger.
+        // Also refreshes debug cache/overlay when enabled.
         internal void Update(Point2d shipPosition, List<EngineRock> rocks)
         {
             EnsureGrid();
@@ -82,6 +90,7 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
+        // Retrieves current flow direction for a world position.
         internal bool TryGetDirection(Point2d worldPoint, out Vector2d direction)
         {
             direction = new Vector2d();
@@ -92,6 +101,8 @@ namespace AutoRoids.GameLoop.Navigation
             return _flowField.TryGetDirection(_grid, worldPoint, out direction);
         }
 
+        // Creates or reconfigures the navigation grid to current static settings.
+        // When dimensions change, invalidates cached target state and field data.
         private void EnsureGrid()
         {
             double width = Math.Max(40.0, StaticRock.dblNavWorldWidth);
@@ -115,6 +126,8 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
+        // Builds obstacle polygon list from active level entities.
+        // Only static blockers (Base/Solid) are included.
         private void CollectObstaclePolygons(List<EngineRock> rocks)
         {
             _obstaclePolygons.Clear();
@@ -138,6 +151,8 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
+        // Rebuilds cached debug geometry when flow data changes.
+        // Applies stride/radius/element-limit settings to reduce debug overhead.
         private void RebuildDebugCache(Point2d shipPosition)
         {
             _lstDebugOverlayCache.Clear();
@@ -193,6 +208,7 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
+        // Emits cached debug overlays for the current frame and draws ship marker.
         private void DrawDebug(Point2d shipPosition)
         {
             if (_grid == null || StaticRock.lstBoundingBox == null)
@@ -204,6 +220,7 @@ namespace AutoRoids.GameLoop.Navigation
             _clsGetBoundingBox.AddBoundingBox(shipPosition.CreateBoundingBoxFromPoint(_grid.CellSize * 0.9), 2, true);
         }
 
+        // Adds one blocked-cell debug square to overlay cache.
         private void AddCellBoxToCache(Point2d center, int color)
         {
             double half = _grid.CellSize * 0.5;
@@ -224,6 +241,7 @@ namespace AutoRoids.GameLoop.Navigation
                 color));
         }
 
+        // Adds one flow-arrow line segment to overlay cache.
         private void AddDebugLineToCache(Point2d start, Point2d end, int color)
         {
             _lstDebugOverlayCache.Add(new EngineBoundingBox(
