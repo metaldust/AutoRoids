@@ -332,6 +332,26 @@ namespace AutoRoids.UserForm
             Keyboard.ClearFocus();
         }
 
+        private void cmbMineFlowDirectionSamples_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!bolIsInitalized)
+                return;
+
+            ComboBox combo = sender as ComboBox;
+            if (combo?.SelectedItem is ComboBoxItem item)
+            {
+                int intSamples = 8;
+                if (!int.TryParse(item.Content?.ToString() ?? "8", out intSamples))
+                    intSamples = 8;
+
+                clsReg clsReg = new clsReg();
+                clsReg.SetMineFlowDirectionSamples(intSamples);
+                StaticRock.intMineFlowDirectionSamples = clsReg.GetMineFlowDirectionSamples();
+            }
+
+            Keyboard.ClearFocus();
+        }
+
         private void cmbGameMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!bolIsInitalized)

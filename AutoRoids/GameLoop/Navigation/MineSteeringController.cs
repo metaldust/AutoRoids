@@ -61,10 +61,26 @@ namespace AutoRoids.GameLoop.Navigation
 
             double delta = NormalizeDelta(targetAngle - currentAngle);
             double responsiveness = Math.Max(0.01, StaticRock.dblMineSteeringResponsiveness);
+            double directionResponseDistance = StaticRock.dblMineDirectionResponseDistance;
+            double responsivenessScale = 1.0;
+            double turnScale = 1.0;
+
+            if (directionResponseDistance > 0.0)
+            {
+                double distanceToShip = directionResponseDistance;
+                if (StaticRock.engineShip != null)
+                    distanceToShip = mine.ptBlockOrigin.GetDistance(StaticRock.engineShip.ptBlockOrigin);
+
+                double nearFactor = 1.0 - Math.Min(1.0, distanceToShip / directionResponseDistance);
+                responsivenessScale = 0.25 + (0.75 * nearFactor);
+                turnScale = 0.35 + (0.65 * nearFactor);
+            }
+
+            responsiveness *= responsivenessScale * state.ResponseScale;
             double interpolation = Math.Min(1.0, responsiveness * dtSeconds);
             double desiredTurn = delta * interpolation;
 
-            double maxTurn = Math.Max(1.0, StaticRock.dblMineMaxTurnRateDegPerSec) * dtSeconds;
+            double maxTurn = Math.Max(1.0, StaticRock.dblMineMaxTurnRateDegPerSec) * turnScale * state.ResponseScale * dtSeconds;
             if (desiredTurn > maxTurn)
                 desiredTurn = maxTurn;
             else if (desiredTurn < -maxTurn)
@@ -244,6 +260,11 @@ namespace AutoRoids.GameLoop.Navigation
             if (!_steeringState.TryGetValue(objectId, out MineSteeringState state))
             {
                 state = new MineSteeringState();
+
+                int hash = Math.Abs(objectId.GetHashCode());
+                double norm = (hash % 31) / 30.0; // 0..1
+                state.ResponseScale = 0.85 + (norm * 0.30); // 0.85..1.15
+
                 _steeringState[objectId] = state;
             }
 
@@ -263,6 +284,7 @@ namespace AutoRoids.GameLoop.Navigation
             internal double LockSeconds;
             internal bool HasSpawnSpeed;
             internal double SpawnSpeed;
+            internal double ResponseScale = 1.0;
         }
 
         // Lightweight spatial hash for mine-neighbor lookup used by separation steering.

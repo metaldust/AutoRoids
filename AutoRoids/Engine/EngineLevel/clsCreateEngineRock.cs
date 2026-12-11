@@ -138,7 +138,7 @@ namespace AutoRoids.Engine.EngineLevel
 
         internal void AppendSolid(List<GameRockData> lstGRD)
         {
-            List<Double> lstNextRotation = new List<double> { 0.1, -0.1 };
+            List<Double> lstNextRotation = new List<double> { 0.0, 0.0 };
             List<Point2d> lstOrigin = new List<Point2d> { new Point2d(700, 0), new Point2d(-700, 0) };
 
             for (int i = 0; i < lstNextRotation.Count; i++)

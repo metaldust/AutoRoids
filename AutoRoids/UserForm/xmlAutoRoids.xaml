@@ -141,6 +141,8 @@
                     <RowDefinition Height="43" />
                     <RowDefinition Height="6" />
                     <RowDefinition Height="43" />
+                    <RowDefinition Height="6" />
+                    <RowDefinition Height="43" />
                     <RowDefinition Height="8" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -190,7 +192,21 @@
                 <local:xmlTextBox x:Name="txtMineGravityReach" GrpHeader="Mine Gravity Reach" Grid.Row="20" Grid.Column="1" />
                 <local:xmlTextBox x:Name="txtMineGravityInwardPull" GrpHeader="Mine Inward Pull (0 to 3)" Grid.Row="20" Grid.Column="5" />
 
-                <Grid x:Name="spCheckboxGroups" Grid.Row="22" Grid.Column="0" Grid.ColumnSpan="7" Margin="0,0,0,0">
+                <local:xmlTextBox x:Name="txtMineDirectionResponseDistance" GrpHeader="Direction Response Dist" Grid.Row="22" Grid.Column="1" />
+
+                <GroupBox Header="Flow Dir Samples" Grid.Row="22" Grid.Column="5" Grid.ColumnSpan="3" Margin="0,-6,0,0">
+                    <ComboBox  x:Name="cmbMineFlowDirectionSamples" SelectionChanged="cmbMineFlowDirectionSamples_SelectionChanged" Grid.Row="22" Grid.Column="5">
+                        <ComboBoxItem Content="8" />
+                        <ComboBoxItem Content="16" />
+                        <ComboBoxItem Content="24" />
+                        <ComboBoxItem Content="32" />
+                        <ComboBoxItem Content="48" />
+                        <ComboBoxItem Content="64" />
+                    </ComboBox>
+                </GroupBox>
+
+
+                <Grid x:Name="spCheckboxGroups" Grid.Row="24" Grid.Column="0" Grid.ColumnSpan="7" Margin="0,0,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="6" />
@@ -228,7 +244,7 @@
 
                             <CheckBox x:Name="chkZoomToShip" Content="Zoom to Ship" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkExplodeRepelRocks" Content="Explode Push" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
-                                               </UniformGrid>
+                        </UniformGrid>
                     </GroupBox>
 
 
@@ -261,6 +277,7 @@
                             <CheckBox x:Name="chkMineFlowFieldNavigation" Content="Mine Flow Field" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkMineNavigationDebug" Content="Mine Debug" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkMineSeparation" Content="Mine Separation" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
+
                         </UniformGrid>
                     </GroupBox>
                 </Grid>

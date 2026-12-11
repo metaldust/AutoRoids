@@ -42,6 +42,7 @@ namespace AutoRoids.UserFormCode
             string strGravityMaxInfluence = clsReg.GetGravityMaxInfluence(out double dblGravityMaxInfluence);
             string strGravityInwardPull = clsReg.GetGravityInwardPull(out double dblGravityInwardPull);
             string strMineGravityInwardPull = clsReg.GetMineGravityInwardPull(out double dblMineGravityInwardPull);
+            string strMineDirectionResponseDistance = clsReg.GetMineDirectionResponseDistance(out double dblMineDirectionResponseDistance);
             string strExplodeRepelStrength = clsReg.GetExplodeRepelStrength(out double dblExplodeRepelStrength);
 
             xmlAutoRoids.txtRockCount.txtNum.Text = strRockCount;
@@ -85,6 +86,7 @@ namespace AutoRoids.UserFormCode
             SetCheckBox(xmlAutoRoids, "chkMineFlowFieldNavigation", clsReg.GetMineFlowFieldNavigation());
             SetCheckBox(xmlAutoRoids, "chkMineNavigationDebug", clsReg.GetMineNavigationDebug());
             SetCheckBox(xmlAutoRoids, "chkMineSeparation", clsReg.GetMineSeparation());
+            SetFlowDirectionSamples(xmlAutoRoids, clsReg.GetMineFlowDirectionSamples());
 
             string strGravityProfile = clsReg.GetGravityProfile();
             string strGameMode = clsReg.GetGameMode();
@@ -132,6 +134,7 @@ namespace AutoRoids.UserFormCode
             xmlAutoRoids.txtGravityMaxInfluence.txtNum.Text = strGravityMaxInfluence;
             xmlAutoRoids.txtGravityInwardPull.txtNum.Text = strGravityInwardPull;
             xmlAutoRoids.txtMineGravityInwardPull.txtNum.Text = strMineGravityInwardPull;
+            SetNumericTextBox(xmlAutoRoids, "txtMineDirectionResponseDistance", strMineDirectionResponseDistance);
             xmlAutoRoids.txtExplodeRepelStrength.txtNum.Text = strExplodeRepelStrength;
             clsTimers.GameStopWatch = new GameStopWatch();
 
@@ -154,6 +157,33 @@ namespace AutoRoids.UserFormCode
             CheckBox chk = xmlAutoRoids.FindName(strName) as CheckBox;
             if (chk != null)
                 chk.IsChecked = bolValue;
+        }
+
+        private void SetFlowDirectionSamples(xmlAutoRoids xmlAutoRoids, int intSamples)
+        {
+            ComboBox combo = xmlAutoRoids.FindName("cmbMineFlowDirectionSamples") as ComboBox;
+            if (combo == null)
+                return;
+
+            string strTarget = intSamples.ToString();
+            for (int i = 0; i < combo.Items.Count; i++)
+            {
+                ComboBoxItem item = combo.Items[i] as ComboBoxItem;
+                if (item != null && item.Content != null && item.Content.ToString() == strTarget)
+                {
+                    combo.SelectedIndex = i;
+                    return;
+                }
+            }
+
+            combo.SelectedIndex = 0;
+        }
+
+        private void SetNumericTextBox(xmlAutoRoids xmlAutoRoids, string strName, string strValue)
+        {
+            xmlTextBox box = xmlAutoRoids.FindName(strName) as xmlTextBox;
+            if (box != null)
+                box.txtNum.Text = strValue;
         }
     }
 }

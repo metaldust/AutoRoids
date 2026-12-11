@@ -364,6 +364,26 @@ namespace AutoRoids.Common.Storage
             return dblMineGravityInwardPull.ToString();
         }
 
+        internal void SetMineDirectionResponseDistance(string strValue)
+        {
+            if (!double.TryParse(strValue, out double dblValue))
+                dblValue = 1200.0;
+
+            dblValue = Math.Max(0.0, dblValue);
+            SaveData("MineDirectionResponseDistance", dblValue.ToString());
+        }
+
+        internal string GetMineDirectionResponseDistance(out double dblValue)
+        {
+            string strValue = GetData("MineDirectionResponseDistance");
+
+            if (!double.TryParse(strValue, out dblValue))
+                dblValue = 1200.0;
+
+            dblValue = Math.Max(0.0, dblValue);
+            return dblValue.ToString();
+        }
+
         internal void SetZoomToShip(Boolean strValue)
         {
             SaveData("ZoomToShip", strValue.ToString());
@@ -665,6 +685,29 @@ namespace AutoRoids.Common.Storage
 
             if (strValue.Length == 0 || strValue == "True") return true;
             return false;
+        }
+
+        internal void SetMineFlowDirectionSamples(int intValue)
+        {
+            intValue = Math.Max(8, Math.Min(64, intValue));
+            if (intValue % 8 != 0)
+                intValue = ((int)Math.Round(intValue / 8.0)) * 8;
+
+            SaveData("MineFlowDirectionSamples", intValue.ToString());
+        }
+
+        internal int GetMineFlowDirectionSamples()
+        {
+            string strValue = GetData("MineFlowDirectionSamples");
+
+            if (!int.TryParse(strValue, out int intValue))
+                intValue = 8;
+
+            intValue = Math.Max(8, Math.Min(64, intValue));
+            if (intValue % 8 != 0)
+                intValue = ((int)Math.Round(intValue / 8.0)) * 8;
+
+            return intValue;
         }
 
         internal void SetExplodeRepelStrength(string strValue)

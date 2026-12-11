@@ -1,4 +1,5 @@
 using Autodesk.AutoCAD.Geometry;
+using AutoRoids.Common.Static;
 using System;
 using System.Collections.Generic;
 
@@ -124,6 +125,9 @@ namespace AutoRoids.GameLoop.Navigation
         {
             float[] integration = flowField.Integration;
             Vector2d[] directions = flowField.Directions;
+            int intDirectionSamples = Math.Max(8, StaticRock.intMineFlowDirectionSamples);
+            double angleStep = (Math.PI * 2.0) / intDirectionSamples;
+            double sampleDistance = Math.Max(1.0, grid.CellSize * 0.85);
 
             for (int y = 0; y < grid.Height; y++)
             {
@@ -137,19 +141,28 @@ namespace AutoRoids.GameLoop.Navigation
                         continue;
                     }
 
-                    float bestCost = integration[index];
-                    int bestX = x;
-                    int bestY = y;
+                    Point2d center = grid.CellToWorldCenter(x, y);
+                    float currentCost = integration[index];
+                    float bestCost = currentCost;
+                    double bestDx = 0.0;
+                    double bestDy = 0.0;
 
-                    for (int n = 0; n < 8; n++)
+                    for (int s = 0; s < intDirectionSamples; s++)
                     {
-                        int nx = x + _neighborDx[n];
-                        int ny = y + _neighborDy[n];
+                        double angle = s * angleStep;
+                        double dirX = Math.Cos(angle);
+                        double dirY = Math.Sin(angle);
+
+                        Point2d probe = new Point2d(center.X + (dirX * sampleDistance),
+                                                    center.Y + (dirY * sampleDistance));
+
+                        if (!grid.TryWorldToCell(probe, out int nx, out int ny))
+                            continue;
 
                         if (!grid.IsInBounds(nx, ny) || grid.IsBlocked(nx, ny))
                             continue;
 
-                        if (IsDiagonal(n) && IsDiagonalCornerBlocked(grid, x, y, nx, ny))
+                        if (nx == x && ny == y)
                             continue;
 
                         int neighborIndex = grid.ToIndex(nx, ny);
@@ -157,28 +170,23 @@ namespace AutoRoids.GameLoop.Navigation
                         if (candidate < bestCost)
                         {
                             bestCost = candidate;
-                            bestX = nx;
-                            bestY = ny;
+                            bestDx = dirX;
+                            bestDy = dirY;
                         }
                     }
 
-                    if (bestX == x && bestY == y)
+                    if (bestCost >= currentCost)
                     {
                         directions[index] = new Vector2d();
                         continue;
                     }
 
-                    Point2d from = grid.CellToWorldCenter(x, y);
-                    Point2d to = grid.CellToWorldCenter(bestX, bestY);
-
-                    double dx = to.X - from.X;
-                    double dy = to.Y - from.Y;
-                    double len = Math.Sqrt((dx * dx) + (dy * dy));
+                    double len = Math.Sqrt((bestDx * bestDx) + (bestDy * bestDy));
 
                     if (len <= 0.0001)
                         directions[index] = new Vector2d();
                     else
-                        directions[index] = new Vector2d(dx / len, dy / len);
+                        directions[index] = new Vector2d(bestDx / len, bestDy / len);
                 }
             }
         }

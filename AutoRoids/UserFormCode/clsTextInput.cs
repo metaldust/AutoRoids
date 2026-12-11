@@ -20,6 +20,7 @@ namespace AutoRoids.UserFormCode
                                                        "txtSolidGravityReach",
                                                        "txtGravityMaxInfluence", "txtGravityInwardPull",
                                                        "txtMineGravityInwardPull",
+                                                        "txtMineDirectionResponseDistance",
                                                        "txtExplodeRepelStrength" };
 
             if (lstValue.Contains(strName))
@@ -161,6 +162,10 @@ namespace AutoRoids.UserFormCode
                     clsReg.SetMineGravityInwardPull(strValue);
                     break;
 
+                case "txtMineDirectionResponseDistance":
+                    clsReg.SetMineDirectionResponseDistance(strValue);
+                    break;
+
                 case "txtExplodeRepelStrength":
                     clsReg.SetExplodeRepelStrength(strValue);
                     break;
@@ -237,6 +242,9 @@ namespace AutoRoids.UserFormCode
 
                 case "txtMineGravityInwardPull":
                     return clsReg.GetMineGravityInwardPull(out dblValue);
+
+                case "txtMineDirectionResponseDistance":
+                    return clsReg.GetMineDirectionResponseDistance(out dblValue);
 
                 case "txtExplodeRepelStrength":
                     return clsReg.GetExplodeRepelStrength(out dblValue);

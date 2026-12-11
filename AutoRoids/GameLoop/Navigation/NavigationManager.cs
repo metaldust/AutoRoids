@@ -82,7 +82,7 @@ namespace AutoRoids.GameLoop.Navigation
                 if (bolRebuiltField || _lstDebugOverlayCache.Count == 0)
                     RebuildDebugCache(shipPosition);
 
-                DrawDebug(shipPosition);
+                DrawDebug(shipPosition, rocks);
             }
             else if (_lstDebugOverlayCache.Count > 0)
             {
@@ -208,8 +208,9 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
-        // Emits cached debug overlays for the current frame and draws ship marker.
-        private void DrawDebug(Point2d shipPosition)
+        // Emits cached debug overlays for the current frame, draws ship marker,
+        // and overlays per-mine heading vectors (actual movement angle in use).
+        private void DrawDebug(Point2d shipPosition, List<EngineRock> rocks)
         {
             if (_grid == null || StaticRock.lstBoundingBox == null)
                 return;
@@ -218,6 +219,40 @@ namespace AutoRoids.GameLoop.Navigation
                 StaticRock.lstBoundingBox.Add(_lstDebugOverlayCache[i]);
 
             _clsGetBoundingBox.AddBoundingBox(shipPosition.CreateBoundingBoxFromPoint(_grid.CellSize * 0.9), 2, true);
+            DrawMineHeadingDebug(rocks, shipPosition);
+        }
+
+        // Draws heading vectors for mine entities so debug view shows the
+        // exact angle currently used for mine movement (`engineRock.dblVector`).
+        private void DrawMineHeadingDebug(List<EngineRock> rocks, Point2d shipPosition)
+        {
+            if (rocks == null || StaticRock.lstBoundingBox == null)
+                return;
+
+            double dblDebugRadius = Math.Max(0.0, StaticRock.dblMineDebugRadius);
+            double radiusSq = dblDebugRadius * dblDebugRadius;
+            double lineLength = Math.Max(20.0, _grid.CellSize * 0.9);
+
+            for (int i = 0; i < rocks.Count; i++)
+            {
+                EngineRock rock = rocks[i];
+                if (rock == null || rock.bolExploded || rock.enumType != enumType.Mine)
+                    continue;
+
+                Point2d origin = rock.ptBlockOrigin;
+                double dx = origin.X - shipPosition.X;
+                double dy = origin.Y - shipPosition.Y;
+                if ((dx * dx) + (dy * dy) > radiusSq)
+                    continue;
+
+                double radians = rock.dblVector.ToRadians();
+                Point2d end = new Point2d(origin.X + (Math.Cos(radians) * lineLength),
+                                          origin.Y + (Math.Sin(radians) * lineLength));
+
+                StaticRock.lstBoundingBox.Add(new EngineBoundingBox(
+                    new List<GameLine> { new GameLine(origin, end) },
+                    6));
+            }
         }
 
         // Adds one blocked-cell debug square to overlay cache.
