@@ -100,6 +100,12 @@ namespace AutoRoids.GameLoop.Fire
         {
             bool bolMine1 = rock1.enumType == enumType.Mine;
             bool bolMine2 = rock2.enumType == enumType.Mine;
+            bool bolSolid1 = rock1.enumType == enumType.Solid;
+            bool bolSolid2 = rock2.enumType == enumType.Solid;
+
+            // Mines always bounce off solids regardless of mine collision toggle.
+            if ((bolMine1 && bolSolid2) || (bolMine2 && bolSolid1))
+                return true;
 
             if (bolMine1 && bolMine2)
                 return StaticRock.bolMineCollision;

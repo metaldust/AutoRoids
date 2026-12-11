@@ -106,7 +106,7 @@ namespace AutoRoids.Common.Static
         internal static double dblMineAvoidanceProbeDistance = 70.0; // Forward probe distance for obstacle avoidance checks.
         internal static double dblMineAvoidanceHysteresisSec = 0.35; // Side-lock duration to reduce avoidance oscillation.
         internal static double dblMineObstacleAvoidanceStrength = 0.25; // Blend weight for obstacle avoidance steering.
-        internal static double dblMineSeparationDistance = 10.0; // Neighbor radius used for mine separation force.
+        internal static double dblMineSeparationDistance = 100.0; // Neighbor radius used for mine separation force.
         internal static double dblMineSeparationStrength = 1.1; // Blend weight for separation steering.
 
         // Distance-based steering response ramp for mines.
@@ -116,10 +116,8 @@ namespace AutoRoids.Common.Static
 
         // Mine debug density controls (set intMineDebugBlockedStride = 0 to hide red blocked-cell boxes)
         internal static int intMineDebugArrowStride = 1; // Draw every Nth flow arrow cell in debug.
-        internal static int intMineDebugBlockedStride = 0; // Draw every Nth blocked cell box (0 disables red blocked boxes).
+        internal static int intMineDebugBlockedStride = 1; // Draw every Nth blocked cell box (0 disables red blocked boxes).
         internal static int intMineDebugMaxOverlayElements = 1800; // Max debug overlay primitives cached/rendered.
-                                                                   // Radius
-        internal static double dblMineDebugRadius = 5000.0; // Debug overlay radius around ship center.
 
         // Number of angular samples used to build flow-field local direction vectors.
         // Higher values allow finer direction output at additional CPU cost.
@@ -134,6 +132,7 @@ namespace AutoRoids.Common.Static
         // Temp Lines
         internal static List<EngineBoundingBox> lstBoundingBox; // Per-frame debug line cache (boxes/overlays).
         internal static List<EngineBoundingBox> lstMineDirectionDebug; // Per-frame mine heading debug descriptors (rendered as arrow blocks).
+        internal static List<EngineBoundingBox> lstMineBlockedDebug; // Per-frame blocked-cell debug descriptors (rendered as Blocked blocks).
 
         internal static List<EngineShipDebris> lstShipDebris; // Active ship debris lines.
 

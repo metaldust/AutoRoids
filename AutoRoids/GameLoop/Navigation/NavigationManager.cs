@@ -21,6 +21,8 @@ namespace AutoRoids.GameLoop.Navigation
         private readonly clsGetBoundingBox _clsGetBoundingBox = new clsGetBoundingBox();
         private readonly List<EngineBoundingBox> _lstDebugOverlayCache = new List<EngineBoundingBox>(6000);
         private readonly List<EngineBoundingBox> _lstFlowArrowCache = new List<EngineBoundingBox>(6000);
+        private int _lastDebugArrowStride = int.MinValue;
+        private int _lastDebugBlockedStride = int.MinValue;
 
         private NavigationGrid _grid;
 
@@ -29,9 +31,15 @@ namespace AutoRoids.GameLoop.Navigation
         private bool _hasShipPoint;
         private int _lastShipCellX = int.MinValue;
         private int _lastShipCellY = int.MinValue;
+        private bool _hasObstacleStateHash;
+        private long _lastObstacleStateHash;
 
         internal NavigationGrid Grid => _grid;
         internal FlowField FlowField => _flowField;
+
+        internal NavigationManager()
+        {
+        }
 
         // Per-frame navigation manager update.
         // Decides whether flow field must be regenerated based on:
@@ -42,6 +50,9 @@ namespace AutoRoids.GameLoop.Navigation
         internal void Update(Point2d shipPosition, List<EngineRock> rocks)
         {
             EnsureGrid();
+
+            long obstacleStateHash = ComputeObstacleStateHash(rocks);
+            bool obstacleStateChanged = !_hasObstacleStateHash || obstacleStateHash != _lastObstacleStateHash;
 
             bool hasShipCell = _grid.TryWorldToCell(shipPosition, out int shipCellX, out int shipCellY);
             bool shipCellChanged = hasShipCell && (shipCellX != _lastShipCellX || shipCellY != _lastShipCellY);
@@ -61,7 +72,7 @@ namespace AutoRoids.GameLoop.Navigation
             }
 
             bool bolRebuiltField = false;
-            if (shipCellChanged || shipMovedFar || intervalElapsed)
+            if (shipCellChanged || shipMovedFar || intervalElapsed || obstacleStateChanged)
             {
                 CollectObstaclePolygons(rocks);
                 _rasterizer.Rasterize(_grid, _obstaclePolygons, StaticRock.dblNavObstacleClearance);
@@ -75,24 +86,44 @@ namespace AutoRoids.GameLoop.Navigation
                 _hasShipPoint = true;
                 _lastShipCellX = hasShipCell ? shipCellX : int.MinValue;
                 _lastShipCellY = hasShipCell ? shipCellY : int.MinValue;
+                _hasObstacleStateHash = true;
+                _lastObstacleStateHash = obstacleStateHash;
                 bolRebuiltField = true;
             }
 
             if (StaticRock.bolMineNavigationDebug)
             {
-                if (bolRebuiltField || _lstDebugOverlayCache.Count == 0)
-                    RebuildDebugCache(shipPosition);
+                int intDebugArrowStride = Math.Max(1, StaticRock.intMineDebugArrowStride);
+                int intDebugBlockedStride = Math.Max(0, StaticRock.intMineDebugBlockedStride);
+
+                bool bolStrideChanged = intDebugArrowStride != _lastDebugArrowStride ||
+                                        intDebugBlockedStride != _lastDebugBlockedStride;
+
+                if (bolStrideChanged)
+                {
+                    _lastDebugArrowStride = intDebugArrowStride;
+                    _lastDebugBlockedStride = intDebugBlockedStride;
+                }
+
+                bool bolNeedSeedFlowCache = _lstFlowArrowCache.Count == 0;
+                bool bolNeedSeedBlockedCache = intDebugBlockedStride > 0 && _lstDebugOverlayCache.Count == 0;
+                bool bolDebugCacheDirty = bolRebuiltField || bolStrideChanged || bolNeedSeedFlowCache || bolNeedSeedBlockedCache;
+
+                if (bolDebugCacheDirty)
+                    RebuildDebugCache(shipPosition, intDebugArrowStride, intDebugBlockedStride);
 
                 DrawGridDebug(shipPosition);
             }
-            else if (_lstDebugOverlayCache.Count > 0)
+            else if (_lstDebugOverlayCache.Count > 0 || _lstFlowArrowCache.Count > 0)
             {
                 _lstDebugOverlayCache.Clear();
                 _lstFlowArrowCache.Clear();
+                _lastDebugArrowStride = int.MinValue;
+                _lastDebugBlockedStride = int.MinValue;
             }
 
             if (StaticRock.bolMineDirectionDebug)
-                DrawMineHeadingDebug(rocks, shipPosition);
+                DrawMineHeadingDebug(rocks);
         }
 
         // Retrieves current flow direction for a world position.
@@ -157,8 +188,8 @@ namespace AutoRoids.GameLoop.Navigation
         }
 
         // Rebuilds cached debug geometry when flow data changes.
-        // Applies stride/radius/element-limit settings to reduce debug overhead.
-        private void RebuildDebugCache(Point2d shipPosition)
+        // Applies stride/element-limit settings to reduce debug overhead.
+        private void RebuildDebugCache(Point2d shipPosition, int intDebugArrowStride, int intDebugBlockedStride)
         {
             _lstDebugOverlayCache.Clear();
             _lstFlowArrowCache.Clear();
@@ -166,32 +197,23 @@ namespace AutoRoids.GameLoop.Navigation
             if (_grid == null)
                 return;
 
-            int intDebugArrowStride = Math.Max(1, StaticRock.intMineDebugArrowStride);
-            int intDebugBlockedStride = Math.Max(0, StaticRock.intMineDebugBlockedStride);
-
-            double dblDebugRadius = Math.Max(0.0, StaticRock.dblMineDebugRadius);
             int intDebugMaxOverlayElements = Math.Max(1, StaticRock.intMineDebugMaxOverlayElements);
-            double radiusSq = dblDebugRadius * dblDebugRadius;
 
             for (int y = 0; y < _grid.Height; y++)
             {
                 for (int x = 0; x < _grid.Width; x++)
                 {
-                    if (_lstDebugOverlayCache.Count >= intDebugMaxOverlayElements)
-                        return;
-
                     Point2d center = _grid.CellToWorldCenter(x, y);
-                    double dxShip = center.X - shipPosition.X;
-                    double dyShip = center.Y - shipPosition.Y;
-                    if ((dxShip * dxShip) + (dyShip * dyShip) > radiusSq)
-                        continue;
 
                     if (_grid.IsBlocked(x, y))
                     {
                         if (intDebugBlockedStride > 0 &&
+                            _lstDebugOverlayCache.Count < intDebugMaxOverlayElements &&
                             (x % intDebugBlockedStride) == 0 &&
                             (y % intDebugBlockedStride) == 0)
+                        {
                             AddCellBoxToCache(center, 1);
+                        }
 
                         continue;
                     }
@@ -200,12 +222,21 @@ namespace AutoRoids.GameLoop.Navigation
                         continue;
 
                     int index = _grid.ToIndex(x, y);
-                    if (_flowField.Integration == null || float.IsPositiveInfinity(_flowField.Integration[index]))
-                        continue;
+                    Vector2d dir = new Vector2d();
 
-                    Vector2d dir = _flowField.Directions[index];
+                    if (_flowField.Integration != null && !float.IsPositiveInfinity(_flowField.Integration[index]))
+                        dir = _flowField.Directions[index];
+
                     if (dir.Length <= 0.0001)
-                        continue;
+                    {
+                        double toShipX = shipPosition.X - center.X;
+                        double toShipY = shipPosition.Y - center.Y;
+                        double toShipLen = Math.Sqrt((toShipX * toShipX) + (toShipY * toShipY));
+                        if (toShipLen <= 0.0001)
+                            continue;
+
+                        dir = new Vector2d(toShipX / toShipLen, toShipY / toShipLen);
+                    }
 
                     Point2d end = new Point2d(center.X + (dir.X * (_grid.CellSize * 0.35)),
                                               center.Y + (dir.Y * (_grid.CellSize * 0.35)));
@@ -214,14 +245,49 @@ namespace AutoRoids.GameLoop.Navigation
             }
         }
 
+        private long ComputeObstacleStateHash(List<EngineRock> rocks)
+        {
+            unchecked
+            {
+                long hash = 1469598103934665603L;
+
+                if (rocks == null)
+                    return hash;
+
+                for (int i = 0; i < rocks.Count; i++)
+                {
+                    EngineRock rock = rocks[i];
+                    if (rock == null || rock.bolExploded)
+                        continue;
+
+                    if (rock.enumType != enumType.Base && rock.enumType != enumType.Solid)
+                        continue;
+
+                    long qx = (long)Math.Round(rock.ptBlockOrigin.X * 1000.0);
+                    long qy = (long)Math.Round(rock.ptBlockOrigin.Y * 1000.0);
+                    long qr = (long)Math.Round(rock.dblCurrentRotation * 1000.0);
+
+                    hash = (hash * 1099511628211L) ^ (long)rock.enumType;
+                    hash = (hash * 1099511628211L) ^ qx;
+                    hash = (hash * 1099511628211L) ^ qy;
+                    hash = (hash * 1099511628211L) ^ qr;
+                }
+
+                return hash;
+            }
+        }
+
         // Emits cached grid debug overlays for the current frame and draws ship marker.
         private void DrawGridDebug(Point2d shipPosition)
         {
-            if (_grid == null || StaticRock.lstBoundingBox == null || StaticRock.lstMineDirectionDebug == null)
+            if (_grid == null ||
+                StaticRock.lstBoundingBox == null ||
+                StaticRock.lstMineDirectionDebug == null ||
+                StaticRock.lstMineBlockedDebug == null)
                 return;
 
             for (int i = 0; i < _lstDebugOverlayCache.Count; i++)
-                StaticRock.lstBoundingBox.Add(_lstDebugOverlayCache[i]);
+                StaticRock.lstMineBlockedDebug.Add(_lstDebugOverlayCache[i]);
 
             for (int i = 0; i < _lstFlowArrowCache.Count; i++)
                 StaticRock.lstMineDirectionDebug.Add(_lstFlowArrowCache[i]);
@@ -231,13 +297,11 @@ namespace AutoRoids.GameLoop.Navigation
 
         // Draws heading vectors for mine entities so debug view shows the
         // exact angle currently used for mine movement (`engineRock.dblVector`).
-        private void DrawMineHeadingDebug(List<EngineRock> rocks, Point2d shipPosition)
+        private void DrawMineHeadingDebug(List<EngineRock> rocks)
         {
             if (rocks == null || StaticRock.lstMineDirectionDebug == null)
                 return;
 
-            double dblDebugRadius = Math.Max(0.0, StaticRock.dblMineDebugRadius);
-            double radiusSq = dblDebugRadius * dblDebugRadius;
             double lineLength = Math.Max(20.0, _grid.CellSize * 0.9);
 
             for (int i = 0; i < rocks.Count; i++)
@@ -247,10 +311,6 @@ namespace AutoRoids.GameLoop.Navigation
                     continue;
 
                 Point2d origin = rock.ptBlockOrigin;
-                double dx = origin.X - shipPosition.X;
-                double dy = origin.Y - shipPosition.Y;
-                if ((dx * dx) + (dy * dy) > radiusSq)
-                    continue;
 
                 double radians = rock.dblVector.ToRadians();
                 Point2d end = new Point2d(origin.X + (Math.Cos(radians) * lineLength),
@@ -258,7 +318,7 @@ namespace AutoRoids.GameLoop.Navigation
 
                 StaticRock.lstMineDirectionDebug.Add(new EngineBoundingBox(
                     new List<GameLine> { new GameLine(origin, end) },
-                    6));
+                    rock.intColorIndex));
             }
         }
 

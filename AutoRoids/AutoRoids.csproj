@@ -79,6 +79,7 @@
     <Compile Include="CustomClass\Engine\EngineBullet.cs" />
     <Compile Include="CustomClass\Engine\EngineExplode.cs" />
     <Compile Include="CustomClass\ProjectManager\clsTest.cs" />
+    <Compile Include="Engine\EngineUpdate\clsUpdateArrow.cs" />
     <Compile Include="Engine\EngineUpdate\clsUpdateLoop.cs" />
     <Compile Include="Engine\EngineUpdate\clsUpdatePlayer.cs" />
     <Compile Include="Engine\EngineUpdate\clsUpdateRock.cs" />

@@ -166,7 +166,31 @@ namespace AutoRoids.Engine.EngineUpdate
                     Interlocked.Add(ref _rockUpdateTicks, Stopwatch.GetTimestamp() - stageTicks);
 
                     stageTicks = Stopwatch.GetTimestamp();
-                    bool bolNeedsRockPairCollision = StaticRock.bolRockSolidBounce || StaticRock.bolMineCollision || StaticRock.bolMineExplodeBase;
+                    bool bolHasMine = false;
+                    bool bolHasSolid = false;
+
+                    if (StaticRock.lstEngineRock != null)
+                    {
+                        for (int i = 0; i < StaticRock.lstEngineRock.Count; i++)
+                        {
+                            var rock = StaticRock.lstEngineRock[i];
+                            if (rock == null || rock.bolExploded)
+                                continue;
+
+                            if (rock.enumType == enumType.Mine)
+                                bolHasMine = true;
+                            else if (rock.enumType == enumType.Solid)
+                                bolHasSolid = true;
+
+                            if (bolHasMine && bolHasSolid)
+                                break;
+                        }
+                    }
+
+                    bool bolNeedsRockPairCollision = StaticRock.bolRockSolidBounce ||
+                                                     StaticRock.bolMineCollision ||
+                                                     StaticRock.bolMineExplodeBase ||
+                                                     (bolHasMine && bolHasSolid);
 
                     if (!bolNeedsRockPairCollision)
                         _clsFireCollision.DrawCellDebugIfEnabled();
@@ -248,6 +272,11 @@ namespace AutoRoids.Engine.EngineUpdate
                 StaticRock.lstMineDirectionDebug = new List<EngineBoundingBox>();
             else
                 StaticRock.lstMineDirectionDebug.Clear();
+
+            if (StaticRock.lstMineBlockedDebug == null)
+                StaticRock.lstMineBlockedDebug = new List<EngineBoundingBox>();
+            else
+                StaticRock.lstMineBlockedDebug.Clear();
 
             clsCacheGetBoundingBox.intPolyline = 0;
 
