@@ -396,6 +396,11 @@ namespace AutoRoids.UserFormCode
                     StaticRock.bolMineNavigationDebug = bolChecked;
                     break;
 
+                case "chkMineDirectionDebug":
+                    clsReg.SetMineDirectionDebug(bolChecked);
+                    StaticRock.bolMineDirectionDebug = bolChecked;
+                    break;
+
                 case "chkMineSeparation":
                     clsReg.SetMineSeparation(bolChecked);
                     StaticRock.bolMineSeparation = bolChecked;

@@ -27,6 +27,7 @@ namespace AutoRoids.Engine.EngineUpdate
         private readonly clsCacheGetDebris _clsCacheGetDebris = new clsCacheGetDebris();
         private readonly clsCacheGetBoundingBox _clsCacheGetBoundingBox = new clsCacheGetBoundingBox();
         private readonly clsCacheGetVector _clsCacheGetVector = new clsCacheGetVector();
+        private readonly clsUpdateArrow _clsUpdateArrow = new clsUpdateArrow();
         private readonly List<Point2d> _lstVectorPoints = new List<Point2d>(2);
         private const double dblTransformTolerance = 0.0001;
 
@@ -174,6 +175,8 @@ namespace AutoRoids.Engine.EngineUpdate
             ProcessDebris(acTrans, acDb);
 
             ProcessBoundingBox(acTrans, acDb);
+
+            _clsUpdateArrow.ProcessMineDirectionDebug(acTrans, acDb, acBlkTbl);
         }
 
         // Synchronizes rock block references + vector lines, and removes exploded entities.
@@ -620,5 +623,177 @@ namespace AutoRoids.Engine.EngineUpdate
         //            _clsCacheGetVector.HidePolyline(acTrans);
         //    }
         //}
+    }
+
+    internal class clsUpdateArrow
+    {
+        private readonly List<BlockReference> _lstMineDirectionArrow = new List<BlockReference>();
+        private const string strMineDirectionArrowBlockName = "Arrow";
+        private const double dblMineDirectionArrowBaseLength = 100.0;
+        private const double dblTransformTolerance = 0.0001;
+
+        internal void ProcessMineDirectionDebug(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
+        {
+            if (StaticRock.lstMineDirectionDebug == null || StaticRock.lstMineDirectionDebug.Count == 0)
+            {
+                HideUnusedMineDirectionArrows(acTrans, 0);
+                return;
+            }
+
+            ObjectId objArrowBlockId = EnsureArrowBlockDefinition(acTrans, acDb, acBlkTbl);
+            if (objArrowBlockId.IsNull)
+            {
+                HideUnusedMineDirectionArrows(acTrans, 0);
+                return;
+            }
+
+            int intActive = 0;
+            for (int i = 0; i < StaticRock.lstMineDirectionDebug.Count; i++)
+            {
+                EngineBoundingBox debug = StaticRock.lstMineDirectionDebug[i];
+                if (debug == null || debug.lstLine == null || debug.lstLine.Count == 0)
+                    continue;
+
+                AutoRoids.CustomClass.Game.GameLine line = debug.lstLine[0];
+                Point2d start = line.ptStart;
+                Point2d end = line.ptEnd;
+
+                double dx = end.X - start.X;
+                double dy = end.Y - start.Y;
+                double len = Math.Sqrt((dx * dx) + (dy * dy));
+                if (len <= 0.0001)
+                    continue;
+
+                BlockReference acArrow = GetOrCreateMineDirectionArrow(acTrans, acDb, objArrowBlockId, intActive);
+                if (acArrow == null)
+                    continue;
+
+                Point3d ptTarget = start.ToPoint3d();
+                if (!ArePointsEqual(acArrow.Position, ptTarget))
+                    acArrow.Position = ptTarget;
+
+                double dblTargetRotation = Math.Atan2(dy, dx);
+                if (!AreClose(acArrow.Rotation, dblTargetRotation))
+                    acArrow.Rotation = dblTargetRotation;
+
+                double dblTargetScale = len / dblMineDirectionArrowBaseLength;
+                Scale3d targetScale = new Scale3d(dblTargetScale, dblTargetScale, 1.0);
+                if (!AreClose(acArrow.ScaleFactors.X, targetScale.X) ||
+                    !AreClose(acArrow.ScaleFactors.Y, targetScale.Y) ||
+                    !AreClose(acArrow.ScaleFactors.Z, targetScale.Z))
+                {
+                    acArrow.ScaleFactors = targetScale;
+                }
+
+                int intTargetColor = debug.intColor > 0 ? debug.intColor : 6;
+                if (acArrow.ColorIndex != intTargetColor)
+                    acArrow.ColorIndex = intTargetColor;
+
+                if (!acArrow.Visible)
+                    acArrow.Visible = true;
+
+                intActive++;
+            }
+
+            HideUnusedMineDirectionArrows(acTrans, intActive);
+        }
+
+        private ObjectId EnsureArrowBlockDefinition(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
+        {
+            if (acBlkTbl.Has(strMineDirectionArrowBlockName))
+            {
+                ObjectId existingId = acBlkTbl[strMineDirectionArrowBlockName];
+                BlockTableRecord existingBtr = acTrans.GetObject(existingId, OpenMode.ForWrite) as BlockTableRecord;
+                if (existingBtr != null)
+                {
+                    foreach (ObjectId entId in existingBtr)
+                    {
+                        Entity ent = acTrans.GetObject(entId, OpenMode.ForWrite) as Entity;
+                        if (ent != null && ent.ColorIndex != 0)
+                            ent.ColorIndex = 0;
+                    }
+                }
+
+                return existingId;
+            }
+
+            acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForWrite) as BlockTable;
+
+            BlockTableRecord btr = new BlockTableRecord { Name = strMineDirectionArrowBlockName };
+            ObjectId btrId = acBlkTbl.Add(btr);
+            acTrans.AddNewlyCreatedDBObject(btr, true);
+
+            Point3d p0 = Point3d.Origin;
+            Point3d p1 = new Point3d(dblMineDirectionArrowBaseLength, 0, 0);
+            Point3d p2 = new Point3d(dblMineDirectionArrowBaseLength * 0.72, dblMineDirectionArrowBaseLength * 0.22, 0);
+            Point3d p3 = new Point3d(dblMineDirectionArrowBaseLength * 0.72, -dblMineDirectionArrowBaseLength * 0.22, 0);
+
+            Line shaft = new Line(p0, p1);
+            Line wingA = new Line(p1, p2);
+            Line wingB = new Line(p1, p3);
+
+            shaft.ColorIndex = 0;
+            wingA.ColorIndex = 0;
+            wingB.ColorIndex = 0;
+
+            btr.AppendEntity(shaft);
+            acTrans.AddNewlyCreatedDBObject(shaft, true);
+
+            btr.AppendEntity(wingA);
+            acTrans.AddNewlyCreatedDBObject(wingA, true);
+
+            btr.AppendEntity(wingB);
+            acTrans.AddNewlyCreatedDBObject(wingB, true);
+
+            return btrId;
+        }
+
+        private BlockReference GetOrCreateMineDirectionArrow(Transaction acTrans, Database acDb, ObjectId objArrowBlockId, int index)
+        {
+            while (_lstMineDirectionArrow.Count <= index)
+            {
+                BlockReference created = new BlockReference(Point3d.Origin, objArrowBlockId);
+                BlockTable acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForRead) as BlockTable;
+                BlockTableRecord ms = acTrans.GetObject(acBlkTbl[BlockTableRecord.ModelSpace], OpenMode.ForWrite) as BlockTableRecord;
+                ms.AppendEntity(created);
+                acTrans.AddNewlyCreatedDBObject(created, true);
+                _lstMineDirectionArrow.Add(created);
+            }
+
+            BlockReference acRef = _lstMineDirectionArrow[index];
+            if (acRef == null || !acRef.IsValid(acTrans))
+                return null;
+
+            return acTrans.GetObject(acRef.ObjectId, OpenMode.ForWrite) as BlockReference;
+        }
+
+        private void HideUnusedMineDirectionArrows(Transaction acTrans, int intUsedCount)
+        {
+            for (int i = intUsedCount; i < _lstMineDirectionArrow.Count; i++)
+            {
+                BlockReference acArrow = _lstMineDirectionArrow[i];
+                if (acArrow == null || !acArrow.IsValid(acTrans))
+                    continue;
+
+                acArrow = acTrans.GetObject(acArrow.ObjectId, OpenMode.ForRead) as BlockReference;
+                if (acArrow == null || !acArrow.Visible)
+                    continue;
+
+                acArrow.UpgradeOpen();
+                acArrow.Visible = false;
+            }
+        }
+
+        private static bool ArePointsEqual(Point3d pt1, Point3d pt2)
+        {
+            return AreClose(pt1.X, pt2.X) &&
+                   AreClose(pt1.Y, pt2.Y) &&
+                   AreClose(pt1.Z, pt2.Z);
+        }
+
+        private static bool AreClose(double x, double y)
+        {
+            return Math.Abs(x - y) <= dblTransformTolerance;
+        }
     }
 }

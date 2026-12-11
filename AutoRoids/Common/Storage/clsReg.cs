@@ -674,6 +674,19 @@ namespace AutoRoids.Common.Storage
             return false;
         }
 
+        internal void SetMineDirectionDebug(Boolean strValue)
+        {
+            SaveData("MineDirectionDebug", strValue.ToString());
+        }
+
+        internal Boolean GetMineDirectionDebug()
+        {
+            string strValue = GetData("MineDirectionDebug");
+
+            if (strValue.Length == 0 || strValue == "True") return true;
+            return false;
+        }
+
         internal void SetMineSeparation(Boolean strValue)
         {
             SaveData("MineSeparation", strValue.ToString());

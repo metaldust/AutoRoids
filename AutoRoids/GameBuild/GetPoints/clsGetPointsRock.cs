@@ -19,6 +19,23 @@ namespace AutoRoids.GameBuild.GetPoints
 
         //    return lstPoint;
         //}
+        internal List<Point2d> GetUFO()
+        {
+            List<Point2d> lstPoints = new List<Point2d>()
+            {   new Point2d(-40, -8),
+                new Point2d(-16, -24),
+                new Point2d(16, -24),
+                new Point2d(40, -8),
+                new Point2d(16, 8),
+                new Point2d(8, 24),
+                new Point2d(-8, 24),
+                new Point2d(-16, 8),
+                new Point2d(-40, - 8)
+            };
+
+            return lstPoints;
+
+        }
 
         internal List<Point2d> GetRock(int intPos)
         {

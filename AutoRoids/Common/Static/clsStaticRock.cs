@@ -1,5 +1,5 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
-using AutoRoids.CustomClass.Engine; 
+using AutoRoids.CustomClass.Engine;
 using System;
 using System.Collections.Generic;
 using AutoRoids.Common.Storage;
@@ -86,6 +86,7 @@ namespace AutoRoids.Common.Static
         // Mine flow-field navigation
         internal static bool bolMineFlowFieldNavigation = true; // Enables shared flow-field movement for mines.
         internal static bool bolMineNavigationDebug = true; // Enables flow-field navigation debug overlay.
+        internal static bool bolMineDirectionDebug = true; // Enables per-mine heading direction debug lines.
         internal static bool bolMineSeparation = true; // Enables local mine-to-mine separation steering.
 
         internal static double dblNavWorldWidth = 3600.0; // World width used to build navigation grid.
@@ -97,7 +98,7 @@ namespace AutoRoids.Common.Static
 
         internal static double dblMineNavigationSpeed = 5.0; // Target mine speed when navigation steering is active.
         internal static double dblMineMaxTurnRateDegPerSec = 240.0; // Maximum mine turn rate (deg/sec).
-        // Lag
+                                                                    // Lag
         internal static double dblMineSteeringResponsiveness = 6.0; // Steering interpolation responsiveness multiplier.
         internal static double dblMineAcceleration = 20.0; // Reserved accel tuning (legacy/no-op with fixed mine speed).
         internal static double dblMineDeceleration = 24.0; // Reserved decel tuning (legacy/no-op with fixed mine speed).
@@ -117,7 +118,8 @@ namespace AutoRoids.Common.Static
         internal static int intMineDebugArrowStride = 1; // Draw every Nth flow arrow cell in debug.
         internal static int intMineDebugBlockedStride = 0; // Draw every Nth blocked cell box (0 disables red blocked boxes).
         internal static int intMineDebugMaxOverlayElements = 1800; // Max debug overlay primitives cached/rendered.
-        internal static double dblMineDebugRadius = 500.0; // Debug overlay radius around ship center.
+                                                                   // Radius
+        internal static double dblMineDebugRadius = 5000.0; // Debug overlay radius around ship center.
 
         // Number of angular samples used to build flow-field local direction vectors.
         // Higher values allow finer direction output at additional CPU cost.
@@ -131,6 +133,7 @@ namespace AutoRoids.Common.Static
 
         // Temp Lines
         internal static List<EngineBoundingBox> lstBoundingBox; // Per-frame debug line cache (boxes/overlays).
+        internal static List<EngineBoundingBox> lstMineDirectionDebug; // Per-frame mine heading debug descriptors (rendered as arrow blocks).
 
         internal static List<EngineShipDebris> lstShipDebris; // Active ship debris lines.
 
@@ -187,6 +190,7 @@ namespace AutoRoids.Common.Static
             StaticRock.bolSolidGravity = clsReg.GetSolidGravity();
             StaticRock.bolMineFlowFieldNavigation = clsReg.GetMineFlowFieldNavigation();
             StaticRock.bolMineNavigationDebug = clsReg.GetMineNavigationDebug();
+            StaticRock.bolMineDirectionDebug = clsReg.GetMineDirectionDebug();
             StaticRock.bolMineSeparation = clsReg.GetMineSeparation();
             StaticRock.intMineFlowDirectionSamples = clsReg.GetMineFlowDirectionSamples();
             StaticRock.strGravityProfile = clsReg.GetGravityProfile();

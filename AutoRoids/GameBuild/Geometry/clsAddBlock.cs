@@ -209,7 +209,10 @@ namespace AutoRoids.GameBuild.Geometry
             // Open the Block table for read
             clsGetPointsRock clsGetPointsRock = new clsGetPointsRock();
 
-            lstPoint = clsGetPointsRock.GetRock(intPos);
+           //  lstPoint = clsGetPointsRock.GetRock(intPos);
+
+            lstPoint = clsGetPointsRock.GetUFO();
+
 
             if (!acBlkTbl.Has(strBlockName))
             {

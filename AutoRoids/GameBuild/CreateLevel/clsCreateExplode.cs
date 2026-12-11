@@ -114,7 +114,8 @@ namespace AutoRoids.GameBuild.CreateLevel
             {
                 enumType = enumType.Mine;
                 intCount = random.GetInt(6, 10);
-                // intColorIndex = random.GetInt(1, 6);
+         
+            
             }
             List<double> lstDirection = new List<double>();
 

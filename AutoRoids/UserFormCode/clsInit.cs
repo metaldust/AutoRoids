@@ -85,6 +85,7 @@ namespace AutoRoids.UserFormCode
             xmlAutoRoids.chkSolidGravity.IsChecked = clsReg.GetSolidGravity();
             SetCheckBox(xmlAutoRoids, "chkMineFlowFieldNavigation", clsReg.GetMineFlowFieldNavigation());
             SetCheckBox(xmlAutoRoids, "chkMineNavigationDebug", clsReg.GetMineNavigationDebug());
+            SetCheckBox(xmlAutoRoids, "chkMineDirectionDebug", clsReg.GetMineDirectionDebug());
             SetCheckBox(xmlAutoRoids, "chkMineSeparation", clsReg.GetMineSeparation());
             SetFlowDirectionSamples(xmlAutoRoids, clsReg.GetMineFlowDirectionSamples());
 

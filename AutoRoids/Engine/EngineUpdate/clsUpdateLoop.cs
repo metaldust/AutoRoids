@@ -244,6 +244,11 @@ namespace AutoRoids.Engine.EngineUpdate
             else
                 StaticRock.lstBoundingBox.Clear();
 
+            if (StaticRock.lstMineDirectionDebug == null)
+                StaticRock.lstMineDirectionDebug = new List<EngineBoundingBox>();
+            else
+                StaticRock.lstMineDirectionDebug.Clear();
+
             clsCacheGetBoundingBox.intPolyline = 0;
 
             clsCacheGetPoint.intPoint = 0;

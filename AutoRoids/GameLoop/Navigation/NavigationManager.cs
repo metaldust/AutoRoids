@@ -20,6 +20,7 @@ namespace AutoRoids.GameLoop.Navigation
         private readonly List<List<Point2d>> _obstaclePolygons = new List<List<Point2d>>();
         private readonly clsGetBoundingBox _clsGetBoundingBox = new clsGetBoundingBox();
         private readonly List<EngineBoundingBox> _lstDebugOverlayCache = new List<EngineBoundingBox>(6000);
+        private readonly List<EngineBoundingBox> _lstFlowArrowCache = new List<EngineBoundingBox>(6000);
 
         private NavigationGrid _grid;
 
@@ -82,12 +83,16 @@ namespace AutoRoids.GameLoop.Navigation
                 if (bolRebuiltField || _lstDebugOverlayCache.Count == 0)
                     RebuildDebugCache(shipPosition);
 
-                DrawDebug(shipPosition, rocks);
+                DrawGridDebug(shipPosition);
             }
             else if (_lstDebugOverlayCache.Count > 0)
             {
                 _lstDebugOverlayCache.Clear();
+                _lstFlowArrowCache.Clear();
             }
+
+            if (StaticRock.bolMineDirectionDebug)
+                DrawMineHeadingDebug(rocks, shipPosition);
         }
 
         // Retrieves current flow direction for a world position.
@@ -156,6 +161,7 @@ namespace AutoRoids.GameLoop.Navigation
         private void RebuildDebugCache(Point2d shipPosition)
         {
             _lstDebugOverlayCache.Clear();
+            _lstFlowArrowCache.Clear();
 
             if (_grid == null)
                 return;
@@ -203,30 +209,31 @@ namespace AutoRoids.GameLoop.Navigation
 
                     Point2d end = new Point2d(center.X + (dir.X * (_grid.CellSize * 0.35)),
                                               center.Y + (dir.Y * (_grid.CellSize * 0.35)));
-                    AddDebugLineToCache(center, end, 3);
+                    AddFlowArrowToCache(center, end, 3);
                 }
             }
         }
 
-        // Emits cached debug overlays for the current frame, draws ship marker,
-        // and overlays per-mine heading vectors (actual movement angle in use).
-        private void DrawDebug(Point2d shipPosition, List<EngineRock> rocks)
+        // Emits cached grid debug overlays for the current frame and draws ship marker.
+        private void DrawGridDebug(Point2d shipPosition)
         {
-            if (_grid == null || StaticRock.lstBoundingBox == null)
+            if (_grid == null || StaticRock.lstBoundingBox == null || StaticRock.lstMineDirectionDebug == null)
                 return;
 
             for (int i = 0; i < _lstDebugOverlayCache.Count; i++)
                 StaticRock.lstBoundingBox.Add(_lstDebugOverlayCache[i]);
 
+            for (int i = 0; i < _lstFlowArrowCache.Count; i++)
+                StaticRock.lstMineDirectionDebug.Add(_lstFlowArrowCache[i]);
+
             _clsGetBoundingBox.AddBoundingBox(shipPosition.CreateBoundingBoxFromPoint(_grid.CellSize * 0.9), 2, true);
-            DrawMineHeadingDebug(rocks, shipPosition);
         }
 
         // Draws heading vectors for mine entities so debug view shows the
         // exact angle currently used for mine movement (`engineRock.dblVector`).
         private void DrawMineHeadingDebug(List<EngineRock> rocks, Point2d shipPosition)
         {
-            if (rocks == null || StaticRock.lstBoundingBox == null)
+            if (rocks == null || StaticRock.lstMineDirectionDebug == null)
                 return;
 
             double dblDebugRadius = Math.Max(0.0, StaticRock.dblMineDebugRadius);
@@ -249,7 +256,7 @@ namespace AutoRoids.GameLoop.Navigation
                 Point2d end = new Point2d(origin.X + (Math.Cos(radians) * lineLength),
                                           origin.Y + (Math.Sin(radians) * lineLength));
 
-                StaticRock.lstBoundingBox.Add(new EngineBoundingBox(
+                StaticRock.lstMineDirectionDebug.Add(new EngineBoundingBox(
                     new List<GameLine> { new GameLine(origin, end) },
                     6));
             }
@@ -276,12 +283,14 @@ namespace AutoRoids.GameLoop.Navigation
                 color));
         }
 
-        // Adds one flow-arrow line segment to overlay cache.
-        private void AddDebugLineToCache(Point2d start, Point2d end, int color)
+        // Adds one flow-arrow descriptor to cache.
+        // These are rendered as Arrow block references in update graphics.
+        private void AddFlowArrowToCache(Point2d start, Point2d end, int color)
         {
-            _lstDebugOverlayCache.Add(new EngineBoundingBox(
+            _lstFlowArrowCache.Add(new EngineBoundingBox(
                 new List<GameLine> { new GameLine(start, end) },
                 color));
         }
+
     }
 }

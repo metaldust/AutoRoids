@@ -276,6 +276,7 @@
                             <CheckBox x:Name="chkSolidGravity" Content="Solid Gravity" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkMineFlowFieldNavigation" Content="Mine Flow Field" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkMineNavigationDebug" Content="Mine Debug" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
+                            <CheckBox x:Name="chkMineDirectionDebug" Content="Mine Direction" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
                             <CheckBox x:Name="chkMineSeparation" Content="Mine Separation" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="0,6,0,0" />
 
                         </UniformGrid>
