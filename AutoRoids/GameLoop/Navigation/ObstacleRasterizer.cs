@@ -10,36 +10,18 @@ namespace AutoRoids.GameLoop.Navigation
     {
         // Full rasterization entry point:
         // - clears previous blocked state,
-        // - blocks outer boundary cells,
         // - marks interior/near-edge cells for each polygon using clearance.
         internal void Rasterize(NavigationGrid grid, List<List<Point2d>> polygons, double clearance)
         {
             grid.ClearBlocked();
-            MarkBoundary(grid);
 
             if (polygons == null || polygons.Count == 0)
                 return;
 
             double expandedClearance = Math.Max(0.0, clearance);
-
+           
             for (int i = 0; i < polygons.Count; i++)
                 RasterizePolygon(grid, polygons[i], expandedClearance);
-        }
-
-        // Forces the outer ring of cells to blocked so entities stay inside bounds.
-        private void MarkBoundary(NavigationGrid grid)
-        {
-            for (int x = 0; x < grid.Width; x++)
-            {
-                grid.SetBlocked(x, 0, true);
-                grid.SetBlocked(x, grid.Height - 1, true);
-            }
-
-            for (int y = 0; y < grid.Height; y++)
-            {
-                grid.SetBlocked(0, y, true);
-                grid.SetBlocked(grid.Width - 1, y, true);
-            }
         }
 
         // Rasterizes a single polygon into the grid.
@@ -65,12 +47,6 @@ namespace AutoRoids.GameLoop.Navigation
             {
                 for (int x = minCellX; x <= maxCellX; x++)
                 {
-                    if (grid.IsBoundaryCell(x, y))
-                    {
-                        grid.SetBlocked(x, y, true);
-                        continue;
-                    }
-
                     Point2d center = grid.CellToWorldCenter(x, y);
                     if (PointInPolygon(center, polygon) ||
                         DistanceToPolygon(center, polygon) <= clearance)

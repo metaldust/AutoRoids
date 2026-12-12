@@ -1,5 +1,4 @@
 ﻿using Autodesk.AutoCAD.Geometry;
-using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using System;

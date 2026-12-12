@@ -67,6 +67,7 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Bounce\clsGenerateBall.cs" />
     <Compile Include="Common\Enum\enumType.cs" />
     <Compile Include="Common\Formulas\clsGetVector.cs" />
     <Compile Include="CustomClass\Engine\EngineMine.cs" />

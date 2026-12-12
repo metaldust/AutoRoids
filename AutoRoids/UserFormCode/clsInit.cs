@@ -44,6 +44,7 @@ namespace AutoRoids.UserFormCode
             string strMineGravityInwardPull = clsReg.GetMineGravityInwardPull(out double dblMineGravityInwardPull);
             string strMineDirectionResponseDistance = clsReg.GetMineDirectionResponseDistance(out double dblMineDirectionResponseDistance);
             string strExplodeRepelStrength = clsReg.GetExplodeRepelStrength(out double dblExplodeRepelStrength);
+            string strBallSquish = clsReg.GetBallSquish(out double dblBallSquish);
 
             xmlAutoRoids.txtRockCount.txtNum.Text = strRockCount;
 
@@ -82,6 +83,7 @@ namespace AutoRoids.UserFormCode
             xmlAutoRoids.chkShipRedirect.IsChecked = clsReg.GetShipRedirect();
             xmlAutoRoids.chkBulletBounce.IsChecked = clsReg.GetBulletBounce();
             xmlAutoRoids.chkRockBorderBounce.IsChecked = clsReg.GetRockBorderBounce();
+            xmlAutoRoids.chkRockPhysics.IsChecked = clsReg.GetRockPhysics();
             xmlAutoRoids.chkSolidGravity.IsChecked = clsReg.GetSolidGravity();
             SetCheckBox(xmlAutoRoids, "chkMineFlowFieldNavigation", clsReg.GetMineFlowFieldNavigation());
             SetCheckBox(xmlAutoRoids, "chkMineNavigationDebug", clsReg.GetMineNavigationDebug());
@@ -137,6 +139,8 @@ namespace AutoRoids.UserFormCode
             xmlAutoRoids.txtMineGravityInwardPull.txtNum.Text = strMineGravityInwardPull;
             SetNumericTextBox(xmlAutoRoids, "txtMineDirectionResponseDistance", strMineDirectionResponseDistance);
             xmlAutoRoids.txtExplodeRepelStrength.txtNum.Text = strExplodeRepelStrength;
+            SetNumericTextBox(xmlAutoRoids, "txtBallSquish", strBallSquish);
+            xmlAutoRoids.txtRockSubdivisions.txtNum.Text = clsReg.GetRockSubdivisions(out int subdivisions);
             clsTimers.GameStopWatch = new GameStopWatch();
 
             InitBoundingBox();

@@ -33,6 +33,7 @@ namespace AutoRoids.GameLoop.Navigation
         private int _lastShipCellY = int.MinValue;
         private bool _hasObstacleStateHash;
         private long _lastObstacleStateHash;
+        private bool _hasRasterizedObstacles;
 
         internal NavigationGrid Grid => _grid;
         internal FlowField FlowField => _flowField;
@@ -74,8 +75,13 @@ namespace AutoRoids.GameLoop.Navigation
             bool bolRebuiltField = false;
             if (shipCellChanged || shipMovedFar || intervalElapsed || obstacleStateChanged)
             {
-                CollectObstaclePolygons(rocks);
-                _rasterizer.Rasterize(_grid, _obstaclePolygons, StaticRock.dblNavObstacleClearance);
+                bool bolNeedsObstacleRasterize = !_hasRasterizedObstacles || obstacleStateChanged;
+                if (bolNeedsObstacleRasterize)
+                {
+                    CollectObstaclePolygons(rocks);
+                    _rasterizer.Rasterize(_grid, _obstaclePolygons, StaticRock.dblNavObstacleClearance);
+                    _hasRasterizedObstacles = true;
+                }
 
                 bool generated = hasShipCell && _flowFieldGenerator.Generate(_grid, _flowField, shipCellX, shipCellY);
                 if (!generated)
@@ -159,11 +165,12 @@ namespace AutoRoids.GameLoop.Navigation
                 _lastShipCellX = int.MinValue;
                 _lastShipCellY = int.MinValue;
                 _hasShipPoint = false;
+                _hasRasterizedObstacles = false;
             }
         }
 
         // Builds obstacle polygon list from active level entities.
-        // Only static blockers (Base/Solid) are included.
+        // Blockers (Base/Solid/Rock) are included.
         private void CollectObstaclePolygons(List<EngineRock> rocks)
         {
             _obstaclePolygons.Clear();
@@ -177,7 +184,9 @@ namespace AutoRoids.GameLoop.Navigation
                 if (rock == null || rock.bolExploded)
                     continue;
 
-                if (rock.enumType != enumType.Base && rock.enumType != enumType.Solid)
+                if (rock.enumType != enumType.Base &&
+                    rock.enumType != enumType.Solid &&
+                    rock.enumType != enumType.Rock)
                     continue;
 
                 if (rock.lstMatrix3d == null || rock.lstMatrix3d.Count < 3)
@@ -260,12 +269,15 @@ namespace AutoRoids.GameLoop.Navigation
                     if (rock == null || rock.bolExploded)
                         continue;
 
-                    if (rock.enumType != enumType.Base && rock.enumType != enumType.Solid)
+                    if (rock.enumType != enumType.Base &&
+                        rock.enumType != enumType.Solid &&
+                        rock.enumType != enumType.Rock)
                         continue;
 
-                    long qx = (long)Math.Round(rock.ptBlockOrigin.X * 1000.0);
-                    long qy = (long)Math.Round(rock.ptBlockOrigin.Y * 1000.0);
-                    long qr = (long)Math.Round(rock.dblCurrentRotation * 1000.0);
+                    double cellSize = _grid != null ? Math.Max(1.0, _grid.CellSize) : 1.0;
+                    long qx = (long)Math.Round(rock.ptBlockOrigin.X / cellSize);
+                    long qy = (long)Math.Round(rock.ptBlockOrigin.Y / cellSize);
+                    long qr = (long)Math.Round(rock.dblCurrentRotation / 5.0);
 
                     hash = (hash * 1099511628211L) ^ (long)rock.enumType;
                     hash = (hash * 1099511628211L) ^ qx;

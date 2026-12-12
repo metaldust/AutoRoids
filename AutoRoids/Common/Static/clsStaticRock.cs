@@ -82,6 +82,9 @@ namespace AutoRoids.Common.Static
         internal static double dblGravityInwardPull = 1.0; // Inward pull factor for non-mine gravity steering.
         internal static double dblMineGravityInwardPull = 1.0; // Inward pull factor for mine gravity steering.
         internal static double dblExplodeRepelStrength = 1.0; // Strength multiplier for explosion repulsion.
+        internal static double dblBallSquish = 1.0; // Bouncing ball squishiness: 0 rigid, 1 default, 2 very soft.
+        internal static bool bolRockPhysics;
+        internal static int intRockSubdivisions = 1;
 
         // Mine flow-field navigation
         internal static bool bolMineFlowFieldNavigation = true; // Enables shared flow-field movement for mines.
@@ -203,6 +206,9 @@ namespace AutoRoids.Common.Static
             clsReg.GetMineGravityInwardPull(out dblMineGravityInwardPull);
             clsReg.GetMineDirectionResponseDistance(out dblMineDirectionResponseDistance);
             clsReg.GetExplodeRepelStrength(out dblExplodeRepelStrength);
+            clsReg.GetBallSquish(out dblBallSquish);
+            bolRockPhysics = clsReg.GetRockPhysics();
+            clsReg.GetRockSubdivisions(out intRockSubdivisions);
             StaticRock.dblBulletOffset = dblShipMaxSpeed * 2;
         }
     }

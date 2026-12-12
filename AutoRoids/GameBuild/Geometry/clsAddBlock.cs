@@ -197,21 +197,23 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
-        // Builds rock polyline block from predefined point templates.
+        internal static string GetRockBlockName(int rockIndex, int subdivisions)
+        {
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "Rock-{0}-{1}", rockIndex, subdivisions);
+        }
+
+        // Builds subdivided rock blocks; the name separates geometry with different edge counts.
         internal BlockReference BuildRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
-                                          string strBlockName, string strLineType,
+                                          string strLineType,
                                           Point3d ptOrigin, double dblRotation,
                                           int intColor, int intPos, double dblWidth,
-                                          double dblScale, out List<Point2d> lstPoint)
+                                          double dblScale, int subdivisions, out List<Point2d> lstPoint)
         {
             BlockReference rtnValue = null;
-
-            // Open the Block table for read
             clsGetPointsRock clsGetPointsRock = new clsGetPointsRock();
-
-           //  lstPoint = clsGetPointsRock.GetRock(intPos);
-
-            lstPoint = clsGetPointsRock.GetUFO();
+            lstPoint = clsGetPointsRock.SubdivideRock(clsGetPointsRock.GetRock(intPos), subdivisions);
+            string strBlockName = GetRockBlockName(intPos, subdivisions);
 
 
             if (!acBlkTbl.Has(strBlockName))

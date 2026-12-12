@@ -1,5 +1,6 @@
 ﻿ using AutoRoids.Common.Static;
 using AutoRoids.Common.Storage;
+using AutoRoids.Bounce;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -21,7 +22,7 @@ namespace AutoRoids.UserFormCode
                                                        "txtGravityMaxInfluence", "txtGravityInwardPull",
                                                        "txtMineGravityInwardPull",
                                                         "txtMineDirectionResponseDistance",
-                                                       "txtExplodeRepelStrength" };
+                                                       "txtExplodeRepelStrength", "txtBallSquish" };
 
             if (lstValue.Contains(strName))
                 return true;
@@ -54,6 +55,13 @@ namespace AutoRoids.UserFormCode
             {
                 if (double.TryParse(text, out double dblValue))
                 {
+                    if (strName == "txtBallSquish" && (double.IsNaN(dblValue) || double.IsInfinity(dblValue) ||
+                        dblValue < 0.0 || dblValue > clsGenerateBall.BallPhysics.dblMaxSquishiness))
+                    {
+                        Autodesk.AutoCAD.ApplicationServices.Core.Application.ShowAlertDialog(
+                            "Ball and rock squishiness must be from 0 to " + clsGenerateBall.BallPhysics.dblMaxSquishiness + ".");
+                        return false;
+                    }
                     if (DisableZero(strName))
                     {
                         if (dblValue != 0)
@@ -170,6 +178,25 @@ namespace AutoRoids.UserFormCode
                     clsReg.SetExplodeRepelStrength(strValue);
                     break;
 
+                case "txtBallSquish":
+                    if (strValue.Length == 0 || !IsValidNumber(strName, strValue))
+                        return;
+                    clsReg.SetBallSquish(strValue);
+                    break;
+
+                case "txtRockSubdivisions":
+                    if (strValue.Length == 0)
+                        return;
+                    if (!int.TryParse(strValue, out int subdivisions) || subdivisions < 1 ||
+                        subdivisions > clsReg.MaxRockSubdivisions)
+                    {
+                        Autodesk.AutoCAD.ApplicationServices.Core.Application.ShowAlertDialog(
+                            "Rock subdivisions must be a whole number from 1 to " + clsReg.MaxRockSubdivisions + ".");
+                        return;
+                    }
+                    clsReg.SetRockSubdivisions(subdivisions.ToString());
+                    break;
+
                 default:
                     break;
             }
@@ -248,6 +275,12 @@ namespace AutoRoids.UserFormCode
 
                 case "txtExplodeRepelStrength":
                     return clsReg.GetExplodeRepelStrength(out dblValue);
+
+                case "txtBallSquish":
+                    return clsReg.GetBallSquish(out dblValue);
+
+                case "txtRockSubdivisions":
+                    return clsReg.GetRockSubdivisions(out intValue);
 
                 default:
                     break;
@@ -380,6 +413,10 @@ namespace AutoRoids.UserFormCode
 
                 case "chkRockBorderBounce":
                     clsReg.SetRockBorderBounce(bolChecked);
+                    break;
+
+                case "chkRockPhysics":
+                    clsReg.SetRockPhysics(bolChecked);
                     break;
 
                 case "chkSolidGravity":

@@ -24,6 +24,20 @@ namespace AutoRoids.GameLoop.Fire
         private readonly clsCreateExplode _clsCreateExplode = new clsCreateExplode();
         private readonly clsCellTracking _clsCellTracking = new clsCellTracking();
         private readonly Dictionary<long, long> _pairBounceCooldownTicks = new Dictionary<long, long>();
+        private readonly List<SoftContact> _softContacts = new List<SoftContact>();
+        private readonly clsUpdateMatrix _softContactMatrix = new clsUpdateMatrix();
+        private readonly clsGetBoundingBox _softContactBounds = new clsGetBoundingBox();
+
+        private sealed class SoftContact
+        {
+            internal EngineRock First;
+            internal EngineRock Second;
+            internal double NormalX;
+            internal double NormalY;
+            internal double InitialSeparation;
+            internal double Extent;
+            internal bool Released;
+        }
 
         internal static double GetGridCellSize()
         {
@@ -89,6 +103,237 @@ namespace AutoRoids.GameLoop.Fire
         private static bool HasBox(List<Point2d> lstBox)
         {
             return lstBox != null && lstBox.Count >= 4;
+        }
+
+        private bool HasSoftContact(EngineRock first, EngineRock second)
+        {
+            foreach (SoftContact contact in _softContacts)
+                if ((contact.First == first && contact.Second == second) ||
+                    (contact.First == second && contact.Second == first))
+                    return true;
+            return false;
+        }
+
+        private static bool IsStatic(EngineRock rock)
+        {
+            return rock.enumType == enumType.Base || rock.enumType == enumType.Solid;
+        }
+
+        private static double ContactExtent(EngineRock rock, double nx, double ny)
+        {
+            List<Point2d> box = rock.lstBoundingBox;
+            return Math.Max(Math.Abs(box[0].X - rock.ptBlockOrigin.X), Math.Abs(box[1].X - rock.ptBlockOrigin.X)) * Math.Abs(nx) +
+                   Math.Max(Math.Abs(box[0].Y - rock.ptBlockOrigin.Y), Math.Abs(box[3].Y - rock.ptBlockOrigin.Y)) * Math.Abs(ny);
+        }
+
+        private bool TryBeginSoftContact(EngineRock first, EngineRock second, bool allowReflection)
+        {
+            if (!allowReflection || !StaticRock.bolRockPhysics || StaticRock.dblBallSquish <= 0.0 ||
+                (first.enumType != enumType.Rock && second.enumType != enumType.Rock) ||
+                (first.enumType != enumType.Rock && !IsStatic(first)) ||
+                (second.enumType != enumType.Rock && !IsStatic(second)) ||
+                first.Physics.ConstrainingPair || second.Physics.ConstrainingPair ||
+                first.Physics.ConstrainingBorder || second.Physics.ConstrainingBorder ||
+                !HasBox(first.lstBoundingBox) || !HasBox(second.lstBoundingBox))
+                return false;
+
+            bool firstStatic = IsStatic(first), secondStatic = IsStatic(second);
+            if (firstStatic && secondStatic)
+                return false;
+            double dx = second.ptBlockOrigin.X - first.ptBlockOrigin.X;
+            double dy = second.ptBlockOrigin.Y - first.ptBlockOrigin.Y;
+            double distance = Math.Sqrt(dx * dx + dy * dy);
+            if (distance <= 1e-9)
+                return false;
+            double nx = dx / distance, ny = dy / distance;
+            if (firstStatic || secondStatic)
+            {
+                List<Point2d> a = first.lstBoundingBox, b = second.lstBoundingBox;
+                double overlapX = Math.Min(a[1].X, b[1].X) - Math.Max(a[0].X, b[0].X);
+                double overlapY = Math.Min(a[3].Y, b[3].Y) - Math.Max(a[0].Y, b[0].Y);
+                nx = overlapX <= overlapY ? (dx >= 0.0 ? 1.0 : -1.0) : 0.0;
+                ny = overlapX <= overlapY ? 0.0 : (dy >= 0.0 ? 1.0 : -1.0);
+            }
+            double v1x = first.dblDistance * Math.Cos(first.dblVector.ToRadians());
+            double v1y = first.dblDistance * Math.Sin(first.dblVector.ToRadians());
+            double v2x = second.dblDistance * Math.Cos(second.dblVector.ToRadians());
+            double v2y = second.dblDistance * Math.Sin(second.dblVector.ToRadians());
+            if ((v1x - v2x) * nx + (v1y - v2y) * ny <= 1e-9)
+                return false;
+
+            double extent = (first.enumType == enumType.Rock ? ContactExtent(first, nx, ny) : 0.0) +
+                            (second.enumType == enumType.Rock ? ContactExtent(second, nx, ny) : 0.0);
+            if (extent <= 1e-9)
+                return false;
+            var contact = new SoftContact
+            {
+                First = first, Second = second, NormalX = nx, NormalY = ny,
+                InitialSeparation = dx * nx + dy * ny, Extent = extent
+            };
+            if (first.enumType == enumType.Rock) first.Physics.BeginPair(nx, ny);
+            if (second.enumType == enumType.Rock) second.Physics.BeginPair(-nx, -ny);
+            _softContacts.Add(contact);
+            UpdateSoftPairGeometry(contact);
+            return true;
+        }
+
+        private void UpdateSoftGeometry(EngineRock rock)
+        {
+            if (rock.enumType != enumType.Rock || rock.bolExploded)
+                return;
+            _softContactMatrix.UpdateMatrix(ref rock);
+            rock.lstBoundingBox = _softContactBounds.GetBoundingBox(rock.lstMatrix3d);
+        }
+
+        private double UpdateSoftPairGeometry(SoftContact contact)
+        {
+            EngineRock first = contact.First, second = contact.Second;
+            _softContactMatrix.UpdateMatrix(ref first, false);
+            _softContactMatrix.UpdateMatrix(ref second, false);
+            List<Point2d> firstPoints = first.lstMatrix3d;
+            List<Point2d> secondPoints = second.lstMatrix3d;
+            bool touching = IsMineBaseShapeContact(first, second);
+            double firstSupport = double.NegativeInfinity, secondSupport = double.PositiveInfinity;
+            foreach (Point2d point in firstPoints)
+                firstSupport = Math.Max(firstSupport, point.X * contact.NormalX + point.Y * contact.NormalY);
+            foreach (Point2d point in secondPoints)
+                secondSupport = Math.Min(secondSupport, point.X * contact.NormalX + point.Y * contact.NormalY);
+            if (first.enumType == enumType.Rock)
+                first.Physics.SetPairSurface(secondPoints, IsStatic(second) ? 1.0 : 0.5);
+            if (second.enumType == enumType.Rock)
+                second.Physics.SetPairSurface(firstPoints, IsStatic(first) ? 1.0 : 0.5);
+            UpdateSoftGeometry(first);
+            UpdateSoftGeometry(second);
+            if (touching && IsMineBaseShapeContact(first, second))
+            {
+                double depth = Bounce.clsGenerateBall.RockSquash.PairPenetration(
+                    first.lstMatrix3d, second.lstMatrix3d, contact.NormalX, contact.NormalY);
+                if (depth > 1e-6)
+                {
+                    double firstShare = IsStatic(first) ? 0.0 : IsStatic(second) ? 1.0 : 0.5;
+                    double secondShare = 1.0 - firstShare;
+                    TranslateSoftGeometry(first, -contact.NormalX * depth * firstShare, -contact.NormalY * depth * firstShare);
+                    TranslateSoftGeometry(second, contact.NormalX * depth * secondShare, contact.NormalY * depth * secondShare);
+                    // Positional correction must not erase the compression already loaded by incoming motion.
+                    contact.InitialSeparation += depth;
+                }
+            }
+            return touching ? firstSupport - secondSupport : 0.0;
+        }
+
+        private void TranslateSoftGeometry(EngineRock rock, double dx, double dy)
+        {
+            if (dx == 0.0 && dy == 0.0)
+                return;
+            rock.ptBlockOrigin = new Point2d(rock.ptBlockOrigin.X + dx, rock.ptBlockOrigin.Y + dy);
+            for (int i = 0; i < rock.lstMatrix3d.Count; i++)
+                rock.lstMatrix3d[i] = new Point2d(rock.lstMatrix3d[i].X + dx, rock.lstMatrix3d[i].Y + dy);
+            rock.lstBoundingBox = _softContactBounds.GetBoundingBox(rock.lstMatrix3d);
+        }
+
+        private void FinishSoftContact(SoftContact contact)
+        {
+            if (contact.First.enumType == enumType.Rock) contact.First.Physics.FinishPair();
+            if (contact.Second.enumType == enumType.Rock) contact.Second.Physics.FinishPair();
+            UpdateSoftGeometry(contact.First);
+            UpdateSoftGeometry(contact.Second);
+        }
+
+        private void ReleaseSoftContact(SoftContact contact)
+        {
+            if (!contact.Released)
+            {
+                if (contact.First.enumType == enumType.Rock) contact.First.Physics.EndPair();
+                if (contact.Second.enumType == enumType.Rock) contact.Second.Physics.EndPair();
+                contact.Released = true;
+            }
+        }
+
+        internal void ClearSoftContacts()
+        {
+            foreach (SoftContact contact in _softContacts)
+                FinishSoftContact(contact);
+            _softContacts.Clear();
+        }
+
+        private void UpdateSoftContacts(List<EngineRock> rocks, long nowTicks)
+        {
+            for (int i = _softContacts.Count - 1; i >= 0; i--)
+            {
+                SoftContact contact = _softContacts[i];
+                EngineRock first = contact.First, second = contact.Second;
+                if (rocks == null || !rocks.Contains(first) || !rocks.Contains(second) ||
+                    first.bolExploded || second.bolExploded || !StaticRock.bolRockPhysics ||
+                    StaticRock.dblBallSquish <= 0.0 || !IsPairCollisionEnabled(first, second) ||
+                    first.Physics.ConstrainingBorder || second.Physics.ConstrainingBorder)
+                {
+                    FinishSoftContact(contact);
+                    _softContacts.RemoveAt(i);
+                    continue;
+                }
+                double overlap = UpdateSoftPairGeometry(contact);
+                if (overlap <= 0.0)
+                {
+                    FinishSoftContact(contact);
+                    _softContacts.RemoveAt(i);
+                    continue;
+                }
+                if (contact.Released)
+                    continue;
+
+                double nx = contact.NormalX, ny = contact.NormalY;
+                double v1x = first.dblDistance * Math.Cos(first.dblVector.ToRadians());
+                double v1y = first.dblDistance * Math.Sin(first.dblVector.ToRadians());
+                double v2x = second.dblDistance * Math.Cos(second.dblVector.ToRadians());
+                double v2y = second.dblDistance * Math.Sin(second.dblVector.ToRadians());
+                double relativeSpeed = (v1x - v2x) * nx + (v1y - v2y) * ny;
+                if (relativeSpeed <= 0.0)
+                {
+                    ReleaseSoftContact(contact);
+                    continue;
+                }
+                double separation = (second.ptBlockOrigin.X - first.ptBlockOrigin.X) * nx +
+                                    (second.ptBlockOrigin.Y - first.ptBlockOrigin.Y) * ny;
+                double compression = Math.Max(0.0, contact.InitialSeparation - separation) / contact.Extent;
+                if (first.enumType == enumType.Rock) first.Physics.SetPairCompression(compression, StaticRock.dblBallSquish);
+                if (second.enumType == enumType.Rock) second.Physics.SetPairCompression(compression, StaticRock.dblBallSquish);
+                if (compression < Bounce.clsGenerateBall.RockSquash.BounceCompression(StaticRock.dblBallSquish))
+                    continue;
+
+                if (!IsStatic(first))
+                {
+                    double dot = v1x * nx + v1y * ny;
+                    v1x -= 2.0 * dot * nx;
+                    v1y -= 2.0 * dot * ny;
+                }
+                if (!IsStatic(second))
+                {
+                    double dot = v2x * nx + v2y * ny;
+                    v2x -= 2.0 * dot * nx;
+                    v2y -= 2.0 * dot * ny;
+                }
+                if (StaticRock.bolRockCollisionTransferSpeed &&
+                    !GetTransferSpeedExcludedTypes().Contains(first.enumType) &&
+                    !GetTransferSpeedExcludedTypes().Contains(second.enumType) &&
+                    first.dblDistance > 1e-6 && second.dblDistance > 1e-6)
+                {
+                    double ratio = second.dblDistance / first.dblDistance;
+                    v1x *= ratio; v1y *= ratio;
+                    v2x /= ratio; v2y /= ratio;
+                }
+                if (!IsStatic(first))
+                {
+                    first.dblDistance = Math.Sqrt(v1x * v1x + v1y * v1y);
+                    if (first.dblDistance > 1e-6) first.dblVector = Math.Atan2(v1y, v1x).ToDegrees().NormalizeAngle();
+                }
+                if (!IsStatic(second))
+                {
+                    second.dblDistance = Math.Sqrt(v2x * v2x + v2y * v2y);
+                    if (second.dblDistance > 1e-6) second.dblVector = Math.Atan2(v2y, v2x).ToDegrees().NormalizeAngle();
+                }
+                MarkPairCooldown(MakePairKey(rocks.IndexOf(first), rocks.IndexOf(second)), nowTicks);
+                ReleaseSoftContact(contact);
+            }
         }
 
         private static bool IsMineCollisionDisabled(EngineRock engineRock)
@@ -318,13 +563,14 @@ namespace AutoRoids.GameLoop.Fire
         internal bool BounceRockSolidCollision(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
         {
             List<EngineRock> lstEngineRock = StaticRock.lstEngineRock;
+            long nowTicks = Stopwatch.GetTimestamp();
+            UpdateSoftContacts(lstEngineRock, nowTicks);
             if (lstEngineRock == null || lstEngineRock.Count < 2)
                 return false;
 
             _clsCellTracking.BuildRockCandidatePairs(lstEngineRock);
 
             bool bolAnyBounce = false;
-            long nowTicks = Stopwatch.GetTimestamp();
 
             foreach (long pair in _clsCellTracking.CandidatePairs)
             {
@@ -356,6 +602,9 @@ namespace AutoRoids.GameLoop.Fire
                 if (!IsPairCollisionEnabled(rock1, rock2))
                     continue;
 
+                if (HasSoftContact(rock1, rock2))
+                    continue;
+
                 if (!BoundingBoxesOverlap(rock1.lstBoundingBox, rock2.lstBoundingBox))
                     continue;
 
@@ -364,8 +613,12 @@ namespace AutoRoids.GameLoop.Fire
                     !IsRockShapeInsideContact(rock1, rock2))
                     continue;
 
-
                 bool bolInCooldown = IsPairOnCooldown(pair, nowTicks);
+                if (TryBeginSoftContact(rock1, rock2, !bolInCooldown))
+                {
+                    bolAnyBounce = true;
+                    continue;
+                }
                 if (ResolveSolidBounce(ref rock1, ref rock2, !bolInCooldown, out bool bolReflected))
                 {
                     lstEngineRock[i] = rock1;
@@ -808,6 +1061,18 @@ namespace AutoRoids.GameLoop.Fire
 
             if (rock2.dblDistance > 0.000001)
                 rock2.dblVector = Math.Atan2(v2y, v2x).ToDegrees().NormalizeAngle();
+
+            if (StaticRock.bolRockPhysics && bolReflected)
+            {
+                Bounce.clsGenerateBall.SquashRock(rock1, nx, ny);
+                Bounce.clsGenerateBall.SquashRock(rock2, -nx, -ny);
+                var matrix = new clsUpdateMatrix();
+                var bounds = new clsGetBoundingBox();
+                matrix.UpdateMatrix(ref rock1);
+                matrix.UpdateMatrix(ref rock2);
+                rock1.lstBoundingBox = bounds.GetBoundingBox(rock1.lstMatrix3d);
+                rock2.lstBoundingBox = bounds.GetBoundingBox(rock2.lstMatrix3d);
+            }
 
             return true;
         }

@@ -1,4 +1,5 @@
-﻿using Microsoft.Win32;
+﻿using AutoRoids.Bounce;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Windows;
@@ -739,6 +740,51 @@ namespace AutoRoids.Common.Storage
             }
 
             dblExplodeRepelStrength = 1.0;
+            return "1.0";
+        }
+
+        internal const int MaxRockSubdivisions = 64;
+
+        internal void SetRockSubdivisions(string strValue)
+        {
+            SaveData("RockSubdivisions", strValue);
+        }
+
+        internal string GetRockSubdivisions(out int intValue)
+        {
+            if (!int.TryParse(GetData("RockSubdivisions"), out intValue) ||
+                intValue < 1 || intValue > MaxRockSubdivisions)
+                intValue = 1;
+            return intValue.ToString();
+        }
+
+        internal void SetRockPhysics(bool bolValue)
+        {
+            SaveData("RockPhysics", bolValue.ToString());
+        }
+
+        internal bool GetRockPhysics()
+        {
+            return GetData("RockPhysics") == "True";
+        }
+
+        internal void SetBallSquish(string strValue)
+        {
+            SaveData("BallSquish", strValue);
+        }
+
+        internal string GetBallSquish(out double dblBallSquish)
+        {
+            string strValue = GetData("BallSquish");
+
+            if (double.TryParse(strValue, out dblBallSquish) && !double.IsNaN(dblBallSquish) &&
+                !double.IsInfinity(dblBallSquish))
+            {
+                dblBallSquish = Math.Max(0.0, Math.Min(clsGenerateBall.BallPhysics.dblMaxSquishiness, dblBallSquish));
+                return dblBallSquish.ToString();
+            }
+
+            dblBallSquish = 1.0;
             return "1.0";
         }
 

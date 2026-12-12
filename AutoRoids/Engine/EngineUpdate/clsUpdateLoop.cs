@@ -193,9 +193,11 @@ namespace AutoRoids.Engine.EngineUpdate
                                                      (bolHasMine && bolHasSolid);
 
                     if (!bolNeedsRockPairCollision)
+                    {
+                        _clsFireCollision.ClearSoftContacts();
                         _clsFireCollision.DrawCellDebugIfEnabled();
-
-                    if (bolNeedsRockPairCollision)
+                    }
+                    else
                         _clsFireCollision.BounceRockSolidCollision(acTrans, acDb, acBlkTbl);
                     Interlocked.Add(ref _bounceTicks, Stopwatch.GetTimestamp() - stageTicks);
 

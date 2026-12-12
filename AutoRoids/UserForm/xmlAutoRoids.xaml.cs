@@ -41,6 +41,7 @@ namespace AutoRoids.UserForm
             InitializeComponent();
 
             Init();
+            new Bounce.clsGenerateBall(this);
         }
 
         private Boolean bolIsInitalized;

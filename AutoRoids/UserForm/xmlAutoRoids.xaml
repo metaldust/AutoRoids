@@ -20,6 +20,10 @@
                 <RowDefinition Height="21" />
                 <RowDefinition Height="6" />
                 <RowDefinition Height="21" />
+                <RowDefinition Height="6" />
+                <RowDefinition Height="43" />
+                <RowDefinition Height="6" />
+                <RowDefinition Height="43" />
                 <RowDefinition Height="10" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="6" />
@@ -50,10 +54,14 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="6" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
                 <Button x:Name="btnReset" Grid.Column="0" Content="Start Game" Click="btnReset_Click" />
                 <Button x:Name="btnStop" Grid.Column="2" Content="Pause" Click="btnStop_Click" />
+                <Button x:Name="btnGenerateBall" Grid.Column="4" Content="Generate Ball"
+                        ToolTip="Create a 16-segment ball at (0,0), moving 10 units right and 10 units down per frame, bouncing off borders, bases, solids, rocks and the ship with squash and stretch. Pause/Continue controls the animation." />
             </Grid>
 
             <Grid Grid.Row="5" Grid.Column="2">
@@ -108,7 +116,34 @@
                 </Grid>
             </Grid>
 
-            <Grid Grid.Row="7" Grid.Column="2" Background="#f0f0f0">
+            <Grid Grid.Row="7" Grid.Column="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                </Grid.ColumnDefinitions>
+                <local:xmlTextBox x:Name="txtBallSquish" GrpHeader="Ball Physics" Grid.Column="1"
+                                  ToolTip="Ball and rock squishiness (0-20): 0 = rigid, 1 = default. Above 2 increases compression and slows elastic recovery. Rock Physics must be enabled for rocks." />
+                <CheckBox x:Name="chkRockPhysics" Content="Rock Physics" Grid.Column="3" VerticalAlignment="Center"
+                          Checked="chkBox_Checked" Unchecked="chkBox_Checked"
+                          ToolTip="Apply contact-side squash and curved edge bulging to rock bounces. Use Rock Subdivisions of 4 or more for smoother bending. Enable Rock Border and RockSol Bounce for those collisions." />
+            </Grid>
+
+            <Grid Grid.Row="9" Grid.Column="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                </Grid.ColumnDefinitions>
+                <local:xmlTextBox x:Name="txtRockSubdivisions" GrpHeader="Rock Subdivisions" Grid.Column="1"
+                                  ToolTip="Segments per original rock edge (1 to 64). 1 keeps original edges; 4 creates four equal segments per edge. Applies to newly created rocks; restart the game to recreate existing rocks. Block names include the count, for example Rock-1-4." />
+            </Grid>
+
+            <Grid Grid.Row="11" Grid.Column="2" Background="#f0f0f0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="6" />
                     <ColumnDefinition Width="*" />

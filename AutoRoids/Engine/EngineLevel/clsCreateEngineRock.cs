@@ -33,6 +33,9 @@ namespace AutoRoids.Engine.EngineLevel
                 for (int i = 0; i < lstEngineRock.Count; i++)
                 {
                     lstPline.Add(lstEngineRock[i].acPline);
+                    ObjectId outline = lstEngineRock[i].objPhysicsOutline;
+                    if (!outline.IsNull && outline.IsValid && !outline.IsErased)
+                        acTrans.GetObject(outline, OpenMode.ForWrite).Erase();
                 }
 
                 lstBlockReference.DeleteBlockReference(acTrans);
@@ -74,7 +77,7 @@ namespace AutoRoids.Engine.EngineLevel
             if (ShowBaseAndSolids(strGameMode))
             {
                 AppendBase(lstGRD);
-                AppendSolid(lstGRD);
+               // AppendSolid(lstGRD);
             }
 
             // Return Block Reference and Original Rock Points
@@ -138,7 +141,7 @@ namespace AutoRoids.Engine.EngineLevel
 
         internal void AppendSolid(List<GameRockData> lstGRD)
         {
-            List<Double> lstNextRotation = new List<double> { 0.0, 0.0 };
+            List<Double> lstNextRotation = new List<double> { 0.1, -0.1 };
             List<Point2d> lstOrigin = new List<Point2d> { new Point2d(700, 0), new Point2d(-700, 0) };
 
             for (int i = 0; i < lstNextRotation.Count; i++)
@@ -190,7 +193,7 @@ namespace AutoRoids.Engine.EngineLevel
 
             Shuffle(lstNextRotation);
             Shuffle(lstNextColor);
-       
+
             for (int i = 0; i < lstNextRotation.Count; i++)
             {
                 enumSize enumSize = enumSize.Medium;

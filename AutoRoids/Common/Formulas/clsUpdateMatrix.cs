@@ -10,7 +10,7 @@ namespace AutoRoids.Common.Formulas
     internal class clsUpdateMatrix
     {
         // Recomputes transformed rock geometry from current origin, rotation, and scale.
-        internal void UpdateMatrix(ref EngineRock engineRock)
+        internal void UpdateMatrix(ref EngineRock engineRock, bool applyPhysics = true)
         {
             clsGetMatrix3d clsGetMatrix3d = new clsGetMatrix3d();
 
@@ -19,6 +19,9 @@ namespace AutoRoids.Common.Formulas
                                                          engineRock.dblCurrentRotation, engineRock.dblScale);
 
             engineRock.lstMatrix3d = clsGetMatrix3d.SetPointMatrix(engineRock.lstCollision, Matrix3d);
+            if (applyPhysics && StaticRock.bolRockPhysics && engineRock.enumType == Common.Enum.enumType.Rock &&
+                engineRock.lstMatrix3d != null)
+                engineRock.Physics.Apply(engineRock.lstMatrix3d, engineRock.ptBlockOrigin, engineRock.dblCurrentRotation);
             if (engineRock.lstMatrix3d == null)
             {
                 // Diagnostic placeholder retained from previous debugging.

@@ -37,6 +37,31 @@ namespace AutoRoids.GameBuild.GetPoints
 
         }
 
+        internal static List<Point2d> SubdivideRock(List<Point2d> points, int subdivisions)
+        {
+            if (subdivisions < 1 || subdivisions > Common.Storage.clsReg.MaxRockSubdivisions)
+                throw new System.ArgumentOutOfRangeException(nameof(subdivisions));
+            if (points == null || points.Count < 3)
+                throw new System.ArgumentException("A rock must have at least three vertices.", nameof(points));
+
+            int count = points.Count;
+            if (points[0].Equals(points[count - 1]))
+                count--;
+            var result = new List<Point2d>(count * subdivisions);
+            for (int i = 0; i < count; i++)
+            {
+                Point2d start = points[i];
+                Point2d end = points[(i + 1) % count];
+                for (int segment = 0; segment < subdivisions; segment++)
+                {
+                    double fraction = segment / (double)subdivisions;
+                    result.Add(new Point2d(start.X + (end.X - start.X) * fraction,
+                                           start.Y + (end.Y - start.Y) * fraction));
+                }
+            }
+            return result;
+        }
+
         internal List<Point2d> GetRock(int intPos)
         {
             List<Point2d> lstRock0 = new List<Point2d>()

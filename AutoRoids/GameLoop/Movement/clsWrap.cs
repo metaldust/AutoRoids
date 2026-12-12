@@ -19,6 +19,7 @@ namespace AutoRoids.GameLoop.Movement
         // Wrap-mode update for rocks; returns true when a wrap occurred.
         internal bool WrapRock(ref EngineRock engineRock)
         {
+            engineRock.Physics.ClearBorder();
             _clsUpdateMatrix.UpdateMatrix(ref engineRock);
 
             //clsWrap.CalculateRiseOverRun(engineRock.dblVector, 10.0, out double dblRise, out double dblRun);
@@ -52,15 +53,114 @@ namespace AutoRoids.GameLoop.Movement
             double dblDeltaX = ptNext.X - engineRock.ptBlockOrigin.X;
             double dblDeltaY = ptNext.Y - engineRock.ptBlockOrigin.Y;
 
+            if (StaticRock.bolRockPhysics && StaticRock.dblBallSquish > 0.0 &&
+                engineRock.enumType == Common.Enum.enumType.Rock)
+                return CompressAtBorder(ref engineRock, lstBorder, dblDeltaX, dblDeltaY);
+
             bool bolBounced = BouncePosition(engineRock.lstBoundingBox, lstBorder, engineRock.intColorIndex, true,
                                              dblDeltaX, dblDeltaY,
                                              ref engineRock.ptBlockOrigin,
                                              ref engineRock.dblVector);
 
             if (bolBounced)
+            {
+                double contactX = 0.0;
+                double contactY = 0.0;
+                if (engineRock.lstBoundingBox[1].X > lstBorder[1].X && dblDeltaX > 0.0) contactX = 1.0;
+                else if (engineRock.lstBoundingBox[0].X < lstBorder[0].X && dblDeltaX < 0.0) contactX = -1.0;
+                if (engineRock.lstBoundingBox[3].Y > lstBorder[3].Y && dblDeltaY > 0.0) contactY = 1.0;
+                else if (engineRock.lstBoundingBox[0].Y < lstBorder[0].Y && dblDeltaY < 0.0) contactY = -1.0;
+                Bounce.clsGenerateBall.SquashRock(engineRock, contactX, contactY);
                 _clsUpdateMatrix.UpdateMatrix(ref engineRock);
+            }
+
+            if (StaticRock.bolRockPhysics && engineRock.enumType == Common.Enum.enumType.Rock)
+            {
+                engineRock.lstBoundingBox = _clsGetBoundingBox.GetBoundingBox(engineRock.lstMatrix3d);
+                List<Point2d> box = engineRock.lstBoundingBox;
+                double shiftX = Math.Max(0.0, lstBorder[0].X - box[0].X) -
+                                Math.Max(0.0, box[1].X - lstBorder[1].X);
+                double shiftY = Math.Max(0.0, lstBorder[0].Y - box[0].Y) -
+                                Math.Max(0.0, box[3].Y - lstBorder[3].Y);
+                if (shiftX != 0.0 || shiftY != 0.0)
+                {
+                    // Decompression can reach the wall even while the center moves away.
+                    engineRock.ptBlockOrigin = new Point2d(engineRock.ptBlockOrigin.X + shiftX,
+                                                          engineRock.ptBlockOrigin.Y + shiftY);
+                    _clsUpdateMatrix.UpdateMatrix(ref engineRock);
+                    engineRock.lstBoundingBox = _clsGetBoundingBox.GetBoundingBox(engineRock.lstMatrix3d);
+                }
+            }
 
             return bolBounced;
+        }
+
+        private bool CompressAtBorder(ref EngineRock rock, List<Point2d> border, double dx, double dy)
+        {
+            var physics = rock.Physics;
+            _clsUpdateMatrix.UpdateMatrix(ref rock, false);
+            List<Point2d> box = _clsGetBoundingBox.GetBoundingBox(rock.lstMatrix3d);
+            double x = box[1].X >= border[1].X && dx > 0.0 ? 1.0 :
+                box[0].X <= border[0].X && dx < 0.0 ? -1.0 : 0.0;
+            double y = box[3].Y >= border[3].Y && dy > 0.0 ? 1.0 :
+                box[0].Y <= border[0].Y && dy < 0.0 ? -1.0 : 0.0;
+            if (!physics.HoldingBorder && (x != 0.0 || y != 0.0))
+            {
+                double previousX = physics.ConstrainingBorder && physics.BorderX != 0.0 &&
+                    (physics.BorderX > 0.0 ? box[1].X > border[1].X : box[0].X < border[0].X)
+                    ? physics.BorderX : 0.0;
+                double previousY = physics.ConstrainingBorder && physics.BorderY != 0.0 &&
+                    (physics.BorderY > 0.0 ? box[3].Y > border[3].Y : box[0].Y < border[0].Y)
+                    ? physics.BorderY : 0.0;
+                double borderX = x != 0.0 ? x : previousX;
+                double borderY = y != 0.0 ? y : previousY;
+                physics.BeginBorder(borderX, borderY, borderX > 0.0 ? border[1].X : border[0].X,
+                    borderY > 0.0 ? border[3].Y : border[0].Y);
+            }
+            else if (physics.HoldingBorder &&
+                     ((x != 0.0 && physics.BorderX == 0.0) || (y != 0.0 && physics.BorderY == 0.0)))
+                physics.BeginBorder(physics.BorderX != 0.0 ? physics.BorderX : x,
+                    physics.BorderY != 0.0 ? physics.BorderY : y,
+                    x > 0.0 || physics.BorderX > 0.0 ? border[1].X : border[0].X,
+                    y > 0.0 || physics.BorderY > 0.0 ? border[3].Y : border[0].Y);
+
+            if (physics.ConstrainingBorder && !physics.HoldingBorder && x == 0.0 && y == 0.0 &&
+                (physics.BorderX == 0.0 || (physics.BorderX > 0.0 ? box[1].X <= border[1].X : box[0].X >= border[0].X)) &&
+                (physics.BorderY == 0.0 || (physics.BorderY > 0.0 ? box[3].Y <= border[3].Y : box[0].Y >= border[0].Y)))
+                physics.FinishBorder();
+
+            double compression = 0.0;
+            if (physics.HoldingBorder)
+            {
+                if (dx * physics.BorderX > 0.0)
+                {
+                    double extent = physics.BorderX > 0.0 ? box[1].X - rock.ptBlockOrigin.X : rock.ptBlockOrigin.X - box[0].X;
+                    double penetration = physics.BorderX > 0.0 ? box[1].X - border[1].X : border[0].X - box[0].X;
+                    if (extent > 1e-9) compression = Math.Max(compression, penetration / extent);
+                }
+                if (dy * physics.BorderY > 0.0)
+                {
+                    double extent = physics.BorderY > 0.0 ? box[3].Y - rock.ptBlockOrigin.Y : rock.ptBlockOrigin.Y - box[0].Y;
+                    double penetration = physics.BorderY > 0.0 ? box[3].Y - border[3].Y : border[0].Y - box[0].Y;
+                    if (extent > 1e-9) compression = Math.Max(compression, penetration / extent);
+                }
+                physics.SetBorderCompression(compression, StaticRock.dblBallSquish);
+                if (dx * physics.BorderX <= 0.0 && dy * physics.BorderY <= 0.0)
+                    physics.ReleaseBorder();
+            }
+            _clsUpdateMatrix.UpdateMatrix(ref rock);
+            rock.lstBoundingBox = _clsGetBoundingBox.GetBoundingBox(rock.lstMatrix3d);
+
+            if (!physics.HoldingBorder || compression < Bounce.clsGenerateBall.RockSquash.BounceCompression(StaticRock.dblBallSquish))
+                return false;
+
+            double vx = Math.Cos(rock.dblVector.ToRadians());
+            double vy = Math.Sin(rock.dblVector.ToRadians());
+            if (vx * physics.BorderX > 0.0) vx = -vx;
+            if (vy * physics.BorderY > 0.0) vy = -vy;
+            rock.dblVector = Math.Atan2(vy, vx).ToDegrees().NormalizeAngle();
+            physics.ReleaseBorder();
+            return true;
         }
 
         // Wrap-mode update for the ship using current delta motion.

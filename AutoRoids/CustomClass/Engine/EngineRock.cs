@@ -39,6 +39,9 @@ namespace AutoRoids.CustomClass.Engine
         internal ObjectId objSolidGravityLock = ObjectId.Null;
 
         internal Polyline acPline;
+        internal readonly Bounce.clsGenerateBall.RockSquash Physics = new Bounce.clsGenerateBall.RockSquash();
+        internal ObjectId objPhysicsOutline = ObjectId.Null;
+        internal bool? bolPhysicsBlockVisible;
 
         internal EngineRock(BlockReference acBlkRef, String strBlockName, Point2d ptBlockOrigin,
                             double dblCurrentRotation, double dblScale,

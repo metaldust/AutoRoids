@@ -54,16 +54,18 @@ namespace AutoRoids.GameBuild.CreateLevel
             {
                 if (lstGRD[i].enumType == enumType.Rock)
                 {
-                    string strBlockName = String.Format("Rock-{0}", lstGRD[i].intTypeIndex);
+                    int subdivisions = StaticRock.intRockSubdivisions;
+                    string strBlockName = clsAddBlock.GetRockBlockName(lstGRD[i].intTypeIndex, subdivisions);
 
                     lstBlockReference.Add(clsAddBlock.BuildRock(acTrans, acDb, acBlkTbl,
-                                                                strBlockName, "Continuous",
+                                                                "Continuous",
                                                                 lstGRD[i].ptBlockOrigin.ToPoint3d(),
                                                                 lstGRD[i].dblNextRotation,
                                                                 lstGRD[i].intColorIndex,
                                                                 lstGRD[i].intTypeIndex,
                                                                 lstGRD[i].dblPolylineWidth,
                                                                 lstGRD[i].dblScale,
+                                                                subdivisions,
                                                                 out List<Point2d> lstRockPoint));
 
                     lstBlockName.Add(strBlockName);

@@ -89,6 +89,8 @@ namespace AutoRoids.Engine.EngineUpdate
                 for (int i = 0; i < lstEngineRock.Count; i++)
                 {
                     EngineRock engineRock = lstEngineRock[i];
+                    engineRock.Physics.Advance(StaticRock.bolRockPhysics &&
+                        engineRock.enumType == Common.Enum.enumType.Rock, StaticRock.dblBallSquish, dtSeconds);
 
                     bool bolMineSteering = bolUseMineNavigation &&
                                            engineRock.enumType == Common.Enum.enumType.Mine &&
@@ -125,6 +127,7 @@ namespace AutoRoids.Engine.EngineUpdate
                     if (bolBorderHandled)
                         engineRock.bolSuspendGravityUntilWrap = false;
 
+                    Bounce.clsGenerateBall.UpdateBallContact(ref engineRock);
                     lstEngineRock[i] = engineRock;
                 }
             }
@@ -204,6 +207,7 @@ namespace AutoRoids.Engine.EngineUpdate
                     EngineRock engineRock = lstEngineRock[i];
 
                     ProcessVector(acTrans, acDb, engineRock);
+                    ProcessPhysicsOutline(acTrans, acDb, engineRock);
 
                     if (engineRock.acBlkRef.IsValid(acTrans))
                     {
@@ -247,6 +251,62 @@ namespace AutoRoids.Engine.EngineUpdate
                     }
                 }
             }
+        }
+
+        private void ProcessPhysicsOutline(Transaction transaction, Database database, EngineRock rock)
+        {
+            bool enabled = StaticRock.bolRockPhysics && !rock.bolExploded &&
+                rock.enumType == Common.Enum.enumType.Rock;
+            if (!enabled)
+            {
+                if (!rock.objPhysicsOutline.IsNull && rock.objPhysicsOutline.IsValid && !rock.objPhysicsOutline.IsErased)
+                    transaction.GetObject(rock.objPhysicsOutline, OpenMode.ForWrite).Erase();
+                rock.objPhysicsOutline = ObjectId.Null;
+                if (rock.bolPhysicsBlockVisible.HasValue && rock.acBlkRef.IsValid(transaction))
+                {
+                    var block = (BlockReference)transaction.GetObject(rock.acBlkRef.ObjectId, OpenMode.ForWrite);
+                    block.Visible = rock.bolPhysicsBlockVisible.Value;
+                }
+                rock.bolPhysicsBlockVisible = null;
+                return;
+            }
+
+            if (!rock.acBlkRef.IsValid(transaction))
+                return;
+            var original = (BlockReference)transaction.GetObject(rock.acBlkRef.ObjectId, OpenMode.ForWrite);
+            if (!rock.bolPhysicsBlockVisible.HasValue)
+                rock.bolPhysicsBlockVisible = original.Visible;
+            original.Visible = false;
+
+            Polyline outline;
+            if (rock.objPhysicsOutline.IsNull || !rock.objPhysicsOutline.IsValid || rock.objPhysicsOutline.IsErased)
+            {
+                outline = new Polyline(rock.lstMatrix3d.Count) { Closed = true };
+                outline.SetDatabaseDefaults(database);
+                outline.LayerId = original.LayerId;
+                outline.ColorIndex = rock.intColorIndex;
+                for (int i = 0; i < rock.lstMatrix3d.Count; i++)
+                    outline.AddVertexAt(i, rock.lstMatrix3d[i], 0.0, 0.0, 0.0);
+                var modelSpace = (BlockTableRecord)transaction.GetObject(
+                    SymbolUtilityServices.GetBlockModelSpaceId(database), OpenMode.ForWrite);
+                rock.objPhysicsOutline = modelSpace.AppendEntity(outline);
+                transaction.AddNewlyCreatedDBObject(outline, true);
+            }
+            else
+            {
+                outline = (Polyline)transaction.GetObject(rock.objPhysicsOutline, OpenMode.ForWrite);
+                while (outline.NumberOfVertices > rock.lstMatrix3d.Count)
+                    outline.RemoveVertexAt(outline.NumberOfVertices - 1);
+                for (int i = 0; i < rock.lstMatrix3d.Count; i++)
+                {
+                    if (i < outline.NumberOfVertices)
+                        outline.SetPointAt(i, rock.lstMatrix3d[i]);
+                    else
+                        outline.AddVertexAt(i, rock.lstMatrix3d[i], 0.0, 0.0, 0.0);
+                }
+                outline.Closed = true;
+            }
+            outline.Visible = rock.bolPhysicsBlockVisible.Value;
         }
 
         // Draws/updates per-rock gravity line vectors when enabled.
