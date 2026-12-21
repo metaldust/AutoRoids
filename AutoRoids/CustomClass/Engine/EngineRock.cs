@@ -1,8 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.CustomClass.Engine
 {
@@ -13,6 +13,7 @@ namespace AutoRoids.CustomClass.Engine
 
         // Constant Values
         internal double dblScale;
+
         internal double dblDistance;
 
         internal int intColorIndex;
@@ -21,6 +22,7 @@ namespace AutoRoids.CustomClass.Engine
 
         // Dynamic Values
         internal Point2d ptBlockOrigin;
+
         internal double dblBlockRotation;
 
         internal double dblRotation;
@@ -28,9 +30,14 @@ namespace AutoRoids.CustomClass.Engine
 
         internal List<Point2d> lstMatrix3d;
         internal List<Point2d> lstBoundingBox;
+        internal Point2d geometryOrigin;
+        internal double geometryRotation;
+        internal double geometryScale;
+        internal List<Point2d> geometrySource;
 
         internal Boolean bolExploded;
 
+        // Initializes a rock with block, transform, geometry, size, and color data.
         internal EngineRock(BlockReference acBlkRef, String strBlockName, Point2d ptBlockOrigin,
                             double dblBlockRotation, double dblScale,
                             double dblAngle, double dblRotation, double dblDistance,

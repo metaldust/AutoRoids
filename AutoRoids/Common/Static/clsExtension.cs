@@ -1,18 +1,19 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
+using AutoRoids.CustomClass.Game;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Security;
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.Geometry;
-using AutoRoids.CustomClass.Game;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Common.Static
 {
     public static class clsExtension
     {
+        // Returns a random double uniformly within the supplied bounds.
         internal static double GetDouble(this Random random, double lowerBound, double upperBound)
         {
             var rDouble = random.NextDouble();
@@ -20,6 +21,7 @@ namespace AutoRoids.Common.Static
             return rRangeDouble;
         }
 
+        // Opens valid block references for deletion processing.
         internal static void DeleteBlockReference(this List<BlockReference> lstBlkRef, Transaction acTrans)
         {
             for (int i = 0; i < lstBlkRef.Count; i++)
@@ -30,11 +32,12 @@ namespace AutoRoids.Common.Static
                 {
                     acBlkRef = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
 
-                    if (acBlkRef != null) acBlkRef.Erase();
+                    //acBlkRef?.Erase();
                 }
             }
         }
 
+        // Parses an integer position from a block name's second hyphen-separated segment.
         internal static Boolean GetPosition(this string strBlockName, out int intPos)
         {
             intPos = 0;
@@ -52,6 +55,7 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Creates a scaled rectangular bounding-box path around a point.
         internal static List<Point2d> CreateBoundingBoxFromPoint(this Point2d pt, double dblScale)
         {
             double d = dblScale / 6;
@@ -64,11 +68,13 @@ namespace AutoRoids.Common.Static
             return new List<Point2d> { pt1, pt2, pt3, pt4, pt1 };
         }
 
+        // Calculates the midpoint between two 2D points.
         public static Point2d GetMidPoint(this Point2d pt1, Point2d pt3)
         {
             return new Point2d((pt1.X + pt3.X) / 2, (pt1.Y + pt3.Y) / 2);
         }
 
+        // Calculates Euclidean distance between two 2D points.
         internal static double GetDistance(this Point2d pt1, Point2d pt2)
         {
             double x1 = pt1.X;
@@ -83,6 +89,56 @@ namespace AutoRoids.Common.Static
 
             return dblValue;
         }
+
+        // Updates a block reference's transform and visibility only when changed.
+        internal static void UpdateDisplay(this BlockReference block, Point3d position, double rotation, bool visible, bool updateTransform)
+        {
+            bool positionChanged = updateTransform && !SamePosition(block.Position, position);
+            bool rotationChanged = updateTransform && block.Rotation != rotation;
+            bool visibilityChanged = block.Visible != visible;
+            if (!positionChanged && !rotationChanged && !visibilityChanged)
+                return;
+
+            if (!block.IsWriteEnabled)
+                block.UpgradeOpen();
+            if (positionChanged)
+                block.Position = position;
+            if (rotationChanged)
+                block.Rotation = rotation;
+            if (visibilityChanged)
+                block.Visible = visible;
+        }
+
+        // Updates particle position, visibility, color, and scale only when changed.
+        internal static void UpdateParticleDisplay(this BlockReference block, Point3d position, int color, double scale)
+        {
+            Scale3d currentScale = block.ScaleFactors;
+            bool positionChanged = !SamePosition(block.Position, position);
+            bool visibilityChanged = !block.Visible;
+            bool colorChanged = block.ColorIndex != color;
+            bool scaleChanged = currentScale.X != scale || currentScale.Y != scale || currentScale.Z != scale;
+            if (!positionChanged && !visibilityChanged && !colorChanged && !scaleChanged)
+                return;
+
+            if (!block.IsWriteEnabled)
+                block.UpgradeOpen();
+            if (positionChanged)
+                block.Position = position;
+            if (visibilityChanged)
+                block.Visible = true;
+            if (colorChanged)
+                block.ColorIndex = color;
+            if (scaleChanged)
+                block.ScaleFactors = new Scale3d(scale);
+        }
+
+        // Compares all three coordinates of two 3D points for exact equality.
+        private static bool SamePosition(Point3d first, Point3d second)
+        {
+            return first.X == second.X && first.Y == second.Y && first.Z == second.Z;
+        }
+
+        // Checks whether AutoCAD has an active document for drawing operations.
         internal static Boolean IsDrawingValid()
         {
             if (Application.DocumentManager.Count > 0 &&
@@ -93,6 +149,7 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Safely validates that a block reference exists in the active database.
         [HandleProcessCorruptedStateExceptions, SecurityCritical]
         public static Boolean IsValid(this BlockReference acBlkRef, Transaction acTrans)
         {
@@ -117,7 +174,6 @@ namespace AutoRoids.Common.Static
                         }
                     }
                 }
-
             }
             catch (Exception)
             {
@@ -127,9 +183,9 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Safely validates an object ID in the active document database.
         public static Boolean IsValid(this ObjectId objId, Transaction acTrans)
         {
-
             try
             {
                 if (objId.IsValid && !objId.IsErased)
@@ -159,12 +215,13 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
-
+        // Reports whether an integer is evenly divisible by two.
         public static bool IsEven(this int value)
         {
             return value % 2 == 0;
         }
 
+        // Calculates the signed angle in degrees from one 2D point to another.
         public static double GetAngle(this Point2d pt1, Point2d pt2)
         {
             double xDiff = pt2.X - pt1.X;
@@ -172,6 +229,7 @@ namespace AutoRoids.Common.Static
             return Math.Atan2(yDiff, xDiff) * 180.0 / Math.PI;
         }
 
+        // Converts an angle to the normalized range from zero to 360 degrees.
         public static double NormalizeAngle(this double angle)
         {
             // Use modulo to ensure the angle is in the range [0, 360)
@@ -184,6 +242,7 @@ namespace AutoRoids.Common.Static
             return normalizedAngle;
         }
 
+        // Parses a string to double, returning zero when parsing fails.
         public static double ToDouble(this String strValue)
         {
             double.TryParse(strValue, out double dblValue);
@@ -191,6 +250,7 @@ namespace AutoRoids.Common.Static
             return dblValue;
         }
 
+        // Creates a closed point path from each line's start point.
         internal static List<Point2d> LineToPoint(this List<GameLine> lstLine)
         {
             List<Point2d> rtnValue = new List<Point2d>();
@@ -204,7 +264,7 @@ namespace AutoRoids.Common.Static
             return rtnValue;
         }
 
-        // Function to calculate the new point
+        // Calculates a point by offsetting from a position at the reversed angle and distance.
         internal static Point2d CalculatePoint(this Point2d pt, double angleDegrees, double distance)
         {
             angleDegrees += 180;
@@ -218,6 +278,7 @@ namespace AutoRoids.Common.Static
             return new Point2d(newX, newY);
         }
 
+        // Calculates a 2D offset vector for an angle and distance.
         internal static Point2d GetOffset(this double angleDegrees, double distance)
         {
             angleDegrees += 180;
@@ -231,6 +292,7 @@ namespace AutoRoids.Common.Static
             return new Point2d(newX, newY);
         }
 
+        // Converts every 3D point in a collection to a 2D point.
         public static List<Point2d> ToPoint2d(this Point3dCollection ptCol)
         {
             List<Point2d> rtnValue = new List<Point2d>();
@@ -242,11 +304,13 @@ namespace AutoRoids.Common.Static
             return rtnValue;
         }
 
+        // Copies a 3D point's X and Y coordinates into a 2D point.
         public static Point2d ToPoint2d(this Point3d pt3)
         {
             return new Point2d(pt3.X, pt3.Y);
         }
 
+        // Converts a 2D point to a 3D point with zero elevation.
         public static Point3d ToPoint3d(this Point2d pt2)
         {
             return new Point3d(pt2.X, pt2.Y, 0);
@@ -254,11 +318,13 @@ namespace AutoRoids.Common.Static
 
         private const double Epsilon = 1e-10;
 
+        // Reports whether a double is within the floating-point epsilon.
         public static bool IsZero(this double d)
         {
             return Math.Abs(d) < Epsilon;
         }
 
+        // Checks an object ID's database, validity, and erased state.
         public static Boolean IsObjectIdValid(this ObjectId objId, Database acDb)
         {
             try
@@ -280,6 +346,7 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Checks whether an entity belongs to a database and has a valid object ID.
         public static Boolean IsObjectIdValid(this Entity acEntity, Database acDb)
         {
             if (acEntity.Database == acDb)
@@ -302,6 +369,7 @@ namespace AutoRoids.Common.Static
             return false;
         }
 
+        // Advances a counter by one and wraps it to the supplied minimum.
         internal static int GetCounter(this int intPos, int intMin, int intMax)
         {
             intPos++;
@@ -311,6 +379,7 @@ namespace AutoRoids.Common.Static
             return intPos;
         }
 
+        // Advances past excluded counters and wraps at the maximum range.
         internal static int GetCounter(this int intPos, int intMin, int intMax, List<int> lstExclude)
         {
             intPos++;
@@ -324,18 +393,19 @@ namespace AutoRoids.Common.Static
             return intPos;
         }
 
-
-
+        // Converts degrees to radians.
         public static double ToRadians(this double val)
         {
             return (Math.PI / 180) * val;
         }
 
+        // Converts radians to degrees.
         public static double ToDegrees(this double val)
         {
             return val * (180.0 / Math.PI);
         }
 
+        // Rounds every value in a list to the requested decimal precision.
         internal static List<double> RoundTo(this List<double> lstValue, int intPercision)
         {
             for (int i = 0; i < lstValue.Count; i++)

@@ -1,21 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.GameBuild.GetPoints;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Geometry
 {
     internal class clsAddBlock
     {
+        // Builds or inserts a scaled rock block with the selected rock outline.
         internal BlockReference BuildRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                           string strBlockName, string strLineType,
                                           Point3d ptOrigin, double dblRotation,
                                           int intColor, int intPos, double dblWidth,
                                           double dblScale, out List<Point2d> lstPoint)
         {
-            BlockReference rtnValue = null;
+            BlockReference rtnValue;
 
             // Open the Block table for read
             clsGetPointsRock clsGetPointsRock = new clsGetPointsRock();
@@ -52,11 +53,12 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+        // Builds or inserts a border block from an inside or outside border outline.
         internal BlockReference BuildBorder(Transaction acTrans, Database acDb, BlockTable acBlkTbl, string strBlockName,
                                             int intColor, int intPos, double dblWidth,
                                             double dblScale, string strLineType, out List<Point2d> lstPoint)
         {
-            BlockReference rtnValue = null;
+            BlockReference rtnValue;
             lstPoint = new List<Point2d>();
 
             if (!acBlkTbl.Has(strBlockName))
@@ -89,6 +91,7 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+        // Builds or inserts a ship block, applies its scale, and sets initial visibility.
         internal BlockReference BuildShip(Transaction acTrans, Database acDb, BlockTable acBlkTbl, string strBlockName,
                                           int intColor, int intPos, double dblWidth,
                                           string strLineType, Boolean bolClosePolyline,
@@ -99,7 +102,7 @@ namespace AutoRoids.GameBuild.Geometry
             clsGetPointsShip clsGetPointsShip = new clsGetPointsShip();
             lstPoint = clsGetPointsShip.GetShip(intPos);
 
-            BlockReference rtnValue = null;
+            BlockReference rtnValue;
 
             if (!acBlkTbl.Has(strBlockName))
             {
@@ -132,10 +135,11 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+        // Builds or inserts a bullet or explode block definition with a scaled particle shape.
         internal BlockReference BuildBullet(Transaction acTrans, Database acDb, BlockTable acBlkTbl, string strBlockName,
                                           int intColor, double dblScale)
         {
-            BlockReference rtnValue = null;
+            BlockReference rtnValue;
 
             if (!acBlkTbl.Has(strBlockName))
             {
@@ -158,10 +162,11 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+        // Builds or inserts a scaled star block definition.
         internal BlockReference BuildStar(Transaction acTrans, Database acDb, BlockTable acBlkTbl, string strBlockName,
                                           int intColor, double dblScale)
         {
-            BlockReference rtnValue = null;
+            BlockReference rtnValue;
 
             if (!acBlkTbl.Has(strBlockName))
             {
@@ -189,6 +194,7 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+        // Creates a named block definition, owns the supplied entities, and inserts it.
         internal BlockReference CreateBlock(Transaction acTrans, Database acDb,
                                             List<Entity> lstEntity, string strBlockname, BlockTable acBlkTbl)
         {
@@ -227,13 +233,14 @@ namespace AutoRoids.GameBuild.Geometry
             return null;
         }
 
+        // Inserts an existing named block definition into model space.
         internal BlockReference InsertBlock(string strBlockname, string strLayerName, int intColor,
                                           Transaction acTrans, Database acDb)
         {
             BlockReference rtnValue = null;
             {
                 // Open the Block table for read
-                BlockTable acBlkTbl = default;
+                BlockTable acBlkTbl;
 
                 try
                 {
@@ -252,8 +259,11 @@ namespace AutoRoids.GameBuild.Geometry
                 // Insert the block into the current space
                 if (blkRecId != ObjectId.Null)
                 {
-                    BlockReference acBlkRef = new BlockReference(Point3d.Origin, blkRecId) { Layer = strLayerName };
-                    acBlkRef.ColorIndex = intColor;
+                    BlockReference acBlkRef = new BlockReference(Point3d.Origin, blkRecId)
+                    {
+                        Layer = strLayerName,
+                        ColorIndex = intColor
+                    };
                     BlockTableRecord btr = (BlockTableRecord)acTrans.GetObject(acBlkTbl[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
                     btr.AppendEntity(acBlkRef);
                     acTrans.AddNewlyCreatedDBObject(acBlkRef, true);
@@ -264,6 +274,7 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+        // Creates the circle and solid hatch entities used in a bullet block.
         internal List<Entity> CreateBullet(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
         {
             // Open the Block table record Model space for write

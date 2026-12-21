@@ -1,14 +1,15 @@
-﻿using System;
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
+using System;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Common.Formulas
 {
     internal class clsZoom
     {
+        // Centers the active AutoCAD view on a 3D point.
         public void ZoomToPoint(Point3d pt)
         {
             Document acDoc = Application.DocumentManager.MdiActiveDocument;
@@ -29,6 +30,7 @@ namespace AutoRoids.Common.Formulas
             }
         }
 
+        // Reduces the active view dimensions to zoom the view out.
         public void ZoomScale()
         {
             Double dblScale = 3;

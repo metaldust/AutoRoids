@@ -1,11 +1,12 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.Common.Static;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Geometry
 {
     internal class clsAddHatch
     {
+        // Creates hatches for valid closed polylines and other supplied entities.
         internal List<Hatch> FillInPolyline(Transaction acTrans, Database acDb, BlockTableRecord acBlkTblRec,
                                             List<ObjectId> lstPolyline,
                                             string strPattern, double dblScale)
@@ -33,6 +34,7 @@ namespace AutoRoids.GameBuild.Geometry
             return rtnValue;
         }
 
+        // Creates an associative predefined hatch bound to the supplied entity.
         internal Hatch ProcessHatch(Transaction acTrans, Database acDb, BlockTableRecord acBlkTblRec,
                                     string strPattern, double dblScale, Entity acEntity)
         {

@@ -1,18 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameLoop.Input;
 using AutoRoids.GameLoop.Movement;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
     internal class clsUpdateShip
     {
-        internal List<enumDirection> MoveShip()
+        // Reads player input and applies ship movement, thrust, and hyperspace updates.
+        internal List<enumDirection> UpdateShipPosition()
         {
             EngineShip EngineShip = StaticRock.engineShip;
 
@@ -34,6 +35,7 @@ namespace AutoRoids.Engine.EngineUpdate
             return lstDirection;
         }
 
+        // Updates the cached ship position, thrust state, and shield visibility.
         internal void SetCurrentPosition(Point2d pt, Double dblAngle, Boolean bolHideThrust,
                                       Boolean bolToggleThrust, Boolean bolShowShield)
         {

@@ -1,16 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+﻿using System.Windows;
 
 namespace AutoRoids
 {
@@ -19,14 +7,15 @@ namespace AutoRoids
     /// </summary>
     public partial class winProjectManager : Window
     {
+        // Initializes the project manager window and its XAML components.
         public winProjectManager()
         {
             InitializeComponent();
         }
 
+        // Handles window load notifications; no load-time setup is currently required.
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-
         }
     }
 }

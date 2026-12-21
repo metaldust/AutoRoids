@@ -1,16 +1,18 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.Geometry;
+using System;
 using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
 
 namespace AutoRoids.Common.Formulas
 {
     internal class clsGetInsideBoundary
     {
+        // Checks a point against direct membership or polygon containment.
         internal Boolean IsInside(Point2d pt, List<Point2d> lstPt)
         {
             return lstPt.Contains(pt) || IsInside(lstPt, pt);
         }
 
+        // Determines polygon containment using boundary and crossing tests.
         private bool IsInside(List<Point2d> lstPoints, Point2d point)
         {
             bool result = false;

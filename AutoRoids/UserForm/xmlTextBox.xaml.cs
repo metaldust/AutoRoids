@@ -1,9 +1,9 @@
-﻿using System;
+﻿using AutoRoids.UserFormCode;
+using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using AutoRoids.UserFormCode;
 
 namespace AutoRoids.UserForm
 {
@@ -14,11 +14,13 @@ namespace AutoRoids.UserForm
     {
         private readonly clsTextInput clsTextInput = new clsTextInput();
 
+        // Initializes the numeric text box control and its components.
         public xmlTextBox()
         {
             InitializeComponent();
         }
 
+        // Validates numeric text changes and persists valid values or restores prior data.
         private void txtNum_TextChanged(object sender, TextChangedEventArgs e)
         {
             string strName = (this).Name;
@@ -60,18 +62,21 @@ namespace AutoRoids.UserForm
             }
         }
 
+        // Selects all text when the text box receives a mouse click.
         private void SelectAddress(object sender, MouseButtonEventArgs e)
         {
             TextBox tb = (sender as TextBox);
             tb?.SelectAll();
         }
 
+        // Selects all text when keyboard focus enters the text box.
         private void SelectAddress(object sender, KeyboardFocusChangedEventArgs e)
         {
             TextBox tb = (sender as TextBox);
             tb?.SelectAll();
         }
 
+        // Prevents mouse activation until the text box receives keyboard focus.
         private void SelectivelyIgnoreMouseButton(object sender, MouseButtonEventArgs e)
         {
             if (sender is TextBox tb)
@@ -84,16 +89,19 @@ namespace AutoRoids.UserForm
             }
         }
 
+        // Increments the text box value through the input helper.
         private void btnNumUp_Click(object sender, RoutedEventArgs e)
         {
             this.txtNum.Text = clsTextInput.Up(this.txtNum.Text);
         }
 
+        // Decrements the text box value through the input helper.
         private void btnNumDown_Click(object sender, RoutedEventArgs e)
         {
             this.txtNum.Text = clsTextInput.Down(this.txtNum.Text);
         }
 
+        // Blocks unsupported keys and decimal input for integer text fields.
         private void txtNum_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Space || e.Key == Key.Subtract || e.Key == Key.OemMinus)
@@ -108,6 +116,7 @@ namespace AutoRoids.UserForm
             }
         }
 
+        // Limits previewed text input to digits for integer text fields.
         private void txtNum_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             string strName = (this).Name;

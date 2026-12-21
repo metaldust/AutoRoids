@@ -1,11 +1,12 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System.Collections.Generic;
 
 namespace AutoRoids.Common.Formulas
 {
     internal class clsGetMatrix3d
     {
+        // Transforms a list of 2D points by a 3D matrix.
         internal List<Point2d> SetPointMatrix(List<Point2d> lstPoint, Matrix3d matrix3D)
         {
             List<Point2d> rtnValue = new List<Point2d>(lstPoint);
@@ -20,6 +21,7 @@ namespace AutoRoids.Common.Formulas
             return rtnValue;
         }
 
+        // Builds translation, rotation, and scale matrices in combined order.
         internal Matrix3d CreateTransformMatrix(Point3d ptOrigin, double dblAngleInDegrees, double dblScale)
         {
             // Create translation matrix for the origin

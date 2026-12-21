@@ -1,12 +1,13 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.Geometry;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using Autodesk.AutoCAD.Geometry;
 
 namespace AutoRoids.Common.Static
 {
     internal static class clsPoints
     {
+        // Groups consecutive points into pairs representing line segments.
         internal static List<List<Point2d>> GroupIntoLines(this List<Point2d> lstPoint)
         {
             List<Point2d> _lstPoint = lstPoint.ToList();
@@ -36,6 +37,7 @@ namespace AutoRoids.Common.Static
             return rtnValue;
         }
 
+        // Calculates half the width and height to use as a centering offset.
         private static Point2d GetMiddleOffset(this List<Point2d> lstPoint)
         {
             double minX = int.MaxValue;
@@ -57,6 +59,7 @@ namespace AutoRoids.Common.Static
             return new Point2d(width / 2.0, height / 2.0);
         }
 
+        // Moves a point set so its rectangular bounds are centered at the origin.
         internal static List<Point2d> AdjustToMiddle(this List<Point2d> lstPoint)
         {
             Point2d pt = GetMiddleOffset(lstPoint);

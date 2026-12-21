@@ -1,15 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using AutoRoids.Common.Static;
+﻿using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameLoop.Input;
 using AutoRoids.GameLoop.Timers;
 using AutoRoids.UserForm;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.UserFormCode
 {
     internal class clsInit
     {
+        // Loads registry settings into the game form and initializes engine input and graphics.
         internal void Init(xmlAutoRoids xmlAutoRoids)
         {
             clsReg clsReg = new clsReg();
@@ -64,6 +65,7 @@ namespace AutoRoids.UserFormCode
             clsSharpDX.Main();
         }
 
+        // Initializes and clears the shared bounding-box collection.
         private void InitBoundingBox()
         {
             if (StaticRock.lstBoundingBox == null)

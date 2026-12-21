@@ -1,7 +1,7 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
 using System.Windows;
-using Microsoft.Win32;
 
 namespace AutoRoids.UserFormCode
 {
@@ -11,16 +11,19 @@ namespace AutoRoids.UserFormCode
         private static readonly string strGPKey = "AutoRoids";
         private static readonly string strGPProgramName = "AutoRoids";
 
+        // Retrieves the saved AutoRoids palette GUID.
         internal String GetAutoRoids()
         {
             return getGuid("AutoRoidsPalette");
         }
 
+        // Stores the idle loop delay in the registry.
         internal void SetIdleDelay(string strValue)
         {
             SaveData("IdleDelay", strValue);
         }
 
+        // Retrieves the idle delay and supplies a parsed integer or zero default.
         internal string GetIdleDelay(out int intIdleDelay)
         {
             string strValue = GetData("IdleDelay");
@@ -34,11 +37,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the configured game scale in the registry.
         internal void SetGameScale(string strValue)
         {
             SaveData("GameScale", strValue);
         }
 
+        // Retrieves the game scale and supplies a parsed double or one default.
         internal string GetGameScale(out double dblSpeed)
         {
             string strValue = GetData("GameScale");
@@ -52,11 +57,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the ship rotation setting in the registry.
         internal void SetShipRotation(string strValue)
         {
             SaveData("ShipRotation", strValue);
         }
 
+        // Retrieves ship rotation and supplies a parsed double or 2.8 default.
         internal string GetShipRotation(out double dblShipRotation)
         {
             string strValue = GetData("ShipRotation");
@@ -70,11 +77,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the ship thrust setting in the registry.
         internal void SetShipThrust(string strValue)
         {
             SaveData("ShipThrust", strValue);
         }
 
+        // Retrieves ship thrust and supplies a parsed double or 16 default.
         internal string GetShipThrust(out double dblShipThrust)
         {
             string strValue = GetData("ShipThrust");
@@ -88,11 +97,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the asteroid count setting in the registry.
         internal void SetRockCount(string strValue)
         {
             SaveData("RockCount", strValue);
         }
 
+        // Retrieves asteroid count and supplies a parsed integer or 12 default.
         internal string GetRockCount(out int intRockCount)
         {
             string strValue = GetData("RockCount");
@@ -106,11 +117,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the asteroid launch angle setting in the registry.
         internal void SetRockAngle(string strValue)
         {
             SaveData("RockAngle", strValue);
         }
 
+        // Retrieves asteroid angle and supplies a parsed double or zero default.
         internal string GetRockAngle(out double dblRockDistance)
         {
             string strValue = GetData("RockAngle");
@@ -124,11 +137,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the minimum asteroid distance in the registry.
         internal void SetRockMinDistance(string strValue)
         {
             SaveData("RockMinDistance", strValue);
         }
 
+        // Retrieves minimum asteroid distance and supplies a parsed double or one default.
         internal string GetRockMinDistance(out double dblRockDistance)
         {
             string strValue = GetData("RockMinDistance");
@@ -142,11 +157,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the maximum asteroid distance in the registry.
         internal void SetRockMaxDistance(string strValue)
         {
             SaveData("RockMaxDistance", strValue);
         }
 
+        // Retrieves maximum asteroid distance and supplies a parsed double or three default.
         internal string GetRockMaxDistance(out double dblRockDistance)
         {
             string strValue = GetData("RockMaxDistance");
@@ -160,11 +177,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the minimum asteroid rotation setting in the registry.
         internal void SetRockMinRotation(string strValue)
         {
             SaveData("RockMinRotation", strValue);
         }
 
+        // Retrieves minimum asteroid rotation and supplies a parsed double or zero default.
         internal string GetRockMinRotation(out double dblRockRotation)
         {
             string strValue = GetData("RockMinRotation");
@@ -178,11 +197,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the maximum asteroid rotation setting in the registry.
         internal void SetRockMaxRotation(string strValue)
         {
             SaveData("RockMaxRotation", strValue);
         }
 
+        // Retrieves maximum asteroid rotation and supplies a parsed double or one default.
         internal string GetRockMaxRotation(out double dblRockRotation)
         {
             string strValue = GetData("RockMaxRotation");
@@ -196,11 +217,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the bullet delay setting in the registry.
         internal void SetBulletDelay(string strValue)
         {
             SaveData("RockBulletDelay", strValue);
         }
 
+        // Retrieves bullet delay and supplies a parsed integer or 150 millisecond default.
         internal string GetBulletDelay(out int dblBulletDelay)
         {
             string strValue = GetData("RockBulletDelay");
@@ -214,11 +237,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores the death-blossom delay setting in the registry.
         internal void SetDeathBlossomDelay(string strValue)
         {
             SaveData("RockDeathBlossomDelay", strValue);
         }
 
+        // Retrieves death-blossom delay and supplies a parsed integer or 50 millisecond default.
         internal string GetDeathBlossomDelay(out int dblBulletDelay)
         {
             string strValue = GetData("RockDeathBlossomDelay");
@@ -232,11 +257,13 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Stores whether the view should zoom to the ship.
         internal void SetZoomToShip(Boolean strValue)
         {
             SaveData("ZoomToShip", strValue.ToString());
         }
 
+        // Retrieves the zoom-to-ship setting, defaulting to false for missing or false values.
         internal Boolean GetZoomToShip()
         {
             string strValue = GetData("ZoomToShip");
@@ -246,11 +273,13 @@ namespace AutoRoids.UserFormCode
             return true;
         }
 
+        // Stores whether the game overlay should be shown.
         internal void SetShowOverlay(Boolean strValue)
         {
             SaveData("ShowOverlay", strValue.ToString());
         }
 
+        // Retrieves the overlay setting, defaulting to true for missing or true values.
         internal Boolean GetShowOverlay()
         {
             string strValue = GetData("ShowOverlay");
@@ -260,11 +289,13 @@ namespace AutoRoids.UserFormCode
             return false;
         }
 
+        // Stores whether collision blocks should be shown.
         internal void SetShowBlocks(Boolean strValue)
         {
             SaveData("ShowBlocks", strValue.ToString());
         }
 
+        // Retrieves the block-display setting, defaulting to true for missing or true values.
         internal Boolean GetShowBlocks()
         {
             string strValue = GetData("ShowBlocks");
@@ -274,11 +305,13 @@ namespace AutoRoids.UserFormCode
             return false;
         }
 
+        // Stores whether engine bounding boxes should be shown.
         internal void SetShowBoundingBox(Boolean strValue)
         {
             SaveData("ShowBoundingBox", strValue.ToString());
         }
 
+        // Retrieves the bounding-box setting, defaulting to true for missing or true values.
         internal Boolean GetShowBoundingBox()
         {
             string strValue = GetData("ShowBoundingBox");
@@ -290,6 +323,7 @@ namespace AutoRoids.UserFormCode
 
         #region "Basic Code"
 
+        // Opens or creates the registry subkey for the AutoRoids application.
         private bool GetGPkey(ref RegistryKey gpKey)
         {
             bool rtnValue;
@@ -312,7 +346,7 @@ namespace AutoRoids.UserFormCode
             return rtnValue;
         }
 
-        // Get GUID of palette or create a new one
+        // Retrieves a palette GUID or creates and stores a new GUID for the requested key.
         private string getGuid(string strKey)
         {
             string strGuid = "";
@@ -350,7 +384,7 @@ namespace AutoRoids.UserFormCode
             return "";
         }
 
-        // Check if the Registry Key contains a subkey
+        // Adds every subkey name below the supplied registry key to the list.
         private bool GetSubKeyList(ref RegistryKey subkey, ref List<string> lstKeys)
         {
             foreach (string item in subkey.GetSubKeyNames())
@@ -361,7 +395,7 @@ namespace AutoRoids.UserFormCode
             return true;
         }
 
-        // Check if the Registry Key contains a subkey
+        // Adds every named value below the supplied registry key to the list.
         private bool GetSubKeyValueList(ref RegistryKey subkey, ref List<string> lstKeys)
         {
             foreach (string item in subkey.GetValueNames())
@@ -374,7 +408,7 @@ namespace AutoRoids.UserFormCode
             return true;
         }
 
-        // Check if the Registry Key contains a subkey
+        // Reports whether the registry key contains a value with the supplied name.
         private bool HasValue(ref RegistryKey subkey, string value)
         {
             foreach (string item in subkey.GetValueNames())
@@ -387,7 +421,7 @@ namespace AutoRoids.UserFormCode
             return false;
         }
 
-        // Delete the name in the SubKey Given
+        // Deletes a matching subkey value from the named registry subkey.
         private bool DeleteSubKeyName(string strKey, string name)
         {
             bool rtnValue = false;
@@ -427,7 +461,7 @@ namespace AutoRoids.UserFormCode
             return rtnValue;
         }
 
-        // Check if the Registry Key contains a subkey
+        // Reports whether the registry key contains a subkey with the supplied name.
         private bool HasSubKey(ref RegistryKey subkey, string value)
         {
             foreach (string item in subkey.GetSubKeyNames())
@@ -440,7 +474,7 @@ namespace AutoRoids.UserFormCode
             return false;
         }
 
-        // get SubKey and or create a new one and return the new key
+        // Opens an existing registry subkey or creates and opens a new one.
         private bool GetSubKey(ref RegistryKey key, string strkey, ref RegistryKey rtnKey)
         {
             try
@@ -463,17 +497,20 @@ namespace AutoRoids.UserFormCode
             }
         }
 
+        // Saves a named setting under the AutoRoids registry program key.
         private void SaveData(string strName, string Value)
         {
             SaveValue(strGPProgramName, strName, Value);
         }
 
+        // Reads a named setting from the AutoRoids registry program key.
         private string GetData(string strName)
         {
             string strValue = GetValue(strGPProgramName, strName);
             return strValue;
         }
 
+        // Writes a named string value into an AutoRoids registry subkey.
         private void SaveValue(string strKey, string myName, string myData)
         {
             RegistryKey gpKey = null;
@@ -486,6 +523,8 @@ namespace AutoRoids.UserFormCode
                 }
             }
         }
+
+        // Reads a named string value from an AutoRoids registry subkey.
         private string GetValue(string strKey, string myName)
         {
             RegistryKey gpKey = null;

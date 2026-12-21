@@ -1,10 +1,11 @@
-﻿using System;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
+using System;
 
 namespace AutoRoids.Common.Formulas
 {
     internal class clsGetRotation
     {
+        // Rotates a point around a center and returns the resulting 3D point.
         internal Point3d RotatePoint(Point3d pointToRotate, Point3d centerPoint, double angleInDegrees)
         {
             double angleInRadians = angleInDegrees * (Math.PI / 180);

@@ -1,15 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.GetPoints
 {
     internal class clsGetPointsBorder
     {
+        // Returns the centered inner or outer border outline, optionally magnified.
         internal List<Point2d> GetBorder(int intPos, Boolean bolScale)
         {
-            intPos = 1;
+            //intPos = 1;
 
             List<Point2d> rtnValue = new List<Point2d>();
             List<Point2d> lstInside = new List<Point2d>()

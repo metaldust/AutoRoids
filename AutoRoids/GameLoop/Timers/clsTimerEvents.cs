@@ -10,6 +10,7 @@ namespace AutoRoids.GameLoop.Timers
 
         private static readonly List<double> lstAverage = new List<double>();
 
+        // Returns the rounded average of recent frame times.
         internal double PrintTime(double dblCurrentTime)
         {
             if (lstAverage.Count > 120)

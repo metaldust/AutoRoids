@@ -1,13 +1,14 @@
-﻿using System;
+﻿using AutoRoids.Common.Enum;
+using SharpDX.DirectInput;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using AutoRoids.Common.Enum;
-using SharpDX.DirectInput;
 
 namespace AutoRoids.GameLoop.Input
 {
     internal class clsKeyboard
     {
+        // Reads keyboard input first and falls back to joystick input when none is pressed.
         internal List<enumDirection> GetDirection()
         {
             List<enumDirection> lstDirection = new List<enumDirection>();
@@ -21,6 +22,7 @@ namespace AutoRoids.GameLoop.Input
             return lstDirection;
         }
 
+        // Maps current joystick axes and buttons into game movement directions.
         internal Boolean GetMovementJoystick(out List<enumDirection> lstDirection)
         {
             Boolean rtnValue = false;
@@ -32,7 +34,6 @@ namespace AutoRoids.GameLoop.Input
             try
             {
                 clsSharpDX.joystick.GetCurrentState(ref joystickState);
-
             }
             catch (Exception)
             {
@@ -59,12 +60,11 @@ namespace AutoRoids.GameLoop.Input
 
                 if (joystickState.Buttons[1] == true) lstDirection.Add(enumDirection.Shield);
                 if (joystickState.Buttons[0] == true) lstDirection.Add(enumDirection.Hyperspace);
-
             }
             return rtnValue;
-
         }
 
+        // Maps pressed keyboard keys into ship movement and weapon directions.
         public bool GetMovementKeyboard(out List<enumDirection> lstDirection)
         {
             Boolean rtnValue = false;
@@ -104,7 +104,6 @@ namespace AutoRoids.GameLoop.Input
 
                             if (lstKeys[i] == Key.Delete) lstDirection.Add(enumDirection.Hyperspace);
                             if (lstKeys[i] == Key.End) lstDirection.Add(enumDirection.DeathBlossom);
-
                         }
                     }
                 }

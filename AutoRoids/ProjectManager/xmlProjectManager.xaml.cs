@@ -1,17 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace AutoRoids
 {
@@ -20,17 +9,20 @@ namespace AutoRoids
     /// </summary>
     public partial class xmlProjectManager : UserControl
     {
+        // Initializes the project manager control and loads sample tree data.
         public xmlProjectManager()
         {
-            InitializeComponent(); 
-            
-            LoadTestData();
+            InitializeComponent();
 
+            LoadTestData();
         }
+
+        // Handles control load notifications; no load-time setup is currently required.
         private void Window_Loaded(object sender, RoutedEventArgs e)
-        { 
+        {
         }
-     
+
+        // Builds and assigns the sample categories and items displayed in the tree view.
         private void LoadTestData()
         {
             var categories = new List<Category>
@@ -42,6 +34,7 @@ namespace AutoRoids
             treeView.ItemsSource = categories;
         }
 
+        // Updates the item list when a category is selected in the tree view.
         private void TreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
         {
             var selectedCategory = treeView.SelectedItem as Category;
@@ -50,6 +43,5 @@ namespace AutoRoids
                 listView.ItemsSource = selectedCategory.Items;
             }
         }
-
     }
 }

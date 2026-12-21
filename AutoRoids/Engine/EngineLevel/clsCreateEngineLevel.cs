@@ -1,17 +1,18 @@
-﻿using System;
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.Common.Static;
 using AutoRoids.Engine.EngineUpdate;
 using AutoRoids.GameBuild.Cache;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameLoop.Movement;
+using System;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Engine.EngineLevel
 {
     internal class clsCreateEngineLevel
     {
+        // Initializes the drawing grid and current engine defaults, then refreshes the view.
         internal void CreateGrid(Boolean bolReset)
         {
             Document acDoc = Application.DocumentManager.MdiActiveDocument;
@@ -38,19 +39,19 @@ namespace AutoRoids.Engine.EngineLevel
             acDoc.Editor.Regen();
         }
 
+        // Resets registry values and game state, optionally recreating player and effects.
         internal void SetDefaultValues(Transaction acTrans, Boolean bolReset)
         {
             clsCreateCommon clsCreateCommon = new clsCreateCommon();
             clsCreateCommon.SetDefaultProperties();
 
-            StaticRock.SetStaticRegistry(bolReset);
+            StaticRock.SetStaticRegistry();
 
             clsCacheGetBoundingBox clsCacheGetBoundingBox = new clsCacheGetBoundingBox();
             clsCacheGetBoundingBox.HideBoundingBox(acTrans);
 
             clsCacheGetDebris clsCacheGetShip = new clsCacheGetDebris();
             clsCacheGetShip.HideDebris(acTrans);
-
 
             if (bolReset)
             {
@@ -69,6 +70,7 @@ namespace AutoRoids.Engine.EngineLevel
             }
         }
 
+        // Creates or refreshes the ship, background, and rock block sets.
         internal void SetDefaultBlocks(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Boolean bolReset)
         {
             if (bolReset)

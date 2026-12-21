@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.CustomClass.Engine
 {
@@ -15,7 +15,7 @@ namespace AutoRoids.CustomClass.Engine
         // Constant Values
         internal readonly double dblScale;
 
-        internal readonly List<List<Point2d>> lstLstOriginalShip;     
+        internal readonly List<List<Point2d>> lstLstOriginalShip;
         // Dynamic Values
 
         internal Point2d ptBlockOrigin;
@@ -33,6 +33,7 @@ namespace AutoRoids.CustomClass.Engine
         private readonly double dblDistance;
         private readonly List<List<Point2d>> lstLstOriginalShield;
 
+        // Initializes ship, shield, geometry, scale, and distance state.
         internal EngineShip(List<BlockReference> lstBlkRefShip,
                             List<BlockReference> lstBlkRefShield,
                             List<List<Point2d>> lstLstOriginalShip,

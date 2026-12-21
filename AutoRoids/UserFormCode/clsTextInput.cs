@@ -1,13 +1,14 @@
-﻿using System;
+﻿using AutoRoids.Common.Static;
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Windows.Controls;
-using AutoRoids.Common.Static;
 
 namespace AutoRoids.UserFormCode
 {
     internal class clsTextInput
     {
+        // Reports whether the named text field represents a floating-point value.
         internal Boolean IsDouble(string strName)
         {
             List<String> lstValue = new List<string> { "txtRockMinDistance", "txtRockMaxDistance",
@@ -20,6 +21,7 @@ namespace AutoRoids.UserFormCode
             return false;
         }
 
+        // Reports whether zero should be rejected for the named text field.
         internal Boolean DisableZero(string strName)
         {
             List<String> lstValue = new List<string> { "txtShipThrust", "txtGameScale" };
@@ -29,7 +31,7 @@ namespace AutoRoids.UserFormCode
             return false;
         }
 
-
+        // Rewrites a lone decimal point as a valid leading-zero decimal value.
         internal string FilterDecimal(string strText)
         {
             if (strText == ".")
@@ -38,6 +40,7 @@ namespace AutoRoids.UserFormCode
             return strText;
         }
 
+        // Validates text according to whether the field is integer or floating-point and whether zero is allowed.
         internal bool IsValidNumber(string strName, string text)
         {
             if (text.Length == 0)
@@ -45,7 +48,6 @@ namespace AutoRoids.UserFormCode
 
             if (IsDouble(strName))
             {
-
                 if (double.TryParse(text, out double dblValue))
                 {
                     if (DisableZero(strName))
@@ -71,10 +73,10 @@ namespace AutoRoids.UserFormCode
                 }
             }
 
-
             return false;
         }
 
+        // Saves text-field values to the matching registry setting and refreshes shared state.
         internal void SaveData(String strName, string strValue)
         {
             clsReg clsReg = new clsReg();
@@ -133,9 +135,10 @@ namespace AutoRoids.UserFormCode
                     break;
             }
 
-            StaticRock.SetStaticRegistry(false);
+            StaticRock.SetStaticRegistry();
         }
 
+        // Retrieves the registry value associated with a named text field.
         internal string GetData(String strName)
         {
             clsReg clsReg = new clsReg();
@@ -188,6 +191,7 @@ namespace AutoRoids.UserFormCode
             return "";
         }
 
+        // Parses and increments a numeric text value, defaulting to one if parsing fails.
         internal string Up(string strValue)
         {
             strValue = double.TryParse(strValue, out double dblText) ? (dblText += 1.0).ToString() : "1";
@@ -195,6 +199,7 @@ namespace AutoRoids.UserFormCode
             return strValue;
         }
 
+        // Parses and decrements a positive numeric value without allowing it below zero.
         internal string Down(string strValue)
         {
             if (double.TryParse(strValue, out double dblText))
@@ -215,6 +220,7 @@ namespace AutoRoids.UserFormCode
             return strValue;
         }
 
+        // Reports whether a string contains only numeric characters.
         internal bool IsNumeric(string text)
         {
             // Use a regular expression to check if the input is numeric
@@ -222,6 +228,7 @@ namespace AutoRoids.UserFormCode
             return !regex.IsMatch(text);
         }
 
+        // Persists a changed checkbox setting after form initialization.
         internal void UpdateChecked(Boolean bolIsInitalized, object sender)
         {
             if (!bolIsInitalized) return;
@@ -242,7 +249,7 @@ namespace AutoRoids.UserFormCode
             if (checkBox.Name == "chkZoomToShip")
                 clsReg.SetZoomToShip((bool)checkBox.IsChecked);
 
-            StaticRock.SetStaticRegistry(false);
+            StaticRock.SetStaticRegistry();
         }
     }
 }

@@ -16,6 +16,7 @@ namespace AutoRoids.CustomClass.Game
         internal double dblPolylineWidth;
         internal enumSize RockSize;
 
+        // Initializes rock spawn state and physical configuration values.
         internal GameRockData(enumSize rockSize,
                               Point2d ptBlockOrigin,
                               double dblBlockRotation,

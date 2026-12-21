@@ -1,19 +1,18 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System.Collections.Generic;
 
 namespace AutoRoids.CustomClass.Engine
 {
     internal class EngineBackGround
     {
         internal readonly List<BlockReference> lstBlkRef;
-
         private readonly List<BlockReference> lstStar;
         private readonly List<Point2d> lstStarOrig;
         private readonly List<Point2d> lstStarCurr;
 
-
+        // Initializes background references and snapshots of star positions.
         internal EngineBackGround(List<BlockReference> lstBlkRefStar,
                                   List<BlockReference> lstBlkRefBorder,
                                   List<Point2d> lstPointOutside,

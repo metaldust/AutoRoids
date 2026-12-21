@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Colors;
+﻿using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.GameBuild.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
@@ -13,6 +13,7 @@ namespace AutoRoids.GameBuild.Cache
         internal static List<Boolean> lstVisible;
         internal static int intPolyline;
 
+        // Reuses or creates a cached polyline for the next debris fragment.
         internal Polyline GetDebris(Transaction acTrans, Database acDb, List<Point2d> lstPoint,
                                     int intColor, double dblWidth)
         {
@@ -41,12 +42,12 @@ namespace AutoRoids.GameBuild.Cache
 
             // acPline.Visible = true;
 
-
             intPolyline++;
 
             return acPline;
         }
 
+        // Updates a cached debris polyline's vertices, color, width, and visibility.
         internal void ModifyDebris(Transaction acTrans, Polyline acPoly, List<Point2d> lstPoint,
                                      int intColor, double dblWidth)
         {
@@ -62,12 +63,13 @@ namespace AutoRoids.GameBuild.Cache
                         acPoly.SetPointAt(i, lstPoint[i]);
                 }
 
-                acPoly.ConstantWidth = dblWidth;       
+                acPoly.ConstantWidth = dblWidth;
 
                 acPoly.Visible = true;
             }
         }
 
+        // Hides every visible cached debris polyline.
         internal void HideDebris(Transaction acTrans)
         {
             if (lstPolyline != null)

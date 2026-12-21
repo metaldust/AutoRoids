@@ -1,11 +1,12 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.DatabaseServices;
+using System;
 using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
 
 namespace AutoRoids.GameBuild.Geometry
 {
     internal class clsDeleteEntity
     {
+        // Hides and clears a collection of general drawing entities.
         internal void HideEntity(Transaction acTrans, ref List<Entity> lstEntity)
         {
             if (lstEntity != null)
@@ -32,6 +33,7 @@ namespace AutoRoids.GameBuild.Geometry
                 lstEntity = new List<Entity>();
         }
 
+        // Erases and clears a collection of block-reference entities.
         internal void DeleteEntity(Transaction acTrans, ref List<BlockReference> lstEntity)
         {
             if (lstEntity != null)
@@ -59,6 +61,7 @@ namespace AutoRoids.GameBuild.Geometry
                 lstEntity = new List<BlockReference>();
         }
 
+        // Erases and clears a collection of database-point entities.
         internal void DeleteEntity(Transaction acTrans, ref List<DBPoint> lstEntity)
         {
             if (lstEntity != null)
@@ -86,6 +89,7 @@ namespace AutoRoids.GameBuild.Geometry
                 lstEntity = new List<DBPoint>();
         }
 
+        // Erases and clears a collection of general drawing entities.
         internal void DeleteEntity(Transaction acTrans, ref List<Entity> lstEntity)
         {
             if (lstEntity != null)

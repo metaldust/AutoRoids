@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.GameBuild.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
@@ -13,7 +13,8 @@ namespace AutoRoids.GameBuild.Cache
         internal static List<Boolean> _lstIsVisible;
         internal static int intBlkRef;
 
-        internal BlockReference GetBullet(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Point2d pt, int intColorIndex)
+        // Reuses or creates a block reference for the next active bullet.
+        internal BlockReference GetBullet(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Point2d pt, int intColorIndex, clsBlockDisplayCache displayCache)
         {
             if (_lstBullet == null)
                 _lstBullet = new List<BlockReference>();
@@ -21,19 +22,20 @@ namespace AutoRoids.GameBuild.Cache
             if (_lstIsVisible == null)
                 _lstIsVisible = new List<Boolean>();
 
-            BlockReference acBlkRef = null;
+            BlockReference acBlkRef;
+            Point3d position = pt.ToPoint3d();
+            double scale = 4 * StaticRock.dblGameScale;
+            clsBlockDisplayCache.DisplayState state = clsBlockDisplayCache.DisplayState.Particle(position, intColorIndex, scale);
 
             if (intBlkRef < _lstBullet.Count)
             {
                 acBlkRef = _lstBullet[intBlkRef];
 
-                if (acBlkRef.IsValid(acTrans))
+                if (displayCache.NeedsUpdate(acBlkRef.ObjectId, state) && acBlkRef.IsValid(acTrans))
                 {
-                    acBlkRef = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
-                    acBlkRef.Position = pt.ToPoint3d();
-                    acBlkRef.Visible = true;
-                    acBlkRef.ColorIndex = intColorIndex;
-                    acBlkRef.ScaleFactors = new Scale3d(4 * StaticRock.dblGameScale);
+                    acBlkRef = (BlockReference)acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForRead);
+                    acBlkRef.UpdateParticleDisplay(position, intColorIndex, scale);
+                    displayCache.Remember(acBlkRef.ObjectId, state);
                 }
                 _lstIsVisible[intBlkRef] = true;
             }
@@ -46,6 +48,7 @@ namespace AutoRoids.GameBuild.Cache
                 acBlkRef.ColorIndex = intColorIndex;
                 _lstBullet.Add(acBlkRef);
                 _lstIsVisible.Add(true);
+                displayCache.Remember(acBlkRef.ObjectId, state);
             }
 
             intBlkRef++;
@@ -53,13 +56,12 @@ namespace AutoRoids.GameBuild.Cache
             return acBlkRef;
         }
 
-        internal void HideBullet(Transaction acTrans)
+        // Hides bullet block references beyond the active bullet count.
+        internal void ReleaseBullet(Transaction acTrans)
         {
             if (_lstBullet != null)
             {
-                int intCount = 0;
-                if (StaticRock.lstBullets.Count > 0)
-                    intCount = StaticRock.lstBullets.Count - 1;
+                int intCount = StaticRock.lstBullets != null ? StaticRock.lstBullets.Count : 0;
 
                 if (_lstIsVisible.Contains(true))
                 {

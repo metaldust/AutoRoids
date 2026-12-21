@@ -53,10 +53,14 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="6" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="72" />
             </Grid.ColumnDefinitions>
 
             <Button x:Name="btnStop" Content="Pause"  Grid.Column="2" Click="btnStop_Click"></Button>
             <Button x:Name="btnReset" Content="Start Game" Grid.Column="0" Click="btnReset_Click"></Button>
+            <TextBox x:Name="txtIdleFps" Grid.Column="4" Text="FPS: --" IsReadOnly="True" IsTabStop="False"
+                     VerticalContentAlignment="Center" ToolTip="Average idle events per second, not rendered frames." />
         </Grid>
 
         <Grid  Grid.Row="5" Grid.Column="2" Background="#f0f0f0">

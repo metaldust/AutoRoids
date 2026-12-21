@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -97,6 +97,7 @@
     <Compile Include="GameBuild\Cache\clsCacheGetExplode.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetDebris.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetRock.cs" />
+    <Compile Include="GameBuild\Cache\clsCacheLevelBlocks.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateBullet.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateCommon.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateExplode.cs" />
@@ -108,6 +109,7 @@
     <Compile Include="Engine\EngineLevel\clsCreateEngineRock.cs" />
     <Compile Include="Engine\EngineLevel\clsCreateEngineShip.cs" />
     <Compile Include="Engine\EngineLevel\clsCreateEngineLevel.cs" />
+    <Compile Include="GameBuild\CreateLevel\clsCreateUFO.cs" />
     <Compile Include="GameBuild\Geometry\clsAddBlock.cs" />
     <Compile Include="GameBuild\Geometry\clsAddHatch.cs" />
     <Compile Include="GameBuild\Geometry\clsAppend.cs" />
@@ -200,6 +202,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Size\" />
+    <Folder Include="UFO\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

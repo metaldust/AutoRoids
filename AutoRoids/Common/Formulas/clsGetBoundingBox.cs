@@ -1,15 +1,15 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.CustomClass.Game;
+using System.Collections.Generic;
 
 namespace AutoRoids.Common.Formulas
 {
     internal class clsGetBoundingBox
     {
+        // Adds transformed corner geometry to the bounding-box registry.
         internal void AddBoundingBox(List<Point2d> lstBox, int intIndexColor)
         {
             if (StaticRock.bolBoundingBox)
@@ -22,7 +22,7 @@ namespace AutoRoids.Common.Formulas
 
                 if (StaticRock.lstBoundingBox == null)
                     StaticRock.lstBoundingBox = new List<EngineBoundingBox>();
-       
+
                 StaticRock.lstBoundingBox.Add(new EngineBoundingBox(lstGameLine, intIndexColor));
             }
 
@@ -32,13 +32,10 @@ namespace AutoRoids.Common.Formulas
             //    {
             //        List<List<Point2d>> lstLstMyLine = lstBox.GroupIntoLines();
 
-
             //        for (int i = 0; i < lstLstMyLine.Count; i++)
             //            // clsCacheGetShip.GetPolyline(acTrans, acDb, lstLstMyLine[i], 3, 1 * StaticRock.dblGameScale);
 
             //            clsCacheGetShip.GetPolyline(acTrans, acDb, lstLstMyLine[i], 3, 1);
-
-
 
             //        List<GameLine> lstGameLine = new List<GameLine>();
 
@@ -50,9 +47,9 @@ namespace AutoRoids.Common.Formulas
             //}
         }
 
+        // Reserved entry point for drawing stored bounding boxes.
         internal void DrawingBoundingBox(Transaction acTrans, Database acDb)
         {
-
             //List<EngineBoundingBox> lstBoundingBox = StaticRock.lstBoundingBox;
 
             //clsCacheGetBoundingBox clsCacheGetBoundingBox = new clsCacheGetBoundingBox();
@@ -70,7 +67,7 @@ namespace AutoRoids.Common.Formulas
             //}
         }
 
-
+        // Calculates and returns the four corners and closing point of a point set.
         internal List<Point2d> GetBoundingBox(List<Point2d> lstPoint)
         {
             if (lstPoint.Count > 0)
@@ -86,23 +83,31 @@ namespace AutoRoids.Common.Formulas
                 return new List<Point2d>();
         }
 
+        // Checks whether two axis-aligned bounding boxes intersect.
+        internal bool BoundingBoxesOverlap(List<Point2d> first, List<Point2d> second)
+        {
+            return first[0].X <= second[2].X && first[2].X >= second[0].X &&
+                   first[0].Y <= second[2].Y && first[2].Y >= second[0].Y;
+        }
+
+        // Finds the minimum and maximum coordinates of a point set.
         private void GetBoundingBox(List<Point2d> lstPoint,
                                      out Point2d ptMin, out Point2d ptMax)
         {
-            double X = 0;
-            double Y = 0;
-
-            ptMin = new Point2d
-              (
-                  X = lstPoint.Min(p => p.X),
-                  Y = lstPoint.Min(p => p.Y)
-              );
-
-            ptMax = new Point2d
-             (
-                 X = lstPoint.Max(p => p.X),
-                 Y = lstPoint.Max(p => p.Y)
-             );
+            double minX = lstPoint[0].X;
+            double minY = lstPoint[0].Y;
+            double maxX = minX;
+            double maxY = minY;
+            for (int i = 1; i < lstPoint.Count; i++)
+            {
+                Point2d point = lstPoint[i];
+                minX = System.Math.Min(minX, point.X);
+                minY = System.Math.Min(minY, point.Y);
+                maxX = System.Math.Max(maxX, point.X);
+                maxY = System.Math.Max(maxY, point.Y);
+            }
+            ptMin = new Point2d(minX, minY);
+            ptMax = new Point2d(maxX, maxY);
         }
     }
 }

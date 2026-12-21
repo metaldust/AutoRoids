@@ -1,6 +1,6 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.Geometry;
+using System;
 using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
 
 namespace AutoRoids.GameBuild.GetPoints
 {
@@ -20,6 +20,7 @@ namespace AutoRoids.GameBuild.GetPoints
         //    return lstPoint;
         //}
 
+        // Returns a regular polygon-shaped shield outline.
         internal List<Point2d> GetShield(int intSides, double dblSize)
         {
             List<Point2d> lstShield = CalculatePolygonVertices(intSides, dblSize);
@@ -27,6 +28,7 @@ namespace AutoRoids.GameBuild.GetPoints
             return lstShield;
         }
 
+        // Calculates and closes the vertices of a regular polygon of the requested size.
         internal List<Point2d> CalculatePolygonVertices(int sides, double inscribedCircleRadius)
         {
             List<Point2d> rtnValue = new List<Point2d>();

@@ -16,6 +16,7 @@ namespace AutoRoids.GameLoop.Timers
         internal Stopwatch StopWatchThrust;
         internal Stopwatch StopWatchRestart;
 
+        // Initializes the stopwatches used for gameplay timing.
         internal GameStopWatch()
         {
             this.StopWatchIdle = new Stopwatch();

@@ -1,18 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.CustomClass.Game;
-using AutoRoids.GameBuild.Geometry;
+using AutoRoids.GameBuild.Cache;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
     internal class clsCreateRock
     {
+        // Creates the block references and engine state for a set of game rocks.
         internal List<EngineRock> CreateGameRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                                int intRockCount, List<enumSize> lstRockSize, Boolean bolGameStart = true)
         {
@@ -28,12 +29,13 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstGameRock;
         }
 
+        // Obtains cached or new block references for all generated rock data.
         internal (List<BlockReference> lstBlockReference,
                   List<String> lstBlockName,
                   List<List<Point2d>> lstLstRockPoint)
             AddBlockReference(Transaction acTrans, Database acDb, BlockTable acBlkTbl, List<GameRockData> lstGameRockData)
         {
-            clsAddBlock clsAddBlock = new clsAddBlock();
+            clsCacheGetRock clsCacheGetRock = new clsCacheGetRock();
             List<BlockReference> lstBlockReference = new List<BlockReference>();
             List<String> lstBlockName = new List<String>();
 
@@ -42,15 +44,9 @@ namespace AutoRoids.GameBuild.CreateLevel
             for (int i = 0; i < lstGameRockData.Count; i++)
             {
                 string strBlockName = String.Format("Rock-{0}", lstGameRockData[i].intPosIndex);
-                lstBlockReference.Add(clsAddBlock.BuildRock(acTrans, acDb, acBlkTbl,
-                                                            strBlockName, "Continuous",
-                                                            lstGameRockData[i].ptBlockOrigin.ToPoint3d(),
-                                                            lstGameRockData[i].dblRotation,
-                                                            lstGameRockData[i].intColorIndex,
-                                                            lstGameRockData[i].intPosIndex,
-                                                            lstGameRockData[i].dblPolylineWidth,
-                                                            lstGameRockData[i].dblScale,
-                                                            out List<Point2d> lstRockPoint));
+                lstBlockReference.Add(clsCacheGetRock.GetRock(acTrans, acDb, acBlkTbl,
+                                                              lstGameRockData[i], strBlockName,
+                                                              out List<Point2d> lstRockPoint));
 
                 lstBlockName.Add(strBlockName);
                 lstLstRockPoint.Add(lstRockPoint);
@@ -59,6 +55,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return (lstBlockReference, lstBlockName, lstLstRockPoint);
         }
 
+        // Builds engine rock objects and initializes their transform matrices.
         internal List<EngineRock> AddGameRock(List<BlockReference> lstBlockReference,
                                               List<String> lstBlockName,
                                               List<List<Point2d>> lstLstRockPoint,
@@ -102,6 +99,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstEngineRock;
         }
 
+        // Generates complete rock placement and movement data for the requested count.
         internal List<GameRockData> GetRockData(int intRockCount, List<enumSize> lstRockSize, Boolean bolGameStart)
         {
             List<Double> lstRotation = new List<double>();

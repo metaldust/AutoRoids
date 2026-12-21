@@ -2,17 +2,16 @@
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
-using static Autodesk.AutoCAD.ApplicationServices.Application;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
-
 [assembly: CommandClass(typeof(AutoRoids.clsGetViewSize))]
-  
+
 namespace AutoRoids
 {
     public class clsGetViewSize
     {
         [CommandMethod("GetViewSize")]
+        // Reports the current view size and draws 95 percent and 100 percent view bounds.
         public static void RunMyCommand()
         {
             Document dwg = Application.DocumentManager.MdiActiveDocument;

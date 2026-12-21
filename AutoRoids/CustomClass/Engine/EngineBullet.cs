@@ -7,11 +7,11 @@ namespace AutoRoids.CustomClass.Engine
     {
         internal Point2d ptOrigin;
         internal double dblAngle;
-        internal double dblDistance;
         internal double dblTraveled;
         internal double dblMaxTravel;
         internal int intColor = 3;
 
+        // Initializes a bullet with origin, angle, and configured travel limit.
         internal EngineBullet(Point2d ptOrigin,
                               double dblAngle)
         {

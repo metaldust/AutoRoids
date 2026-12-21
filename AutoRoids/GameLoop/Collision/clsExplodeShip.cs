@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
@@ -8,6 +6,8 @@ using AutoRoids.CustomClass.Game;
 using AutoRoids.Engine.EngineUpdate;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameLoop.Movement;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Collision
 {
@@ -17,6 +17,7 @@ namespace AutoRoids.GameLoop.Collision
         private static readonly List<Double> _lstRotation = new List<double>();
         private static readonly List<Double> _lstOffset = new List<double>();
 
+        // Starts or advances the ship explosion using the current ship state.
         internal void ExplodeShip(Transaction acTrans)
         {
             EngineShip engineShip = StaticRock.engineShip;
@@ -24,6 +25,7 @@ namespace AutoRoids.GameLoop.Collision
             ExplodeShip(engineShip, acTrans);
         }
 
+        // Animates ship debris and resets or removes the ship after explosion completion.
         private void ExplodeShip(EngineShip engineShip, Transaction acTrans)
         {
             clsCenterCollision clsCenterCollision = new clsCenterCollision();
@@ -60,6 +62,7 @@ namespace AutoRoids.GameLoop.Collision
             }
         }
 
+        // Converts exploded ship line segments into tracked debris entities.
         private void CreateShipDebris(List<List<Point2d>> lstLstMyLine)
         {
             List<GameLine> lstGameLine = new List<GameLine>();
@@ -72,7 +75,7 @@ namespace AutoRoids.GameLoop.Collision
             StaticRock.lstShipDebris.Add(new EngineShipDebris(lstGameLine, 3, 1));
         }
 
-
+        // Generates debris line groups and random rotation and offset values.
         private List<List<Point2d>> SetRandomValues(EngineShip engineShip)
         {
             clsCreatePoints clsGeneratePoints = new clsCreatePoints();
@@ -94,6 +97,7 @@ namespace AutoRoids.GameLoop.Collision
             return lstLstMyLine;
         }
 
+        // Rotates and offsets one ship-debris line around the explosion center.
         private List<Point2d> Rotate(List<Point2d> lstMyLine, Point2d ptOrigin,
                                       double dblOffset, double dblRotation)
         {
@@ -119,10 +123,11 @@ namespace AutoRoids.GameLoop.Collision
             return lstMyLine;
         }
 
+        // Applies an AutoCAD 2D rotation matrix to a debris segment's endpoints.
         private void RotatePoints(ref Point2d start, ref Point2d end, Point2d midPoint, double angleInDegrees)
         {
             angleInDegrees = angleInDegrees.ToRadians();
-        
+
             // Create a 2D rotation matrix around the midpoint
             Matrix3d rotationMatrix = Matrix3d.Rotation(angleInDegrees, Vector3d.ZAxis, midPoint.ToPoint3d());
 

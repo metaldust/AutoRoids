@@ -1,11 +1,12 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.Common.Static;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Geometry
 {
     internal class clsAppend
     {
+        // Adds a polyline entity to the shared game-line collection.
         internal void AppendToEntity(Polyline acEntity)
         {
             if (StaticRock.lstLines == null)
@@ -14,6 +15,7 @@ namespace AutoRoids.GameBuild.Geometry
             StaticRock.lstLines.Add(acEntity);
         }
 
+        // Adds a database-point entity to the shared game-point collection.
         internal void AppendToEntity(DBPoint acEntity)
         {
             if (StaticRock.lstPoint == null)

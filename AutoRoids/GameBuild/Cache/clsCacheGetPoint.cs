@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Colors;
+﻿using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.GameBuild.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
@@ -13,6 +13,7 @@ namespace AutoRoids.GameBuild.Cache
         internal static List<DBPoint> _lstPoint;
         internal static int intPoint;
 
+        // Reuses or creates a cached AutoCAD point entity at the requested position.
         internal DBPoint GetPoint(Transaction acTrans, Database acDb, Point2d pt, int intColor)
         {
             if (_lstPoint == null)
@@ -38,6 +39,7 @@ namespace AutoRoids.GameBuild.Cache
             return acPoint;
         }
 
+        // Updates a cached point's position, color, and visibility.
         internal void ModifyPoint(Transaction acTrans, DBPoint acPoint, Point2d pt, int intColor)
         {
             acPoint = acTrans.GetObject(acPoint.ObjectId, OpenMode.ForWrite) as DBPoint;
@@ -49,6 +51,7 @@ namespace AutoRoids.GameBuild.Cache
             acPoint.Visible = true;
         }
 
+        // Hides all valid, currently visible cached point entities.
         internal void HidePoint(Transaction acTrans)
         {
             if (_lstPoint != null)

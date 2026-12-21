@@ -1,8 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.UserFormCode;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.Common.Static
 {
@@ -55,15 +55,18 @@ namespace AutoRoids.Common.Static
         //internal static Boolean bolShowBlocks;
         //internal static Boolean bolShowOverlay;
         internal static Boolean bolBoundingBox;
+
         internal static Boolean bolZoomToShip;
 
         // Engine Objects
         internal static List<EngineRock> lstEngineRock;
+
         internal static List<EngineBullet> lstBullets;
         internal static List<EngineExplode> lstExplode;
 
         // Temp Lines
         internal static List<EngineBoundingBox> lstBoundingBox;
+
         internal static List<EngineShipDebris> lstShipDebris;
 
         internal static EngineShip engineShip;
@@ -73,7 +76,8 @@ namespace AutoRoids.Common.Static
         internal static List<Polyline> lstLines = new List<Polyline>();
         internal static List<DBPoint> lstPoint = new List<DBPoint>();
 
-        internal static void SetStaticRegistry(Boolean bolInit)
+        // Loads rock configuration values from the application registry.
+        internal static void SetStaticRegistry()
         {
             clsReg clsReg = new clsReg();
 
@@ -94,8 +98,8 @@ namespace AutoRoids.Common.Static
             clsReg.GetDeathBlossomDelay(out intDeathBlossomDelay);
 
             clsReg.GetBulletDelay(out intBulletDelay);
- ;
-            StaticRock.bolBoundingBox = clsReg.GetShowBoundingBox(); 
+            
+            StaticRock.bolBoundingBox = clsReg.GetShowBoundingBox();
             StaticRock.bolZoomToShip = clsReg.GetZoomToShip();
             StaticRock.dblBulletOffset = dblShipMaxSpeed * 2;
         }

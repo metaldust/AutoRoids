@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Windows.Controls;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Formulas;
@@ -9,11 +6,14 @@ using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameLoop.Movement;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Fire
 {
     internal class clsFireCollision
     {
+        // Advances explosion particles and removes them after their lifespan ends.
         internal void OffsetExplode()
         {
             List<EngineExplode> lstExplode = StaticRock.lstExplode;
@@ -44,6 +44,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Detects collisions between active rocks and creates an explosion for a pair.
         internal Boolean RockCollision(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
         {
             for (int k = StaticRock.lstEngineRock.Count - 1; k >= 0; k--)
@@ -60,18 +61,17 @@ namespace AutoRoids.GameLoop.Fire
                             List<Point2d> lstRock1 = rock1.lstMatrix3d;
                             List<Point2d> lstRock2 = rock2.lstMatrix3d;
 
-                            if (CheckInside(acTrans, acDb, acBlkTbl, rock1, rock2, lstRock1, lstRock2, j) || 
+                            if (CheckInside(acTrans, acDb, acBlkTbl, rock1, rock2, lstRock1, lstRock2, j) ||
                                 CheckInside(acTrans, acDb, acBlkTbl, rock2, rock1, lstRock2, lstRock1, k))
-                                    return true;
-
+                                return true;
                         }
                     }
-
                 }
             }
             return false;
         }
 
+        // Checks whether a rock vertex is inside another rock and explodes the latter.
         internal Boolean CheckInside(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                   EngineRock rock1, EngineRock rock2, List<Point2d> lstRock1, List<Point2d> lstRock2, int j)
         {
@@ -93,13 +93,15 @@ namespace AutoRoids.GameLoop.Fire
             return false;
         }
 
-
+        // Detects an active rock overlapping the ship and starts rock and ship explosions.
         internal Boolean ShipCollision(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
         {
             EngineShip engineShip = StaticRock.engineShip;
 
             // Matrix is Set at Wrap
             List<Point2d> lstShip = engineShip.lstLstMatrix3dShip[0];
+            clsGetIntersection clsGetIntersection = new clsGetIntersection();
+            clsGetBoundingBox clsGetBoundingBox = new clsGetBoundingBox();
 
             for (int k = StaticRock.lstEngineRock.Count - 1; k >= 0; k--)
             {
@@ -109,26 +111,21 @@ namespace AutoRoids.GameLoop.Fire
                 {
                     List<Point2d> lstRock = engineRock.lstMatrix3d;
 
-                    for (int p = 0; p < lstShip.Count; p++)
+                    if (lstShip != null && lstShip.Count > 0 && lstRock != null && lstRock.Count > 0 &&
+                        clsGetBoundingBox.BoundingBoxesOverlap(engineShip.lstLstBoundingBoxShip[0], engineRock.lstBoundingBox) &&
+                        clsGetIntersection.PolygonsOverlap(lstShip, lstRock))
                     {
-                        if (lstShip != null && lstRock != null)
-                        {
-                            clsGetInsideBoundary clsGetInsideBoundary = new clsGetInsideBoundary();
-                            if (clsGetInsideBoundary.IsInside(lstShip[p], lstRock))
-                            {
-                                double dblAngle = engineShip.ptBlockOrigin.GetAngle(engineRock.ptBlockOrigin);
-                                ExplodeRock(acTrans, acDb, acBlkTbl, engineRock, k, dblAngle);
-                                StaticRock.lstEngineRock[k].bolExploded = true;
-                                return true;
-                            }
-                        }
+                        double dblAngle = engineShip.ptBlockOrigin.GetAngle(engineRock.ptBlockOrigin);
+                        ExplodeRock(acTrans, acDb, acBlkTbl, engineRock, k, dblAngle);
+                        StaticRock.lstEngineRock[k].bolExploded = true;
+                        return true;
                     }
                 }
             }
             return false;
         }
 
-
+        // Checks each bullet against rocks and marks bullets that hit a rock.
         internal void FireCollision(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
         {
             for (int i = StaticRock.lstBullets.Count - 1; i >= 0; i--)
@@ -143,6 +140,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Finds rocks containing a bullet point and creates replacement rocks and debris.
         internal Boolean FireCollision(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                        Point2d pt, double dblAngle)
         {
@@ -155,6 +153,7 @@ namespace AutoRoids.GameLoop.Fire
             // List<Double> lstDistance = new List<double>();
             List<Double> lstScale = new List<double>();
             List<int> lstColor = new List<int>();
+            clsGetInsideBoundary clsGetInsideBoundary = new clsGetInsideBoundary();
 
             for (int k = StaticRock.lstEngineRock.Count - 1; k >= 0; k--)
             {
@@ -163,8 +162,11 @@ namespace AutoRoids.GameLoop.Fire
                 if (!engineRock.bolExploded)
                 {
                     List<Point2d> lstMatrix3d = engineRock.lstMatrix3d;
-                    clsGetInsideBoundary clsGetInsideBoundary = new clsGetInsideBoundary();
-                    if (clsGetInsideBoundary.IsInside(pt, lstMatrix3d))
+                    List<Point2d> bounds = engineRock.lstBoundingBox;
+                    if ((bounds == null || bounds.Count < 3 ||
+                         (pt.X >= bounds[0].X && pt.X <= bounds[2].X &&
+                          pt.Y >= bounds[0].Y && pt.Y <= bounds[2].Y)) &&
+                        clsGetInsideBoundary.IsInside(pt, lstMatrix3d))
                     {
                         // Delete Bullet
                         rtnValue = true;
@@ -190,7 +192,6 @@ namespace AutoRoids.GameLoop.Fire
                            lstSize,
                            lstIndexColor);
 
-
                 AddExplode(lstOrigin,
                            lstScale,
                            lstColor);
@@ -199,11 +200,10 @@ namespace AutoRoids.GameLoop.Fire
             return rtnValue;
         }
 
-
+        // Creates fragments and debris for a rock hit or rock-to-rock collision.
         internal void ExplodeRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                   EngineRock engineRock, int k, double dblAngle)
         {
-
             List<Point2d> lstOrigin = new List<Point2d>();
             List<Double> lstAngle = new List<Double>();
             List<enumSize> lstSize = new List<enumSize>();
@@ -211,7 +211,6 @@ namespace AutoRoids.GameLoop.Fire
             //List<Double> lstDistance = new List<double>();
             List<Double> lstScale = new List<double>();
             List<int> lstColor = new List<int>();
-
 
             lstOrigin.Add(engineRock.ptBlockOrigin);
             lstAngle.Add(dblAngle);
@@ -226,12 +225,12 @@ namespace AutoRoids.GameLoop.Fire
                        lstSize,
                        lstIndexColor);
 
-
             AddExplode(lstOrigin,
                        lstScale,
                        lstColor);
         }
 
+        // Adds explosion entities at each supplied origin and scale.
         internal void AddExplode(List<Point2d> lstOrigin,
                                  List<double> lstScale,
                                  List<int> lstColor)
@@ -243,6 +242,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Creates smaller replacement rocks for each non-small exploded rock.
         internal void AddNewRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                  List<Point2d> lstOrigin,
                                  List<Double> lstAngle,

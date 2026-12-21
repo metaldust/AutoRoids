@@ -1,19 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
     internal class clsCreatePoints
     {
+        internal static readonly Random _random = new Random();
+
+        // Returns the shared random generator used for level point creation.
         internal Random GetRandom()
         {
-            int i = (int)(DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond);
-
-            return new Random(i);
+            return _random;
         }
 
+        // Generates one random point within the configured outer play area.
         internal Point2d GetPoint()
         {
             Random random = GetRandom();
@@ -21,6 +23,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return GetRandomPoint(random, StaticRock.dblOuterWidth, StaticRock.dblOuterHeight);
         }
 
+        // Generates spaced level points while excluding the start box or ship vicinity.
         internal List<Point2d> GetPoints(int numPoints, Boolean bolGameStart)
         {
             Random random = GetRandom();
@@ -54,6 +57,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstTotal;
         }
 
+        // Appends generated points until the requested point count is reached.
         private void Append(List<Point2d> lstPoint, int numPoints,
                             ref List<Point2d> lstTotal)
         {
@@ -66,6 +70,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             }
         }
 
+        // Generates spaced points outside a rectangular exclusion area.
         private List<Point2d> GenerateRandomPoints(Random random, double outerWidth, double outerHeight,
                                                    double innerWidth, double innerHeight,
                                                    int numPoints, double minSpacing)
@@ -111,7 +116,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstPoints;
         }
 
-
+        // Generates spaced points outside a circular exclusion area around the ship.
         private List<Point2d> GenerateRandomPoints(Random random, Point2d centerPoint, double outerWidth, double outerHeight,
                                                    double innerRadius, int numPoints, double minSpacing)
         {
@@ -154,6 +159,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstPoints;
         }
 
+        // Generates a random point within the supplied outer width and height.
         private Point2d GetRandomPoint(Random random, double outerWidth, double outerHeight)
         {
             double x = (random.NextDouble() - 0.5) * outerWidth;

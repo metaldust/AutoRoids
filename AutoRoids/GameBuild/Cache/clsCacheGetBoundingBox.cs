@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Colors;
+﻿using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Cache
 {
@@ -15,8 +15,9 @@ namespace AutoRoids.GameBuild.Cache
         internal static List<Boolean> lstVisible;
         internal static int intPolyline;
 
+        // Reuses or creates a cached polyline for the requested bounding box.
         internal Polyline GetBoundingBox(Transaction acTrans, Database acDb, List<Point2d> lstPoint,
-                                       int intColor, double dblWidth)
+                                       int intColor, double dblWidth, clsBlockDisplayCache displayCache)
         {
             if (lstPolyline == null)
                 lstPolyline = new List<Polyline>();
@@ -29,7 +30,15 @@ namespace AutoRoids.GameBuild.Cache
             if (intPolyline < lstPolyline.Count)
             {
                 acPline = lstPolyline[intPolyline];
-                ModifyBoundingBox(acTrans, acPline, lstPoint, intColor, dblWidth);
+                if (lstPoint.Count == 2)
+                {
+                    clsBlockDisplayCache.DisplayState state = clsBlockDisplayCache.DisplayState.DebugLine(lstPoint[0], lstPoint[1], intColor, dblWidth);
+                    if (displayCache.NeedsUpdate(acPline.ObjectId, state) &&
+                        ModifyBoundingBox(acTrans, acPline, lstPoint, intColor, dblWidth))
+                        displayCache.Remember(acPline.ObjectId, state);
+                }
+                else
+                    ModifyBoundingBox(acTrans, acPline, lstPoint, intColor, dblWidth);
                 lstVisible[intPolyline] = true;
             }
             else
@@ -46,7 +55,8 @@ namespace AutoRoids.GameBuild.Cache
             return acPline;
         }
 
-        internal void ModifyBoundingBox(Transaction acTrans, Polyline acPoly, List<Point2d> lstPoint,
+        // Updates a cached bounding polyline's geometry, color, width, and visibility.
+        internal bool ModifyBoundingBox(Transaction acTrans, Polyline acPoly, List<Point2d> lstPoint,
                                      int intColor, double dblWidth)
         {
             if (acPoly.ObjectId.IsValid && !acPoly.ObjectId.IsErased)
@@ -64,9 +74,12 @@ namespace AutoRoids.GameBuild.Cache
                 acPoly.ConstantWidth = dblWidth;
 
                 acPoly.Visible = true;
+                return acPoly.NumberOfVertices == lstPoint.Count;
             }
+            return false;
         }
 
+        // Hides all currently visible cached bounding polylines.
         internal void HideBoundingBox(Transaction acTrans)
         {
             if (lstPolyline != null)
@@ -91,6 +104,7 @@ namespace AutoRoids.GameBuild.Cache
             }
         }
 
+        // Hides cached bounding polylines beyond the active bounding-box line count.
         internal void HideRemaining(Transaction acTrans)
         {
             if (lstPolyline != null)
@@ -113,6 +127,7 @@ namespace AutoRoids.GameBuild.Cache
             }
         }
 
+        // Counts the line entities represented by the active engine bounding boxes.
         private int GetCount()
         {
             int intLineCount = 0;

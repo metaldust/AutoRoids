@@ -1,11 +1,13 @@
-﻿using System;
-using SharpDX.DirectInput;
+﻿using SharpDX.DirectInput;
+using System;
 
 namespace AutoRoids.GameLoop.Input
 {
     internal static class clsSharpDX
     {
         internal static Boolean bolJoystickValid;
+
+        // Initializes DirectInput keyboard and joystick devices.
         internal static void Main()
         {
             MainForKeyboard();
@@ -16,6 +18,7 @@ namespace AutoRoids.GameLoop.Input
 
         internal static Joystick joystick = null;
 
+        // Creates and acquires the DirectInput keyboard device.
         private static void MainForKeyboard()
         {
             // Initialize DirectInput
@@ -29,7 +32,8 @@ namespace AutoRoids.GameLoop.Input
             keyboard.Acquire();
         }
 
-        static Boolean MainForJoystick()
+        // Finds and acquires a gamepad or joystick, reporting whether setup succeeds.
+        private static Boolean MainForJoystick()
         {
             try
             {
@@ -76,9 +80,7 @@ namespace AutoRoids.GameLoop.Input
             catch (Exception)
             {
                 return false;
-
             }
-
         }
     }
 }

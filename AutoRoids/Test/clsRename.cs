@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,8 +8,8 @@ namespace AutoRoids.Test
 {
     internal class clsRename
     {
-
-        static void Main(string[] args)
+        // Sorts filenames from the configured directory and writes their numbered order to a file.
+        private static void Main(string[] args)
         {
             string directoryPath = @"C:\YourDirectory"; // Directory containing the files
             string outputPath = @"C:\YourDirectory\sortedFiles.txt"; // Output file to save sorted filenames with index
@@ -38,6 +37,7 @@ namespace AutoRoids.Test
     // Custom comparer for natural string sorting
     public class NaturalStringComparer : IComparer<string>
     {
+        // Compares alternating digit and non-digit segments, ignoring text case.
         public int Compare(string x, string y)
         {
             // Use regular expressions to separate numbers from text
@@ -65,7 +65,4 @@ namespace AutoRoids.Test
             return xMatches.Count.CompareTo(yMatches.Count);
         }
     }
-
-
 }
-

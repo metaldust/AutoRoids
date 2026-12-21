@@ -1,15 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.Geometry
 {
     internal class clsAddGeometry
     {
+        // Creates and adds a colored polyline entity to model space.
         internal Polyline AddPolyLine(Transaction acTrans, Database acDb, List<Point2d> lstPoint, int intColor, double dblWidth = 0, Boolean bolClosePolyline = true)
         {
             BlockTable acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForRead) as BlockTable;
@@ -39,6 +40,7 @@ namespace AutoRoids.GameBuild.Geometry
             return acPline;
         }
 
+        // Creates and adds a colored circle entity to model space.
         internal Entity AddCircle(Transaction acTrans, Database acDb, double dblSize, int intColor, double dblWidth = 0)
         {
             BlockTable acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForRead) as BlockTable;
@@ -61,6 +63,7 @@ namespace AutoRoids.GameBuild.Geometry
             return acCircle;
         }
 
+        // Loads a missing AutoCAD linetype and commits the linetype-table transaction.
         public static void LoadLinetype(string strLineType)
         {
             // Get the current document and database
@@ -86,6 +89,7 @@ namespace AutoRoids.GameBuild.Geometry
             }
         }
 
+        // Creates and adds a colored database point entity to model space.
         internal DBPoint AddPoint(Transaction acTrans, Database acDb, Point2d ptPoint, int intColor)
         {
             BlockTable acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForRead) as BlockTable;

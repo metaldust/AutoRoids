@@ -1,17 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.UserFormCode;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace AutoRoids.GameLoop.Movement
 {
     internal class clsMoveShip
     {
+        // Updates the ship's rotation, velocity, position, wrapping, and view.
         internal void ProcessShipMovement(ref EngineShip EngineShip, List<enumDirection> lstDirection)
         {
             Point2d pt = EngineShip.ptBlockOrigin;
@@ -38,6 +39,7 @@ namespace AutoRoids.GameLoop.Movement
             }
         }
 
+        // Adjusts the ship's facing angle from left and right input.
         internal void GetRotate(List<enumDirection> lstDirection, ref double dblAngle)
         {
             for (int i = 0; i < lstDirection.Count; i++)
@@ -58,8 +60,8 @@ namespace AutoRoids.GameLoop.Movement
         public static double dblLocalAngle = 0.0;
         public static double dblAccelerationAngle = 0.0;
         public static double dblVelocity = 0.0;
- 
 
+        // Applies acceleration, deceleration, and directional movement to the ship.
         private void ShipPhysics(Boolean m_bAccelerating, double dblAngleLocal, ref Point2d position)
         {
             dblAccelerationAngle = (dblAngleLocal + 90.0).ToRadians();
@@ -131,6 +133,7 @@ namespace AutoRoids.GameLoop.Movement
             position = ptNew;
         }
 
+        // Prints the ship's velocity and traveled distance for debugging.
         private void ShowDebug(Point2d position, Point2d ptNew)
         {
             double dblLength = ptNew.GetDistance(position);

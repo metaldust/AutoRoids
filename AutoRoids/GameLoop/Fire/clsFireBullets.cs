@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
@@ -9,11 +7,14 @@ using AutoRoids.GameBuild.Geometry;
 using AutoRoids.GameBuild.GetPoints;
 using AutoRoids.GameLoop.Movement;
 using AutoRoids.GameLoop.Timers;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Fire
 {
     internal class clsFireBullets
     {
+        // Dispatches death-blossom or standard bullet creation from input commands.
         internal void FireBullet(List<enumDirection> lstDirection)
         {
             if (lstDirection.Contains(enumDirection.DeathBlossom) &&
@@ -30,6 +31,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Advances active bullets and removes them after reaching maximum travel.
         internal void OffsetBullets()
         {
             double dblOffset = StaticRock.dblBulletOffset;
@@ -67,6 +69,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Creates a bullet at the ship's firing point when the delay permits.
         internal void AddBullet()
         {
             if (CanFire(StaticRock.intBulletDelay))
@@ -81,9 +84,11 @@ namespace AutoRoids.GameLoop.Fire
 
                 // Save back
                 StaticRock.lstBullets.Add(EngineBullets);
-            };
+            }
+            ;
         }
 
+        // Creates a death-blossom explosion when its firing delay permits.
         internal void AddDeathBlossom()
         {
             if (CanFire(StaticRock.intDeathBlossomDelay))
@@ -94,6 +99,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Calculates the bullet's initial position and firing angle from the ship.
         internal Point2d GetStartPoint(out double dblAngle)
         {
             dblAngle = StaticRock.engineShip.dblBlockRotation;
@@ -105,6 +111,7 @@ namespace AutoRoids.GameLoop.Fire
             return ptOrigin.CalculatePoint(StaticRock.engineShip.dblBlockRotation, dblOffset);
         }
 
+        // Checks a weapon timer and starts or restarts it based on the configured delay.
         internal Boolean CanFire(int intDelay)
         {
             Boolean rtnValue = false;
@@ -129,6 +136,7 @@ namespace AutoRoids.GameLoop.Fire
             return rtnValue;
         }
 
+        // Wraps every active bullet across the play-area border.
         internal void WrapBullet()
         {
             clsGetPointsBorder clsGetPointsBorder = new clsGetPointsBorder();
@@ -148,6 +156,7 @@ namespace AutoRoids.GameLoop.Fire
             }
         }
 
+        // Wraps one bullet position across the supplied border.
         internal void WrapBullet(double dblScale, ref Point2d pt, Double dblAngle, List<Point2d> lstBorder)
         {
             clsWrap clsWrap = new clsWrap();
@@ -156,8 +165,7 @@ namespace AutoRoids.GameLoop.Fire
 
             List<Point2d> lstBox = pt.CreateBoundingBoxFromPoint(dblScale);
 
-            clsWrap.WrapPosition(lstBox, lstBorder, dblRise, dblRun, 3, false, ref pt);;
+            clsWrap.WrapPosition(lstBox, lstBorder, dblRise, dblRun, 3, false, ref pt); ;
         }
-
     }
 }

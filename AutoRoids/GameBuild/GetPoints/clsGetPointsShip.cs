@@ -1,12 +1,13 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.GetPoints
 {
     internal class clsGetPointsShip
     {
+        // Returns a ship-related outline transformed by the supplied 3D matrix.
         internal List<Point2d> GetShip(int intPos, Matrix3d matrix3D)
         {
             List<Point2d> lstPoint = GetShip(intPos);
@@ -21,6 +22,7 @@ namespace AutoRoids.GameBuild.GetPoints
             return lstPoint;
         }
 
+        // Selects the ship hull, thrust, shield-inner, or shield-outer outline.
         internal List<Point2d> GetShip(int intPos)
         {
             switch (intPos)
@@ -39,6 +41,7 @@ namespace AutoRoids.GameBuild.GetPoints
             }
         }
 
+        // Builds and rotates the centered ship hull outline to its game orientation.
         internal List<Point2d> GetShip()
         {
             List<Point2d> lstShip = new List<Point2d>()
@@ -50,6 +53,8 @@ namespace AutoRoids.GameBuild.GetPoints
                new Point2d(-0.5,-1),
                new Point2d(-1, -1.5)
             };
+
+            //  lstShip = AddMidPoint(lstShip);
 
             // Adjust Center Point to be in the middle of circle.
             double dblOffset = 0.166;
@@ -65,6 +70,24 @@ namespace AutoRoids.GameBuild.GetPoints
             return lstShip;
         }
 
+        // Inserts midpoint vertices between adjacent ship outline points.
+        internal List<Point2d> AddMidPoint(List<Point2d> lstPoints)
+        {
+            List<Point2d> lstNewPoints = new List<Point2d>();
+            for (int i = 0; i < lstPoints.Count - 1; i++)
+            {
+                Point2d pt1 = lstPoints[i];
+                Point2d pt2 = lstPoints[i + 1];
+                lstNewPoints.Add(pt1);
+                double dblMidX = (pt1.X + pt2.X) / 2;
+                double dblMidY = (pt1.Y + pt2.Y) / 2;
+                Point2d ptMid = new Point2d(dblMidX, dblMidY);
+                lstNewPoints.Add(ptMid);
+            }
+            return lstNewPoints;
+        }
+
+        // Builds and rotates the centered ship thrust flame outline.
         internal List<Point2d> GetThrust()
         {
             List<Point2d> lstThrust = new List<Point2d>()
@@ -87,6 +110,7 @@ namespace AutoRoids.GameBuild.GetPoints
             return lstThrust;
         }
 
+        // Returns the smaller, inner shield polygon around the ship.
         internal List<Point2d> GetInside()
         {
             clsGetPointsShield clsGetPointsShield = new clsGetPointsShield();
@@ -94,6 +118,7 @@ namespace AutoRoids.GameBuild.GetPoints
             return clsGetPointsShield.GetShield(6, 4.0);
         }
 
+        // Returns the outer shield polygon around the ship.
         internal List<Point2d> GetOutside()
         {
             clsGetPointsShield clsGetPointsShield = new clsGetPointsShield();

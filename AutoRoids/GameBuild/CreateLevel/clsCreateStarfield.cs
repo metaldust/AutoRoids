@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
     internal class clsCreateStarfield
     {
+        // Generates the scaled, evenly spaced points for the game starfield.
         internal List<Point2d> GetStarField()
         {
             clsCreatePoints clsGeneratePoints = new clsCreatePoints();
@@ -14,6 +15,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return GetStarField(random, StaticRock.dblOuterWidth + 425, StaticRock.dblOuterHeight + 425, 100, 100);
         }
 
+        // Generates randomly distributed star points that maintain minimum spacing.
         private List<Point2d> GetStarField(Random random, double outerWidth, double outerHeight,
                                          int numPoints, double minSpacing)
         {

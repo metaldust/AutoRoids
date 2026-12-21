@@ -1,35 +1,36 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.CustomClass.Game;
+using AutoRoids.GameBuild.Cache;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.UserFormCode;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.Engine.EngineLevel
 {
     internal class clsCreateEngineRock
     {
-        private void DeleteGameRock(Transaction acTrans)
+        // Releases existing rock blocks and clears the cached rock list.
+        private void DeleteGameRock(Transaction acTrans, Database acDb)
         {
             List<EngineRock> lstEngineRock = StaticRock.lstEngineRock;
 
             if (lstEngineRock != null)
             {
-                List<BlockReference> lstBlockReference = new List<BlockReference>();
+                clsCacheGetRock clsCacheGetRock = new clsCacheGetRock();
 
                 for (int i = 0; i < lstEngineRock.Count; i++)
-                    lstBlockReference.Add(lstEngineRock[i].acBlkRef);
-
-                lstBlockReference.DeleteBlockReference(acTrans);
+                    clsCacheGetRock.ReleaseRock(acTrans, acDb, lstEngineRock[i].acBlkRef);
 
                 StaticRock.lstEngineRock.Clear();
             }
         }
 
+        // Creates registered game rocks and returns their initialized engine objects.
         internal List<EngineRock> CreateGameRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                                  Boolean bolGameStart = true)
         {
@@ -38,7 +39,7 @@ namespace AutoRoids.Engine.EngineLevel
 
             List<enumSize> lstRockSize = new List<enumSize> { enumSize.Large };
 
-            DeleteGameRock(acTrans);
+            DeleteGameRock(acTrans, acDb);
 
             List<EngineRock> rtnValue = new List<EngineRock>();
 

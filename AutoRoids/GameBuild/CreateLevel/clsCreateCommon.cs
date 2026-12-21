@@ -1,11 +1,12 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.DatabaseServices;
+using System;
 using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
     internal class clsCreateCommon
     {
+        // Applies the game-required AutoCAD linetype scale and viewport settings.
         internal void SetDefaultProperties()
         {
             try
@@ -20,12 +21,14 @@ namespace AutoRoids.GameBuild.CreateLevel
             }
         }
 
+        // Hides each block reference in the supplied collection.
         internal void HideBlockReference(Transaction acTrans, List<BlockReference> lstBlkRef)
         {
             for (int i = 0; i < lstBlkRef.Count; i++)
                 HideBlockReference(acTrans, lstBlkRef[i]);
         }
 
+        // Hides one block reference through a write-enabled drawing transaction.
         internal void HideBlockReference(Transaction acTrans, BlockReference acBlkRef)
         {
             if (acBlkRef.Visible)

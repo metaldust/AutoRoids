@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using AutoRoids.Common.Enum;
+﻿using AutoRoids.Common.Enum;
 using AutoRoids.GameLoop.Timers;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Movement
 {
     internal class clsMoveThrust
     {
+        // Processes thrust input and throttles thrust activation by elapsed time.
         internal Boolean Thrust(List<enumDirection> lstDirection, out Boolean bolToggle)
         {
             bolToggle = false;
@@ -21,6 +22,7 @@ namespace AutoRoids.GameLoop.Movement
             return true;
         }
 
+        // Restarts the thrust timer and reports whether thrust should activate.
         internal Boolean ToggleThrust()
         {
             Boolean rtnValue = false;

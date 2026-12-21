@@ -1,9 +1,9 @@
-﻿using System;
-using System.Drawing;
-using Autodesk.AutoCAD.Runtime;
+﻿using Autodesk.AutoCAD.Runtime;
 using Autodesk.AutoCAD.Windows;
 using AutoRoids.UserForm;
 using AutoRoids.UserFormCode;
+using System;
+using System.Drawing;
 
 [assembly: CommandClass(typeof(clsPalette))]
 
@@ -18,6 +18,7 @@ namespace AutoRoids.UserFormCode
         private const int intHeight = 200;
 
         [CommandMethod("AutoRoids")]
+        // Creates or reveals the AutoRoids palette set and adds the game and project views.
         public void ShowWPFPalette()
         {
             if (_ps == null)
@@ -56,11 +57,13 @@ namespace AutoRoids.UserFormCode
             _ps.Visible = true;
         }
 
+        // Records the name of the palette that was activated.
         private void _ps_PaletteActivated(object sender, PaletteActivatedEventArgs e)
         {
             strCurrentPalette = e.Activated.Name;
         }
 
+        // Handles palette state changes; showing the palette currently requires no extra action.
         private void PaletteSet_StateChanged(object sender, PaletteSetStateEventArgs e)
         {
             if (e.NewState.ToString().ToUpper() == "SHOW")

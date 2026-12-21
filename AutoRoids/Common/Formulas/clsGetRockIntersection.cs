@@ -1,14 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.CustomClass.Game;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace AutoRoids.Common.Formulas
 {
     internal class clsGetRockIntersection
     {
+        // Finds rock-border intersections and records their distances and rock rows.
         internal void GetRockIntersection(List<GameLine> lstBorder,
                                           List<GameLine> lstRock,
                                           ref List<Point2d> lstIntersection,
@@ -45,6 +46,7 @@ namespace AutoRoids.Common.Formulas
             }
         }
 
+        // Groups intersections and distances by their rock-row indices.
         internal void OrderByRow(List<Point2d> _lstIntersection,
                                List<double> _lstDistance,
                                List<int> _lstRow,
@@ -77,6 +79,7 @@ namespace AutoRoids.Common.Formulas
             }
         }
 
+        // Deduplicates and orders each intersection group by distance.
         internal void OrderByDistance(ref List<List<Point2d>> lstLstIntersection, ref List<List<double>> lstLstDistance)
         {
             for (int i = 0; i < lstLstIntersection.Count; i++)
@@ -114,6 +117,7 @@ namespace AutoRoids.Common.Formulas
             }
         }
 
+        // Builds ordered rock line segments from endpoints and intersections.
         internal List<GameLine> BuildLineGroup(Transaction acTrans, Database acDb,
                                              List<GameLine> lstRockLine, List<int> lstRow, List<List<Point2d>> lstLstIntersection)
         {
@@ -137,6 +141,7 @@ namespace AutoRoids.Common.Formulas
             return rtnValue;
         }
 
+        // Inserts row intersections between each rock line's endpoints.
         private List<List<Point2d>> AddStartAndEndPoints(List<int> lstRow, List<GameLine> lstLine, List<List<Point2d>> lstLstPoint)
         {
             List<List<Point2d>> rtnValue = new List<List<Point2d>>();
@@ -162,11 +167,13 @@ namespace AutoRoids.Common.Formulas
             return rtnValue;
         }
 
+        // Returns a line's two endpoints as a point list.
         private List<Point2d> LineToMyPoint(GameLine MyLine)
         {
             return new List<Point2d>() { MyLine.ptStart, MyLine.ptEnd };
         }
 
+        // Converts consecutive points into a list of line segments.
         private List<GameLine> PointsToMyLine(List<Point2d> lstPoint)
         {
             List<GameLine> lstLine = new List<GameLine>();

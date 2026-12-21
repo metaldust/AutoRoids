@@ -1,14 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Formulas;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.GetPoints;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Movement
 {
     internal class clsWrap
     {
+        private static readonly List<Point2d> scaledBorder = new clsGetPointsBorder().GetBorder(1, true);
+
+        // Wraps a rock to the opposite border when it leaves the play area.
         internal void WrapRock(ref EngineRock engineRock)
         {
             clsUpdateMatrix EngineFormula = new clsUpdateMatrix();
@@ -18,16 +21,11 @@ namespace AutoRoids.GameLoop.Movement
 
             clsWrap.CalculateRiseOverRun(engineRock.dblAngle, 10.0, out double dblRise, out double dblRun);
 
-            clsGetPointsBorder clsGetPointsBorder = new clsGetPointsBorder();
-            List<Point2d> lstBorder = clsGetPointsBorder.GetBorder(1, true);
-
-            clsGetBoundingBox clsGetBoundingBox = new clsGetBoundingBox();
-            engineRock.lstBoundingBox = clsGetBoundingBox.GetBoundingBox(engineRock.lstMatrix3d);
-
-            if (clsWrap.WrapPosition(engineRock.lstBoundingBox, lstBorder, dblRise, dblRun, engineRock.intColorIndex, true, ref engineRock.ptBlockOrigin))
+            if (clsWrap.WrapPosition(engineRock.lstBoundingBox, scaledBorder, dblRise, dblRun, engineRock.intColorIndex, true, ref engineRock.ptBlockOrigin))
                 EngineFormula.UpdateMatrix(ref engineRock);
         }
 
+        // Updates and wraps the ship matrices and bounding boxes across the border.
         internal void WrapShip(ref EngineShip EngineShip, Double dblAngle)
         {
             clsUpdateMatrix EngineFormula = new clsUpdateMatrix();
@@ -36,16 +34,17 @@ namespace AutoRoids.GameLoop.Movement
             clsWrap clsWrap = new clsWrap();
             clsWrap.CalculateRiseOverRun(dblAngle, 10.0, out double dblRise, out double dblRun);
 
-            clsGetPointsBorder clsGetPointsBorder = new clsGetPointsBorder();
-            List<Point2d> lstBorder = clsGetPointsBorder.GetBorder(1, true);
-
             clsGetBoundingBox clsGetBoundingBox = new clsGetBoundingBox();
             EngineShip.lstLstBoundingBoxShip = new List<List<Point2d>>();
             for (int i = 0; i < EngineShip.lstLstMatrix3dShip.Count; i++)
                 EngineShip.lstLstBoundingBoxShip.Add(clsGetBoundingBox.GetBoundingBox(EngineShip.lstLstMatrix3dShip[i]));
 
-            if (WrapPosition(EngineShip.lstLstBoundingBoxShip[0], lstBorder, dblRise, dblRun, 3, true, ref EngineShip.ptBlockOrigin))
+            if (WrapPosition(EngineShip.lstLstBoundingBoxShip[0], scaledBorder, dblRise, dblRun, 3, true, ref EngineShip.ptBlockOrigin))
+            {
                 EngineFormula.UpdateMatrix(ref EngineShip);
+                for (int i = 0; i < EngineShip.lstLstMatrix3dShip.Count; i++)
+                    EngineShip.lstLstBoundingBoxShip[i] = clsGetBoundingBox.GetBoundingBox(EngineShip.lstLstMatrix3dShip[i]);
+            }
         }
 
         //internal void ShowBoundingBox(EngineShip EngineShip)
@@ -78,6 +77,7 @@ namespace AutoRoids.GameLoop.Movement
         //    }
         //}
 
+        // Converts an angle and distance into horizontal and vertical offsets.
         internal void CalculateRiseOverRun(double angleInDegrees, double distance, out double rise, out double run)
         {
             // Convert angle to radians (Math.Sin and Math.Cos functions in C# use radians)
@@ -88,6 +88,7 @@ namespace AutoRoids.GameLoop.Movement
             run = distance * Math.Cos(angleInRadians);
         }
 
+        // Moves an object across a play-area border and reports whether wrapping occurred.
         internal Boolean WrapPosition(List<Point2d> lstBox, List<Point2d> lstBorder,
                                       double dblRise, double dblRun, int intColorIndex, Boolean bolAddBounding, ref Point2d ptPosition)
         {

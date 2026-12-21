@@ -1,6 +1,6 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.DatabaseServices;
+using System;
 using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
 
 namespace AutoRoids.CustomClass.Engine
 {
@@ -9,6 +9,7 @@ namespace AutoRoids.CustomClass.Engine
         internal List<BlockReference> lstBlkRefShip;
         internal Boolean bolReset = false;
 
+        // Initializes score state with the ship block references.
         internal EngineScore(List<BlockReference> lstBlkRefShip)
         {
             this.lstBlkRefShip = lstBlkRefShip;

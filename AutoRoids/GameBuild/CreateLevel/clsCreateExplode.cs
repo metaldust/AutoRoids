@@ -1,16 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.UserFormCode;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
     internal class clsCreateExplode
     {
+        // Creates eight evenly distributed explosion particles around a point.
         internal void AddExplode(Point2d ptOrigin, double dblScale, int intColor)
         {
             if (StaticRock.lstExplode == null)
@@ -33,6 +34,7 @@ namespace AutoRoids.GameBuild.CreateLevel
 
         internal static double dblRotateAngle = 0;
 
+        // Creates the rotating death-blossom bullet pattern at the supplied origin.
         internal void AddDeathBlossom(Point2d ptOrigin)
         {
             if (StaticRock.lstExplode == null)
@@ -60,6 +62,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             dblRotateAngle = dblRotateAngle.NormalizeAngle();
         }
 
+        // Creates and relocates fragment rocks for an exploded rock target.
         internal List<EngineRock> CreateNewExplodedRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                                     enumSize RockSize, Point2d ptOrigin, double dblAngle,
                                                     int intColorIndex)
@@ -67,8 +70,8 @@ namespace AutoRoids.GameBuild.CreateLevel
             clsCreatePoints clsGeneratePoints = new clsCreatePoints();
             Random random = clsGeneratePoints.GetRandom();
 
-            int intRockCount = 2; //  random.Next(2, 4);
-
+            int intRockCount = random.Next(2, 4);
+        
             clsCreateLevel clsCreateLevel = new clsCreateLevel();
             clsCreateLevel.GetNextSize(ref RockSize);
 
@@ -83,6 +86,10 @@ namespace AutoRoids.GameBuild.CreateLevel
             clsReg.GetRockMinDistance(out double dblMin);
             clsReg.GetRockMaxDistance(out double dblMax);
 
+            List<double> lstNext = GetNextAngle(intRockCount, dblAngle);
+
+            double dblAddVelocity = 2;
+
             for (int i = 0; i < lstGameRock.Count; i++)
             {
                 double dblRandomAngle = random.GetDouble(0, 45);
@@ -90,15 +97,11 @@ namespace AutoRoids.GameBuild.CreateLevel
                 lstGameRock[i].acBlkRef.Position = ptOrigin.ToPoint3d();
                 lstGameRock[i].acBlkRef.ColorIndex = intColorIndex;
 
-                double dblNewAngle1 = ((dblAngle + 90) + dblRandomAngle).NormalizeAngle();
-                double dblNewAngle2 = ((dblAngle - 90) - dblRandomAngle).NormalizeAngle();
+                lstGameRock[i].dblAngle = lstNext[i];
 
-                if (i.IsEven())
-                    lstGameRock[i].dblAngle = dblNewAngle1;
-                else
-                    lstGameRock[i].dblAngle = dblNewAngle2;
-
-                lstGameRock[i].dblDistance = random.GetDouble(dblMin + 2, dblMax + 2);
+                lstGameRock[i].dblDistance =
+                    random.GetDouble(dblMin + dblAddVelocity, 
+                                     dblMax + dblAddVelocity);
 
                 lstGameRock[i].dblRotation *= 2;
                 lstGameRock[i].ptBlockOrigin = ptOrigin;
@@ -108,10 +111,23 @@ namespace AutoRoids.GameBuild.CreateLevel
             return lstGameRock;
         }
 
+        // Clears the active explosion particle collection if it exists.
         internal void EraseGameExplode()
         {
-            if (StaticRock.lstExplode != null)
-                StaticRock.lstExplode.Clear();
+            StaticRock.lstExplode?.Clear();
+        }
+
+        // Calculates evenly spaced fragment angles from the supplied starting angle.
+        internal List<double> GetNextAngle(int intCount, double dblAngle)
+        {
+            if (intCount == 2 || intCount == 4)
+                dblAngle += 180.0 / intCount;
+
+            List<double> lstAngle = new List<double>();
+            double dblIncrement = 360.0 / intCount;
+            for (int i = 0; i < intCount; i++)
+                lstAngle.Add((dblAngle + (i * dblIncrement)).NormalizeAngle());
+            return lstAngle;
         }
     }
 }

@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using AutoRoids.Common.Enum;
+﻿using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.CreateLevel
 {
     public class clsCreateLevel
     {
+        // Generates scales, angles, rotations, and travel distances for new rocks.
         internal void GetDataRock(int intRockCount,
                                   ref List<enumSize> lstRockSize,
                                   out List<Double> lstTravelAngle,
@@ -71,7 +72,7 @@ namespace AutoRoids.GameBuild.CreateLevel
 
                 lstTravelAngle[i] = RandomizeNegative(random, lstTravelAngle[i], dblAngle).NormalizeAngle();
                 lstTravelRotation[i] = RandomizeNegative(random, lstTravelRotation[i], dblRotation).NormalizeAngle();
-                lstTravelDistance[i] = Randomize(random, lstTravelDistance[i], dblDistance);
+                lstTravelDistance[i] = Randomize(lstTravelDistance[i], dblDistance);
             }
 
             lstTravelDistance = lstTravelDistance.RoundTo(8);
@@ -79,9 +80,10 @@ namespace AutoRoids.GameBuild.CreateLevel
             lstTravelAngle = lstTravelAngle.RoundTo(8);
         }
 
+        // Advances a rock size to the next smaller level and returns its scale.
         internal double GetNextSize(ref enumSize RockSize)
         {
-            double dblScale = 0;
+            double dblScale;
 
             switch (RockSize)
             {
@@ -99,9 +101,10 @@ namespace AutoRoids.GameBuild.CreateLevel
             return dblScale;
         }
 
+        // Maps a rock size enum to its base drawing scale.
         internal double GetEnumSize(enumSize RockSize)
         {
-            double dblScale = 0;
+            double dblScale;
 
             switch (RockSize)
             {
@@ -121,13 +124,15 @@ namespace AutoRoids.GameBuild.CreateLevel
             return dblScale;
         }
 
-        internal double Randomize(Random random, double dblValue, double dblRandom)
+        // Adds a random increment to a value and returns the result.
+        internal double Randomize(double dblValue, double dblRandom)
         {
             dblValue += dblRandom;
 
             return dblValue;
         }
 
+        // Applies a random sign and optional negative multiplier to a randomized value.
         internal double RandomizeNegative(Random random, double dblValue, double dblRandom)
         {
             if (GetRandomBoolean(random))
@@ -141,6 +146,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return dblValue;
         }
 
+        // Selects a random value within a range using a fixed increment step.
         private static double GetRandomDoubleWithIncrement(Random random, double minValue, double maxValue, double increment)
         {
             double randomValue = minValue;
@@ -159,6 +165,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             return randomValue;
         }
 
+        // Returns a random true or false decision from two possible outcomes.
         private static bool GetRandomBoolean(Random random)
         {
             return random.Next(2) == 0;

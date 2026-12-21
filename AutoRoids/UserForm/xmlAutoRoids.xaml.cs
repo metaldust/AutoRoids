@@ -1,13 +1,14 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
-using AutoRoids.UserFormCode;
-using System;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Threading;
 using AutoRoids.Common.Static;
 using AutoRoids.Engine.EngineLevel;
 using AutoRoids.Engine.EngineUpdate;
 using AutoRoids.GameLoop.Timers;
+using AutoRoids.UserFormCode;
+using System;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.UserForm
@@ -17,6 +18,7 @@ namespace AutoRoids.UserForm
     /// </summary>
     public partial class xmlAutoRoids : UserControl
     {
+        // Initializes the game form and starts its application setup.
         public xmlAutoRoids()
         {
             InitializeComponent();
@@ -26,7 +28,10 @@ namespace AutoRoids.UserForm
         private Boolean bolIsInitalized;
         private Boolean bolRestartButtonPressed;
         private Boolean bolReset;
+        private readonly Stopwatch idleFpsStopwatch = new Stopwatch();
+        private int idleFpsIntervals;
 
+        // Loads settings, subscribes to drawing idle events, and starts dispatching.
         private void Init()
         {
             clsInit clsInit = new clsInit();
@@ -39,8 +44,11 @@ namespace AutoRoids.UserForm
             bolIsInitalized = true;
         }
 
+        // Updates idle FPS and advances or restarts the game loop while a drawing is active.
         private void OnIdle(object sender, EventArgs e)
         {
+            UpdateIdleFps();
+
             if (this.bolRestartButtonPressed)
             {
                 RunReset();
@@ -63,6 +71,26 @@ namespace AutoRoids.UserForm
             }
         }
 
+        // Measures elapsed idle time and updates the FPS label once per second.
+        private void UpdateIdleFps()
+        {
+            if (!idleFpsStopwatch.IsRunning)
+            {
+                idleFpsStopwatch.Start();
+                return;
+            }
+
+            idleFpsIntervals++;
+            double elapsedSeconds = idleFpsStopwatch.Elapsed.TotalSeconds;
+            if (elapsedSeconds >= 1.0)
+            {
+                txtIdleFps.Text = $"FPS: {idleFpsIntervals / elapsedSeconds:0.0}";
+                idleFpsIntervals = 0;
+                idleFpsStopwatch.Restart();
+            }
+        }
+
+        // Temporarily disables the form and recreates the engine level for a reset.
         internal void RunReset()
         {
             this.IsEnabled = false;
@@ -76,6 +104,7 @@ namespace AutoRoids.UserForm
 
         private Boolean bolInRestart;
 
+        // Runs the active game loop or delays and triggers its restart sequence.
         private void LoopRock()
         {
             if (StaticRock.lstEngineRock.Count > 0)
@@ -108,17 +137,19 @@ namespace AutoRoids.UserForm
             }
         }
 
+        // Reads the configured idle delay and executes one engine update loop.
         internal void Gameloop()
         {
             clsReg clsReg = new clsReg();
             clsReg.GetIdleDelay(out int intIdleDelay);
 
-            int intElapsed = GetIdleTime();
+            int intElapsed = GetIdleTime(intIdleDelay);
 
             clsUpdateLoop clsUpdateLoop = new clsUpdateLoop();
             clsUpdateLoop.GameLoop(intElapsed, intIdleDelay);
         }
 
+        // Marks the active drawing and requests a game reset.
         private void btnReset_Click(object sender, RoutedEventArgs e)
         {
             Document acDoc = Application.DocumentManager.MdiActiveDocument;
@@ -128,6 +159,7 @@ namespace AutoRoids.UserForm
             bolRestartButtonPressed = true;
         }
 
+        // Toggles the game loop between paused and active states.
         private void btnStop_Click(object sender, RoutedEventArgs e)
         {
             if (this.btnStop.Content.ToString() == "Pause")
@@ -136,12 +168,14 @@ namespace AutoRoids.UserForm
                 this.btnStop.Content = "Pause";
         }
 
+        // Applies a changed checkbox setting after initialization.
         private void chkBox_Checked(object sender, RoutedEventArgs e)
         {
             clsTextInput clsTextInput = new clsTextInput();
             clsTextInput.UpdateChecked(bolIsInitalized, sender);
         }
 
+        // Starts a 15 millisecond UI dispatcher timer for idle updates.
         public void StartDispatch()
         {
             DispatcherTimer dt = new DispatcherTimer
@@ -152,12 +186,14 @@ namespace AutoRoids.UserForm
             dt.Start();
         }
 
+        // Forces a Windows message pump update while the game is running.
         private void Dt_Tick(object sender, EventArgs e)
         {
             if (StaticRock.lstEngineRock != null && this.btnStop.Content.ToString() == "Pause")
                 ForceMessage();
         }
 
+        // Preserves the current cursor position to trigger Windows message processing.
         internal void ForceMessage()
         {
             System.Drawing.Point pt = System.Windows.Forms.Cursor.Position;
@@ -165,7 +201,8 @@ namespace AutoRoids.UserForm
             System.Windows.Forms.Cursor.Position = new System.Drawing.Point(pt.X, pt.Y);
         }
 
-        internal int GetIdleTime()
+        // Returns bounded elapsed idle time and restarts the idle stopwatch at configured thresholds.
+        internal int GetIdleTime(int intIdleDelay)
         {
             int intElapsed = 0;
             if (clsTimers.GameStopWatch != null)
@@ -175,11 +212,13 @@ namespace AutoRoids.UserForm
                 //Debug.Print(intElapsed.ToString());
                 if (intElapsed > 50) intElapsed = 50;
 
-                clsTimers.GameStopWatch.StopWatchIdle.Restart();
+                if (intElapsed >= intIdleDelay)
+                    clsTimers.GameStopWatch.StopWatchIdle.Restart();
             }
             return intElapsed;
         }
 
+        // Returns elapsed milliseconds from the game restart stopwatch.
         internal int GetRestartTime()
         {
             int intElapsed = 0;

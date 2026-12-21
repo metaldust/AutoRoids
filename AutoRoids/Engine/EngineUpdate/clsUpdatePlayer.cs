@@ -1,19 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.Geometry;
 using AutoRoids.UserFormCode;
+using System;
+using System.Collections.Generic;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Engine.EngineUpdate
 {
     internal class clsUpdatePlayer
     {
-
+        // Removes one player ship icon and reports whether the score list is now empty.
         internal Boolean RemovePlayer(Transaction acTrans)
         {
             EngineScore engineScore = StaticRock.engineScore;
@@ -23,13 +23,11 @@ namespace AutoRoids.Engine.EngineUpdate
                 {
                     if (engineScore.lstBlkRefShip.Count > 0)
                     {
-                        for (int i = engineScore.lstBlkRefShip.Count - 1; i >= 0; i--)
-                        {
-                            BlockReference acBlkRef = acTrans.GetObject(engineScore.lstBlkRefShip[i].ObjectId, OpenMode.ForWrite) as BlockReference;
-                            if (acBlkRef != null) acBlkRef.Erase();
-                            engineScore.lstBlkRefShip.RemoveAt(i);
-                            return false;
-                        }
+                        int i = engineScore.lstBlkRefShip.Count - 1;
+                        BlockReference acBlkRef = acTrans.GetObject(engineScore.lstBlkRefShip[i].ObjectId, OpenMode.ForWrite) as BlockReference;
+                        acBlkRef?.Erase();
+                        engineScore.lstBlkRefShip.RemoveAt(i);
+                        return false;
                     }
                 }
             }
@@ -37,6 +35,7 @@ namespace AutoRoids.Engine.EngineUpdate
             return true;
         }
 
+        // Erases all existing player ship block references.
         private void ErasePlayers(Transaction acTrans)
         {
             EngineScore engineScore = StaticRock.engineScore;
@@ -49,13 +48,14 @@ namespace AutoRoids.Engine.EngineUpdate
                         if (engineScore.lstBlkRefShip[i].IsValid(acTrans))
                         {
                             BlockReference acBlkRef = acTrans.GetObject(engineScore.lstBlkRefShip[i].ObjectId, OpenMode.ForWrite) as BlockReference;
-                            if (acBlkRef != null) acBlkRef.Erase();
+                            acBlkRef?.Erase();
                         }
                     }
                 }
             }
         }
 
+        // Creates the configured number of player ship indicators in the drawing.
         internal void AddDefaultPlayer()
         {
             Document acDoc = Application.DocumentManager.MdiActiveDocument;
@@ -82,10 +82,11 @@ namespace AutoRoids.Engine.EngineUpdate
             }
 
             Application.UpdateScreen();
-            Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView();        
+            Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView();
             acDoc.Editor.Regen();
         }
 
+        // Adds a positioned player ship indicator to the supplied block list.
         private void AddPlayer(Transaction acTrans, Database acDb, BlockTable acBlkTbl, ref List<BlockReference> lstBlockReference, int i)
         {
             clsReg clsReg = new clsReg();
@@ -97,7 +98,8 @@ namespace AutoRoids.Engine.EngineUpdate
             double dblWidth = 0.003;
             int intColor = 3;
             clsAddBlock clsAddBlock = new clsAddBlock();
-            BlockReference acBlkRefShip = clsAddBlock.BuildShip(acTrans, acDb, acBlkTbl, "Ship", intColor, 0, dblWidth, "Continuous", true, out List<Point2d> lstPointShip, true, out double dblScale);
+            BlockReference acBlkRefShip = clsAddBlock.BuildShip(acTrans, acDb, acBlkTbl, "Ship", intColor, 0, dblWidth, "Continuous",
+                true, out _, true, out _);
 
             double dblRotation = 90;
             dblRotation = dblRotation.ToRadians();

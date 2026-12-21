@@ -1,11 +1,12 @@
-﻿using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameBuild.GetPoints
 {
     internal class clsGetPointsRock
     {
+        // Returns a rock outline transformed by the supplied 3D matrix.
         internal List<Point2d> GetRock(int intPos, Matrix3d matrix3D)
         {
             List<Point2d> lstPoint = GetRock(intPos);
@@ -20,6 +21,7 @@ namespace AutoRoids.GameBuild.GetPoints
             return lstPoint;
         }
 
+        // Returns one of four centered irregular rock outline variants.
         internal List<Point2d> GetRock(int intPos)
         {
             List<Point2d> lstRock0 = new List<Point2d>()

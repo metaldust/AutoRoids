@@ -1,14 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameLoop.Timers;
+using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Movement
 {
     internal class clsMoveHyperSpace
     {
+        // Teleports the ship after the hyperspace delay and reports whether movement occurred.
         internal Boolean HyperSpace(List<enumDirection> lstDirection, ref Point2d ptOrigin)
         {
             Boolean rtnValue = false;
