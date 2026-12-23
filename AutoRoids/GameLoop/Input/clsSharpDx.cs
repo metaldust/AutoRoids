@@ -1,5 +1,6 @@
 ﻿using SharpDX.DirectInput;
 using System;
+using System.Collections.Generic;
 
 namespace AutoRoids.GameLoop.Input
 {
@@ -22,7 +23,7 @@ namespace AutoRoids.GameLoop.Input
         private static void MainForKeyboard()
         {
             // Initialize DirectInput
-            var directInput = new DirectInput();
+            DirectInput directInput = new DirectInput();
 
             // Instantiate the joystick
             keyboard = new Keyboard(directInput);
@@ -38,17 +39,17 @@ namespace AutoRoids.GameLoop.Input
             try
             {
                 // Initialize DirectInput
-                var directInput = new DirectInput();
+                DirectInput directInput = new DirectInput();
 
                 // Find a Joystick Guid
-                var joystickGuid = Guid.Empty;
+                Guid joystickGuid = Guid.Empty;
 
-                foreach (var deviceInstance in directInput.GetDevices(DeviceType.Gamepad, DeviceEnumerationFlags.AllDevices))
+                foreach (DeviceInstance deviceInstance in directInput.GetDevices(DeviceType.Gamepad, DeviceEnumerationFlags.AllDevices))
                     joystickGuid = deviceInstance.InstanceGuid;
 
                 // If Gamepad not found, look for a Joystick
                 if (joystickGuid == Guid.Empty)
-                    foreach (var deviceInstance in directInput.GetDevices(DeviceType.Joystick, DeviceEnumerationFlags.AllDevices))
+                    foreach (DeviceInstance deviceInstance in directInput.GetDevices(DeviceType.Joystick, DeviceEnumerationFlags.AllDevices))
                         joystickGuid = deviceInstance.InstanceGuid;
 
                 // If Joystick not found, throws an error
@@ -65,8 +66,8 @@ namespace AutoRoids.GameLoop.Input
                 Console.WriteLine("Found Joystick/Gamepad with GUID: {0}", joystickGuid);
 
                 // Query all suported ForceFeedback effects
-                var allEffects = joystick.GetEffects();
-                foreach (var effectInfo in allEffects)
+                IList<EffectInfo> allEffects = joystick.GetEffects();
+                foreach (EffectInfo effectInfo in allEffects)
                     Console.WriteLine("Effect available {0}", effectInfo.Name);
 
                 // Set BufferSize in order to use buffered data.

@@ -11,7 +11,7 @@ namespace AutoRoids.UserFormCode
     internal class clsInit
     {
         // Loads registry settings into the game form and initializes engine input and graphics.
-        internal void Init(xmlAutoRoids xmlAutoRoids)
+        internal void Init(ucAutoRoids ucAutoRoids)
         {
             clsReg clsReg = new clsReg();
 
@@ -35,29 +35,30 @@ namespace AutoRoids.UserFormCode
 
             string strDeathBlossomDelay = clsReg.GetDeathBlossomDelay(out int dblDeathBlossomDelay);
 
-            xmlAutoRoids.txtRockCount.txtNum.Text = strRockCount;
-            xmlAutoRoids.txtRockMinDistance.txtNum.Text = strRockMinDistance;
-            xmlAutoRoids.txtRockMaxDistance.txtNum.Text = strRockMaxDistance;
+            ucAutoRoids.txtRockCount.txtNum.Text = strRockCount;
+            ucAutoRoids.txtRockMinDistance.txtNum.Text = strRockMinDistance;
+            ucAutoRoids.txtRockMaxDistance.txtNum.Text = strRockMaxDistance;
 
-            xmlAutoRoids.txtRockMinRotation.txtNum.Text = strRockMinRotation;
-            xmlAutoRoids.txtRockMaxRotation.txtNum.Text = strRockMaxRotation;
+            ucAutoRoids.txtRockMinRotation.txtNum.Text = strRockMinRotation;
+            ucAutoRoids.txtRockMaxRotation.txtNum.Text = strRockMaxRotation;
 
-            xmlAutoRoids.txtRockAngle.txtNum.Text = strRockAngle;
+            ucAutoRoids.txtRockAngle.txtNum.Text = strRockAngle;
 
-            xmlAutoRoids.txtShipRotation.txtNum.Text = strShipRotation;
-            xmlAutoRoids.txtShipThrust.txtNum.Text = strShipThrust;
+            ucAutoRoids.txtShipRotation.txtNum.Text = strShipRotation;
+            ucAutoRoids.txtShipThrust.txtNum.Text = strShipThrust;
 
-            xmlAutoRoids.txtGameScale.txtNum.Text = strGameScale;
-            xmlAutoRoids.txtIdleDelay.txtNum.Text = strIdleDelay;
+            ucAutoRoids.txtGameScale.txtNum.Text = strGameScale;
+            ucAutoRoids.txtIdleDelay.txtNum.Text = strIdleDelay;
 
-            xmlAutoRoids.chkBlocks.IsChecked = clsReg.GetShowBlocks();
-            xmlAutoRoids.chkBoundingBox.IsChecked = clsReg.GetShowBoundingBox();
-            xmlAutoRoids.chkOverlay.IsChecked = clsReg.GetShowOverlay();
-            xmlAutoRoids.chkZoomToShip.IsChecked = clsReg.GetZoomToShip();
+            ucAutoRoids.chkBlocks.IsChecked = clsReg.GetShowBlocks();
+            ucAutoRoids.chkBoundingBox.IsChecked = clsReg.GetShowBoundingBox();
+            ucAutoRoids.chkOverlay.IsChecked = clsReg.GetShowOverlay();
+            ucAutoRoids.chkZoomToShip.IsChecked = clsReg.GetZoomToShip();
 
-            xmlAutoRoids.txtBulletDelay.txtNum.Text = strBulletDelay;
-            xmlAutoRoids.txtDeathBlossomDelay.txtNum.Text = strDeathBlossomDelay;
+            ucAutoRoids.txtBulletDelay.txtNum.Text = strBulletDelay;
+            ucAutoRoids.txtDeathBlossomDelay.txtNum.Text = strDeathBlossomDelay;
             clsTimers.GameStopWatch = new GameStopWatch();
+            clsTimers.GameStopWatch.StopWatchIdle.Start();
 
             InitBoundingBox();
 

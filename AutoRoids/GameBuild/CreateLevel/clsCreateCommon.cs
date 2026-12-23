@@ -12,6 +12,7 @@ namespace AutoRoids.GameBuild.CreateLevel
             try
             {
                 Autodesk.AutoCAD.ApplicationServices.Application.SetSystemVariable("LTSCALE", 100);
+                Autodesk.AutoCAD.ApplicationServices.Application.SetSystemVariable("GRIDMODE", 0);
                 Autodesk.AutoCAD.ApplicationServices.Application.SetSystemVariable("UCSICON", 0);
                 Autodesk.AutoCAD.ApplicationServices.Application.SetSystemVariable("NAVVCUBEDISPLAY", 0);
                 Autodesk.AutoCAD.ApplicationServices.Application.SetSystemVariable("NAVBARDISPLAY", 0);

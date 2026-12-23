@@ -7,6 +7,7 @@ using AutoRoids.GameBuild.Geometry;
 using AutoRoids.GameBuild.GetPoints;
 using AutoRoids.GameLoop.Movement;
 using AutoRoids.GameLoop.Timers;
+using AutoRoids.Sound;
 using System;
 using System.Collections.Generic;
 
@@ -36,8 +37,6 @@ namespace AutoRoids.GameLoop.Fire
         {
             double dblOffset = StaticRock.dblBulletOffset;
 
-            double dblMaxTraveled = StaticRock.dblBulletMaxTravel;
-
             if (StaticRock.lstBullets == null)
                 StaticRock.lstBullets = new List<EngineBullet>();
 
@@ -47,24 +46,22 @@ namespace AutoRoids.GameLoop.Fire
             {
                 EngineBullet GameBullets = lstBullets[i];
 
-                if (GameBullets.dblTraveled < dblMaxTraveled)
+                if (GameBullets.dblTraveled < GameBullets.dblMaxTravel)
                 {
                     Point2d ptOrigin = GameBullets.ptOrigin;
                     double dblAngle = GameBullets.dblAngle;
 
+                    GameBullets.previousPosition = ptOrigin;
                     ptOrigin = ptOrigin.CalculatePoint(dblAngle, dblOffset);
-                    GameBullets.dblTraveled += dblOffset + clsMoveShip.dblVelocity;
+                    GameBullets.unwrappedPosition = ptOrigin;
+                    GameBullets.dblTraveled += dblOffset;
 
                     GameBullets.ptOrigin = ptOrigin;
                     lstBullets[i] = GameBullets;
                 }
                 else
-                {
-                    clsDeleteEntity clsDeleteEntity = new clsDeleteEntity();
-                    StaticRock.lstBullets.RemoveAt(i);
-
-                    //List<EngineBoundingBox>  lstBoundingBox = StaticRock.lstBoundingBox;
-                    //StaticRock.lstBoundingBox.RemoveAt(i);
+                {        
+                    StaticRock.lstBullets.RemoveAt(i); 
                 }
             }
         }
@@ -84,6 +81,8 @@ namespace AutoRoids.GameLoop.Fire
 
                 // Save back
                 StaticRock.lstBullets.Add(EngineBullets);
+                if (OperatingSystem.IsWindows())
+                    clsBulletSound.PlayBullet();
             }
             ;
         }
@@ -96,6 +95,8 @@ namespace AutoRoids.GameLoop.Fire
                 Point2d ptCenter = StaticRock.engineShip.ptBlockOrigin;
                 clsCreateExplode clsCreateExplode = new clsCreateExplode();
                 clsCreateExplode.AddDeathBlossom(ptCenter);
+                if (OperatingSystem.IsWindows())
+                    clsBulletSound.PlayDeathBlossom();
             }
         }
 
@@ -114,8 +115,7 @@ namespace AutoRoids.GameLoop.Fire
         // Checks a weapon timer and starts or restarts it based on the configured delay.
         internal Boolean CanFire(int intDelay)
         {
-            Boolean rtnValue = false;
-            clsCreatePoints clsGeneratePoints = new clsCreatePoints();
+            Boolean rtnValue = false;       
 
             if (clsTimers.GameStopWatch.StopWatchBullet.IsRunning)
             {
@@ -148,12 +148,27 @@ namespace AutoRoids.GameLoop.Fire
 
                 Point2d pt = EngineBullets.ptOrigin;
 
-                WrapBullet(StaticRock.engineShip.dblScale, ref pt, EngineBullets.dblAngle, lstBorder);
+                if (EngineBullets.isEnemy)
+                    pt = WrapEnemyBullet(pt, lstBorder);
+                else
+                    WrapBullet(StaticRock.engineShip.dblScale, ref pt, EngineBullets.dblAngle, lstBorder);
 
                 EngineBullets.ptOrigin = pt;
 
                 StaticRock.lstBullets[i] = EngineBullets;
             }
+        }
+
+        // Wraps an enemy bullet to the opposite side of the play border.
+        internal static Point2d WrapEnemyBullet(Point2d point, List<Point2d> border)
+        {
+            double width = border[2].X - border[0].X;
+            double height = border[2].Y - border[0].Y;
+            double x = point.X - border[0].X;
+            double y = point.Y - border[0].Y;
+            x -= Math.Floor(x / width) * width;
+            y -= Math.Floor(y / height) * height;
+            return new Point2d(border[0].X + x, border[0].Y + y);
         }
 
         // Wraps one bullet position across the supplied border.

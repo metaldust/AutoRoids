@@ -9,19 +9,19 @@ namespace AutoRoids.Test
     internal class clsRename
     {
         // Sorts filenames from the configured directory and writes their numbered order to a file.
-        private static void Main(string[] args)
+        private static void Main()
         {
             string directoryPath = @"C:\YourDirectory"; // Directory containing the files
             string outputPath = @"C:\YourDirectory\sortedFiles.txt"; // Output file to save sorted filenames with index
 
             // Get all files in the directory
-            var files = Directory.GetFiles(directoryPath);
+            string[] files = Directory.GetFiles(directoryPath);
 
             // Sort files using natural sort order
-            var sortedFiles = files.OrderBy(f => f, new NaturalStringComparer()).ToList();
+            List<string> sortedFiles = [.. files.OrderBy(f => f, new NaturalStringComparer())];
 
             // Save each filename with its index number
-            using (var writer = new StreamWriter(outputPath))
+            using (StreamWriter writer = new StreamWriter(outputPath))
             {
                 for (int i = 0; i < sortedFiles.Count; i++)
                 {
@@ -35,15 +35,18 @@ namespace AutoRoids.Test
     }
 
     // Custom comparer for natural string sorting
-    public class NaturalStringComparer : IComparer<string>
+    public partial class NaturalStringComparer : IComparer<string>
     {
+        [GeneratedRegex(@"(\d+)|(\D+)")]
+        private static partial Regex SegmentRegex();
+
         // Compares alternating digit and non-digit segments, ignoring text case.
         public int Compare(string x, string y)
         {
             // Use regular expressions to separate numbers from text
-            var regex = new Regex(@"(\d+)|(\D+)");
-            var xMatches = regex.Matches(x);
-            var yMatches = regex.Matches(y);
+            Regex regex = SegmentRegex();
+            MatchCollection xMatches = regex.Matches(x);
+            MatchCollection yMatches = regex.Matches(y);
 
             for (int i = 0; i < Math.Min(xMatches.Count, yMatches.Count); i++)
             {

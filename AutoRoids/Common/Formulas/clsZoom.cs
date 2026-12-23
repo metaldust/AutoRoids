@@ -17,14 +17,14 @@ namespace AutoRoids.Common.Formulas
 
             Editor acEd = acDoc.Editor;
 
-            using (var view = acEd.GetCurrentView())
+            using (ViewTableRecord view = acEd.GetCurrentView())
             {
-                var UCS2DCS =
+                Matrix3d UCS2DCS =
                     (Matrix3d.Rotation(-view.ViewTwist, view.ViewDirection, view.Target) *
                     Matrix3d.Displacement(view.Target - Point3d.Origin) *
                     Matrix3d.PlaneToWorld(view.ViewDirection)).Inverse() *
                     acEd.CurrentUserCoordinateSystem;
-                var center = pt.TransformBy(UCS2DCS);
+                Point3d center = pt.TransformBy(UCS2DCS);
                 view.CenterPoint = new Point2d(center.X, center.Y);
                 acEd.SetCurrentView(view);
             }

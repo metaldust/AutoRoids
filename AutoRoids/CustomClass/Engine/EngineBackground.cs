@@ -8,6 +8,7 @@ namespace AutoRoids.CustomClass.Engine
     internal class EngineBackGround
     {
         internal readonly List<BlockReference> lstBlkRef;
+        internal readonly ObjectId outsideBorderId;
         private readonly List<BlockReference> lstStar;
         private readonly List<Point2d> lstStarOrig;
         private readonly List<Point2d> lstStarCurr;
@@ -20,6 +21,7 @@ namespace AutoRoids.CustomClass.Engine
 
         {
             lstBlkRef = new List<BlockReference>();
+            outsideBorderId = lstBlkRefBorder[0].ObjectId;
 
             for (int i = 0; i < lstBlkRefStar.Count; i++)
                 lstBlkRef.Add(lstBlkRefStar[i]);

@@ -1,4 +1,5 @@
-﻿using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.UserFormCode;
 using System;
@@ -9,6 +10,8 @@ namespace AutoRoids.Common.Static
     internal static class StaticRock
     {
         internal static string strDrawing;
+        internal static Database acDrawing;
+        internal static Document acDocument;
 
         // Number of Ships
         internal const int intPlayerNumber = 5;
@@ -25,6 +28,9 @@ namespace AutoRoids.Common.Static
 
         // Block Line Width
         internal const double dblLineWidth = 0.03;
+        internal const double dblShipLineWidth = 0.003;
+        internal const double dblBorderLineWidth = 0.003;
+        internal const double dblBorderScale = 100.0;
 
         // Bullet Times
         internal static double dblBulletOffset = 30;

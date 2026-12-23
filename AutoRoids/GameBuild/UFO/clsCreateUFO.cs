@@ -1,7 +1,20 @@
-﻿using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
+using AutoRoids.Common.Enum;
+using AutoRoids.Common.Formulas;
+using AutoRoids.Common.Static;
+using AutoRoids.CustomClass.Engine;
+using AutoRoids.GameBuild.Cache;
+using AutoRoids.GameBuild.Geometry;
+using AutoRoids.GameBuild.GetPoints;
+using AutoRoids.GameLoop.Collision;
+using AutoRoids.GameLoop.Fire;
+using AutoRoids.Sound;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
-namespace AutoRoids.GameBuild.CreateLevel
+namespace AutoRoids.GameBuild.UFO
 {
     internal class clsCreateUFO
     {
@@ -17,7 +30,7 @@ namespace AutoRoids.GameBuild.CreateLevel
                 new Point2d(8, 24),
                 new Point2d(-8, 24),
                 new Point2d(-16, 8),
-                new Point2d(-40, - 8)
+                new Point2d(-40, -8)
             };
 
             return lstPoints;

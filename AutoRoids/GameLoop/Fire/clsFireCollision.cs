@@ -4,8 +4,10 @@ using AutoRoids.Common.Enum;
 using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
+using AutoRoids.Engine.EngineUpdate;
 using AutoRoids.GameBuild.CreateLevel;
 using AutoRoids.GameLoop.Movement;
+using AutoRoids.Sound;
 using System;
 using System.Collections.Generic;
 
@@ -14,7 +16,7 @@ namespace AutoRoids.GameLoop.Fire
     internal class clsFireCollision
     {
         // Advances explosion particles and removes them after their lifespan ends.
-        internal void OffsetExplode()
+        internal static void OffsetExplode()
         {
             List<EngineExplode> lstExplode = StaticRock.lstExplode;
 
@@ -32,8 +34,7 @@ namespace AutoRoids.GameLoop.Fire
                         double dblAngle = GameExplode.dblAngle;
 
                         ptOrigin = ptOrigin.CalculatePoint(dblAngle, dblOffset);
-                        // Create larger explosion when ship is moving
-                        GameExplode.dblTraveled += (dblOffset - (clsMoveShip.dblVelocity / 2));
+                        GameExplode.dblTraveled += dblOffset;
 
                         GameExplode.ptOrigin = ptOrigin;
                         lstExplode[i] = GameExplode;
@@ -125,26 +126,36 @@ namespace AutoRoids.GameLoop.Fire
             return false;
         }
 
-        // Checks each bullet against rocks and marks bullets that hit a rock.
-        internal void FireCollision(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
+        // Checks each bullet against rocks and returns the points earned this frame.
+        internal long FireCollision(Transaction acTrans, Database acDb, BlockTable acBlkTbl)
         {
+            long points = 0;
             for (int i = StaticRock.lstBullets.Count - 1; i >= 0; i--)
             {
                 EngineBullet engineBullets = StaticRock.lstBullets[i];
+                if (engineBullets.hasHit)
+                    continue;
 
                 Point2d pt = engineBullets.ptOrigin;
                 double dblAngle = engineBullets.dblAngle;
 
-                if (FireCollision(acTrans, acDb, acBlkTbl, pt, dblAngle))
-                    StaticRock.lstBullets[i].dblTraveled = StaticRock.dblBulletMaxTravel;
+                if (FireCollision(acTrans, acDb, acBlkTbl, pt, dblAngle, out long hitPoints))
+                {
+                    engineBullets.dblTraveled = engineBullets.dblMaxTravel;
+                    engineBullets.hasHit = true;
+                }
+                if (!engineBullets.isEnemy)
+                    points = checked(points + hitPoints);
             }
+            return points;
         }
 
         // Finds rocks containing a bullet point and creates replacement rocks and debris.
         internal Boolean FireCollision(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
-                                       Point2d pt, double dblAngle)
+                                       Point2d pt, double dblAngle, out long points)
         {
             Boolean rtnValue = false;
+            points = 0;
 
             List<Point2d> lstOrigin = new List<Point2d>();
             List<Double> lstAngle = new List<Double>();
@@ -178,6 +189,7 @@ namespace AutoRoids.GameLoop.Fire
                         //lstDistance.Add(StaticRock.lstEngineRock[k].dblDistance * 2);
                         lstScale.Add(engineRock.dblScale);
                         lstColor.Add(engineRock.intColorIndex);
+                        points = checked(points + clsUpdateScore.GetRockPoints(engineRock.RockSize));
 
                         // Delete Rock
                         StaticRock.lstEngineRock[k].bolExploded = true;
@@ -195,6 +207,12 @@ namespace AutoRoids.GameLoop.Fire
                 AddExplode(lstOrigin,
                            lstScale,
                            lstColor);
+
+                if (OperatingSystem.IsWindows())
+                {
+                    foreach (enumSize size in lstSize)
+                        clsExplosionSound.PlayRockExplosion(size);
+                }
             }
 
             return rtnValue;
@@ -228,6 +246,8 @@ namespace AutoRoids.GameLoop.Fire
             AddExplode(lstOrigin,
                        lstScale,
                        lstColor);
+            if (OperatingSystem.IsWindows())
+                clsExplosionSound.PlayRockExplosion(engineRock.RockSize);
         }
 
         // Adds explosion entities at each supplied origin and scale.

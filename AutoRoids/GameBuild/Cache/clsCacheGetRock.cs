@@ -43,34 +43,17 @@ namespace AutoRoids.GameBuild.Cache
         internal BlockReference GetRock(Transaction acTrans, Database acDb, BlockTable acBlkTbl,
                                         GameRockData rockData, string strBlockName, out List<Point2d> lstRockPoint)
         {
-            RockPool pool = GetPool(acDb);
-            if (acBlkTbl.Has(strBlockName) &&
-                pool.available.TryGetValue(acBlkTbl[strBlockName], out Stack<ObjectId> available))
+            BlockReference acBlkRef = TakeBlock(acTrans, acDb, acBlkTbl, strBlockName);
+            if (acBlkRef != null)
             {
-                ObjectId definitionId = acBlkTbl[strBlockName];
-                while (available.Count > 0)
-                {
-                    ObjectId rockId = available.Pop();
-                    pool.availableIds.Remove(rockId);
-                    if (!rockId.IsValid || rockId.IsErased || rockId.Database != acDb)
-                        continue;
+                acBlkRef.Position = rockData.ptBlockOrigin.ToPoint3d();
+                acBlkRef.Rotation = rockData.dblRotation;
+                acBlkRef.ColorIndex = rockData.intColorIndex;
+                acBlkRef.ScaleFactors = new Scale3d(rockData.dblScale);
+                acBlkRef.Visible = true;
 
-                    BlockReference acBlkRef = (BlockReference)acTrans.GetObject(rockId, OpenMode.ForRead);
-                    if (acBlkRef.Visible || acBlkRef.BlockTableRecord != definitionId)
-                        continue;
-
-                    if (!acBlkRef.IsWriteEnabled)
-                        acBlkRef.UpgradeOpen();
-                    acBlkRef.Position = rockData.ptBlockOrigin.ToPoint3d();
-                    acBlkRef.Rotation = rockData.dblRotation;
-                    acBlkRef.ColorIndex = rockData.intColorIndex;
-                    acBlkRef.ScaleFactors = new Scale3d(rockData.dblScale);
-                    acBlkRef.Visible = true;
-
-                    clsGetPointsRock clsGetPointsRock = new clsGetPointsRock();
-                    lstRockPoint = clsGetPointsRock.GetRock(rockData.intPosIndex);
-                    return acBlkRef;
-                }
+                lstRockPoint = new clsGetPointsRock().GetRock(rockData.intPosIndex);
+                return acBlkRef;
             }
 
             clsAddBlock clsAddBlock = new clsAddBlock();
@@ -78,6 +61,32 @@ namespace AutoRoids.GameBuild.Cache
                                          rockData.ptBlockOrigin.ToPoint3d(), rockData.dblRotation,
                                          rockData.intColorIndex, rockData.intPosIndex,
                                          rockData.dblPolylineWidth, rockData.dblScale, out lstRockPoint);
+        }
+
+        // Returns a pooled rock block or null when none is available.
+        internal BlockReference TakeBlock(Transaction acTrans, Database acDb, BlockTable acBlkTbl, string blockName)
+        {
+            RockPool pool = GetPool(acDb);
+            if (!acBlkTbl.Has(blockName) ||
+                !pool.available.TryGetValue(acBlkTbl[blockName], out Stack<ObjectId> available))
+                return null;
+
+            ObjectId definitionId = acBlkTbl[blockName];
+            while (available.Count > 0)
+            {
+                ObjectId id = available.Pop();
+                pool.availableIds.Remove(id);
+                if (!id.IsValid || id.IsErased || id.Database != acDb)
+                    continue;
+
+                BlockReference block = (BlockReference)acTrans.GetObject(id, OpenMode.ForRead);
+                if (block.Visible || block.BlockTableRecord != definitionId)
+                    continue;
+                if (!block.IsWriteEnabled)
+                    block.UpgradeOpen();
+                return block;
+            }
+            return null;
         }
 
         // Hides a rock block and returns it to its database-specific reusable pool.

@@ -16,7 +16,7 @@ namespace AutoRoids.Engine.EngineLevel
         {
             clsCacheLevelBlocks cache = new clsCacheLevelBlocks(acTrans, acDb, "Ship");
 
-            double dblWidth = 0.003;
+            double dblWidth = StaticRock.dblShipLineWidth;
 
             // Color Index
             int intShip = 3;

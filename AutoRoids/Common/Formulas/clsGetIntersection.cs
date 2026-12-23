@@ -1,5 +1,6 @@
 ﻿using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
+using System;
 using System.Collections.Generic;
 
 namespace AutoRoids.Common.Formulas
@@ -40,6 +41,115 @@ namespace AutoRoids.Common.Formulas
                    clsGetInsideBoundary.IsInside(lstSecond[0], lstFirst);
         }
 
+        // Tests whether two polygons overlap at either endpoint or during their movement.
+        internal bool SweptPolygonsOverlap(List<Point2d> firstStart, List<Point2d> firstEnd,
+                                           List<Point2d> secondStart, List<Point2d> secondEnd)
+        {
+            if (PolygonsOverlap(firstStart, secondStart) || PolygonsOverlap(firstEnd, secondEnd))
+                return true;
+
+            return VerticesCrossEdges(firstStart, firstEnd, secondStart, secondEnd) ||
+                   VerticesCrossEdges(secondStart, secondEnd, firstStart, firstEnd);
+        }
+
+        private static bool VerticesCrossEdges(List<Point2d> verticesStart, List<Point2d> verticesEnd,
+                                                List<Point2d> edgesStart, List<Point2d> edgesEnd)
+        {
+            for (int i = 0; i < verticesStart.Count; i++)
+            {
+                Point2d p = verticesStart[i];
+                double px = verticesEnd[i].X - p.X;
+                double py = verticesEnd[i].Y - p.Y;
+                for (int j = 0; j < edgesStart.Count; j++)
+                {
+                    int next = (j + 1) % edgesStart.Count;
+                    Point2d a = edgesStart[j];
+                    Point2d b = edgesStart[next];
+                    double ax = edgesEnd[j].X - a.X;
+                    double ay = edgesEnd[j].Y - a.Y;
+                    double bx = edgesEnd[next].X - b.X;
+                    double by = edgesEnd[next].Y - b.Y;
+                    double rx = p.X - a.X;
+                    double ry = p.Y - a.Y;
+                    double rvx = px - ax;
+                    double rvy = py - ay;
+                    double ex = b.X - a.X;
+                    double ey = b.Y - a.Y;
+                    double evx = bx - ax;
+                    double evy = by - ay;
+                    // A moving vertex crosses a moving edge when their relative cross product is zero.
+                    double quadratic = Cross(rvx, rvy, evx, evy);
+                    double linear = Cross(rvx, rvy, ex, ey) + Cross(rx, ry, evx, evy);
+                    double constant = Cross(rx, ry, ex, ey);
+                    double tolerance = 1e-10 * Math.Max(1, Math.Abs(quadratic) + Math.Abs(linear) + Math.Abs(constant));
+
+                    if (Math.Abs(quadratic) <= tolerance)
+                    {
+                        if (Math.Abs(linear) > tolerance)
+                        {
+                            if (PointOnMovingEdge(-constant / linear, rx, ry, rvx, rvy, ex, ey, evx, evy))
+                                return true;
+                        }
+                        else if (Math.Abs(constant) <= tolerance &&
+                                 CollinearMotionOverlaps(rx, ry, rvx, rvy, ex, ey, evx, evy))
+                            return true;
+                    }
+                    else
+                    {
+                        double discriminant = linear * linear - 4 * quadratic * constant;
+                        if (discriminant < 0)
+                            continue;
+                        double root = Math.Sqrt(discriminant);
+                        if (PointOnMovingEdge((-linear - root) / (2 * quadratic), rx, ry, rvx, rvy, ex, ey, evx, evy) ||
+                            PointOnMovingEdge((-linear + root) / (2 * quadratic), rx, ry, rvx, rvy, ex, ey, evx, evy))
+                            return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static bool CollinearMotionOverlaps(double rx, double ry, double rvx, double rvy,
+                                                     double ex, double ey, double evx, double evy)
+        {
+            if (PointOnMovingEdge(0, rx, ry, rvx, rvy, ex, ey, evx, evy) ||
+                PointOnMovingEdge(1, rx, ry, rvx, rvy, ex, ey, evx, evy))
+                return true;
+            double[] positions = { rx, ry, rx - ex, ry - ey };
+            double[] velocities = { rvx, rvy, rvx - evx, rvy - evy };
+            for (int i = 0; i < positions.Length; i++)
+            {
+                if (Math.Abs(velocities[i]) > 1e-12 &&
+                    PointOnMovingEdge(-positions[i] / velocities[i], rx, ry, rvx, rvy, ex, ey, evx, evy))
+                    return true;
+            }
+            return false;
+        }
+
+        private static bool PointOnMovingEdge(double t, double rx, double ry, double rvx, double rvy,
+                                               double ex, double ey, double evx, double evy)
+        {
+            if (t < 0 || t > 1)
+                return false;
+            double x = rx + t * rvx;
+            double y = ry + t * rvy;
+            double edgeX = ex + t * evx;
+            double edgeY = ey + t * evy;
+            double lengthSquared = edgeX * edgeX + edgeY * edgeY;
+            double tolerance = 1e-9 * Math.Max(1, lengthSquared);
+            if (Math.Abs(Cross(x, y, edgeX, edgeY)) > tolerance)
+                return false;
+            double projection = x * edgeX + y * edgeY;
+            if (lengthSquared <= 1e-20)
+                return x * x + y * y <= 1e-18;
+            return projection >= -tolerance && projection <= lengthSquared + tolerance;
+        }
+
+        private static double Cross(double ax, double ay, double bx, double by)
+        {
+            return ax * by - ay * bx;
+        }
+
         // Finds whether and where two finite line segments intersect.
         internal bool LineSegmentsIntersect(Vector p, Vector p2, Vector q, Vector q2,
                                              out Vector intersection,
@@ -47,10 +157,10 @@ namespace AutoRoids.Common.Formulas
         {
             intersection = new Vector();
 
-            var r = p2 - p;
-            var s = q2 - q;
-            var rxs = r.Cross(s);
-            var qpxr = (q - p).Cross(r);
+            Vector r = p2 - p;
+            Vector s = q2 - q;
+            double rxs = r.Cross(s);
+            double qpxr = (q - p).Cross(r);
 
             // If r x s = 0 and (q - p) x r = 0, then the two lines are collinear.
             if (rxs.IsZero() && qpxr.IsZero())
@@ -72,11 +182,11 @@ namespace AutoRoids.Common.Formulas
                 return false;
 
             // t = (q - p) x s / (r x s)
-            var t = (q - p).Cross(s) / rxs;
+            double t = (q - p).Cross(s) / rxs;
 
             // u = (q - p) x r / (r x s)
 
-            var u = (q - p).Cross(r) / rxs;
+            double u = (q - p).Cross(r) / rxs;
 
             // 4. If r x s != 0 and 0 <= t <= 1 and 0 <= u <= 1
             // the two line segments meet at the point p + t r = q + u s.

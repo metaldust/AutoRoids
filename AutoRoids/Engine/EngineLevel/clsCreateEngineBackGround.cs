@@ -69,8 +69,8 @@ namespace AutoRoids.Engine.EngineLevel
 
             clsAddBlock clsAddBlock = new clsAddBlock();
 
-            double dblScale = 100.0;
-            double dblWidth = 0.003;
+            double dblScale = StaticRock.dblBorderScale;
+            double dblWidth = StaticRock.dblBorderLineWidth;
 
             List<int> lstColor = new List<int> { 3, 3 };
             List<String> lstLineType = new List<String> { "Continuous", "Continuous" };

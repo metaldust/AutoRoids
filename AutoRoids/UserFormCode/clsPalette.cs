@@ -25,32 +25,29 @@ namespace AutoRoids.UserFormCode
             {
                 // Create the palette set
                 clsReg clsReg = new clsReg();
-                _ps = new PaletteSet("AutoRoids", new Guid(clsReg.GetAutoRoids()));
-
-                _ps.DockEnabled = DockSides.Right | DockSides.Left;
-
-                _ps.Style = Autodesk.AutoCAD.Windows.PaletteSetStyles.ShowPropertiesMenu
+                _ps = new PaletteSet("AutoRoids", new Guid(clsReg.GetAutoRoids()))
+                {
+                    DockEnabled = DockSides.Right | DockSides.Left,
+                    Style = Autodesk.AutoCAD.Windows.PaletteSetStyles.ShowPropertiesMenu
                             | Autodesk.AutoCAD.Windows.PaletteSetStyles.ShowAutoHideButton
                             | Autodesk.AutoCAD.Windows.PaletteSetStyles.ShowCloseButton
-                            | Autodesk.AutoCAD.Windows.PaletteSetStyles.Snappable;
+                            | Autodesk.AutoCAD.Windows.PaletteSetStyles.Snappable,
+                    MinimumSize = new Size(intWidth, intHeight),
+                    KeepFocus = true,
+                    Visible = true
+                };
 
-                xmlAutoRoids xmlAutoRoids = new xmlAutoRoids();
-                xmlProjectManager xmlProjectManager = new xmlProjectManager();
-
-                _ps.MinimumSize = new Size(intWidth, intHeight);
-
-                _ps.AddVisual("AutoRoids", xmlAutoRoids);
-                _ps.AddVisual("Project", xmlProjectManager);
-
+                ucAutoRoids ucAutoRoids = new ucAutoRoids();
+                ucSounds ucSounds = new ucSounds();
+         
+                _ps.AddVisual("Options", ucAutoRoids);
+                _ps.AddVisual("Sounds", ucSounds);
+    
                 _ps.RecalculateDockSiteLayout();
 
                 _ps.StateChanged += new PaletteSetStateEventHandler(PaletteSet_StateChanged);
 
                 _ps.PaletteActivated += _ps_PaletteActivated;
-
-                // Display our palette set
-                _ps.KeepFocus = true;
-                _ps.Visible = true;
             }
 
             _ps.KeepFocus = true;
@@ -66,7 +63,7 @@ namespace AutoRoids.UserFormCode
         // Handles palette state changes; showing the palette currently requires no extra action.
         private void PaletteSet_StateChanged(object sender, PaletteSetStateEventArgs e)
         {
-            if (e.NewState.ToString().ToUpper() == "SHOW")
+            if (e.NewState == StateEventIndex.Show)
             {
             }
         }

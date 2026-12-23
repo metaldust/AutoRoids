@@ -1,16 +1,17 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{1AC6A779-AB3D-451D-AB71-B98B72EDF1D1}</ProjectGuid>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <PlatformTarget>x64</PlatformTarget>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>AutoRoids</RootNamespace>
     <AssemblyName>AutoRoids</AssemblyName>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <AutoCADDir Condition="'$(AutoCADDir)' == ''">C:\Program Files\Autodesk\AutoCAD 2027</AutoCADDir>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
@@ -34,37 +35,22 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="accoremgd">
-      <HintPath>..\..\..\Program Files\Autodesk\AutoCAD 2024\accoremgd.dll</HintPath>
+      <HintPath>$(AutoCADDir)\accoremgd.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="acdbmgd">
-      <HintPath>..\..\..\Program Files\Autodesk\AutoCAD 2024\acdbmgd.dll</HintPath>
+      <HintPath>$(AutoCADDir)\acdbmgd.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="acmgd">
-      <HintPath>..\..\..\Program Files\Autodesk\AutoCAD 2024\acmgd.dll</HintPath>
+      <HintPath>$(AutoCADDir)\acmgd.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="PresentationCore" />
-    <Reference Include="PresentationFramework" />
-    <Reference Include="SharpDX, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b4dcf0f35e5521f1, processorArchitecture=MSIL">
-      <HintPath>..\AutoChomp\packages\SharpDX.4.2.0\lib\net45\SharpDX.dll</HintPath>
-    </Reference>
-    <Reference Include="SharpDX.DirectInput, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b4dcf0f35e5521f1, processorArchitecture=MSIL">
-      <HintPath>..\AutoChomp\packages\SharpDX.DirectInput.4.2.0\lib\net45\SharpDX.DirectInput.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xaml" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Xml" />
-    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="SharpDX" Version="4.2.0" />
+    <PackageReference Include="SharpDX.DirectInput" Version="4.2.0" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CustomClass\Engine\EngineBoundingBox.cs" />
@@ -78,6 +64,7 @@
     <Compile Include="Engine\EngineUpdate\clsUpdateLoop.cs" />
     <Compile Include="Engine\EngineUpdate\clsUpdatePlayer.cs" />
     <Compile Include="Engine\EngineUpdate\clsUpdateRock.cs" />
+    <Compile Include="Engine\EngineUpdate\clsUpdateScore.cs" />
     <Compile Include="Engine\EngineUpdate\clsUpdateShip.cs" />
     <Compile Include="CustomClass\Engine\EngineBackground.cs" />
     <Compile Include="CustomClass\Engine\EngineRock.cs" />
@@ -97,6 +84,7 @@
     <Compile Include="GameBuild\Cache\clsCacheGetExplode.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetDebris.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetRock.cs" />
+    <Compile Include="GameBuild\Cache\clsCacheGetTrim.cs" />
     <Compile Include="GameBuild\Cache\clsCacheLevelBlocks.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateBullet.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateCommon.cs" />
@@ -109,7 +97,8 @@
     <Compile Include="Engine\EngineLevel\clsCreateEngineRock.cs" />
     <Compile Include="Engine\EngineLevel\clsCreateEngineShip.cs" />
     <Compile Include="Engine\EngineLevel\clsCreateEngineLevel.cs" />
-    <Compile Include="GameBuild\CreateLevel\clsCreateUFO.cs" />
+    <Compile Include="GameBuild\UFO\clsCreateUFO.cs" />
+    <Compile Include="GameBuild\UFO\clsUpdateUFO.cs" />
     <Compile Include="GameBuild\Geometry\clsAddBlock.cs" />
     <Compile Include="GameBuild\Geometry\clsAddHatch.cs" />
     <Compile Include="GameBuild\Geometry\clsAppend.cs" />
@@ -137,14 +126,13 @@
     <Compile Include="Common\Static\clsExtension.cs" />
     <Compile Include="GameLoop\Input\clsKeyboard.cs" />
     <Compile Include="GameLoop\Input\clsSharpDx.cs" />
-    <Compile Include="ProjectManager\clsAddData.cs" />
-    <Compile Include="ProjectManager\winProjectManager.xaml.cs">
-      <DependentUpon>winProjectManager.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="ProjectManager\xmlProjectManager.xaml.cs">
-      <DependentUpon>xmlProjectManager.xaml</DependentUpon>
-    </Compile>
+    <Compile Include="Numbers\clsNumbers.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Sound\clsBulletSound.cs" />
+    <Compile Include="Sound\clsExplosionSound.cs" />
+    <Compile Include="Sound\clsShieldSound.cs" />
+    <Compile Include="Sound\clsSound.cs" />
+    <Compile Include="Sound\clsUFOSound.cs" />
     <Compile Include="Test\clsRename.cs" />
     <Compile Include="UserFormCode\clsGetViewSize.cs" />
     <Compile Include="UserFormCode\clsViewUtil.cs" />
@@ -152,57 +140,28 @@
     <Compile Include="UserFormCode\clsPalette.cs" />
     <Compile Include="UserFormCode\clsReg.cs" />
     <Compile Include="UserFormCode\clsTextInput.cs" />
-    <Compile Include="UserForm\xmlAutoRoids.xaml.cs">
-      <DependentUpon>xmlAutoRoids.xaml</DependentUpon>
+    <Compile Include="UserForm\ucAutoRoids.xaml.cs">
+      <DependentUpon>ucAutoRoids.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UserForm\xmlTextBox.xaml.cs">
-      <DependentUpon>xmlTextBox.xaml</DependentUpon>
+    <Compile Include="UserForm\ucSounds.xaml.cs">
+      <DependentUpon>ucSounds.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserForm\ucTextBox.xaml.cs">
+      <DependentUpon>ucTextBox.xaml</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <Page Include="ProjectManager\winProjectManager.xaml">
+    <Page Include="UserForm\ucAutoRoids.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="ProjectManager\xmlProjectManager.xaml">
+    <Page Include="UserForm\ucTextBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UserForm\xmlAutoRoids.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="UserForm\xmlTextBox.xaml">
+    <Page Include="UserForm\ucSounds.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
-  <ItemGroup>
-    <None Include="packages.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <COMReference Include="AutoCAD">
-      <Guid>{AA9A2205-75AA-43AD-9138-1767F1BB5E0C}</Guid>
-      <VersionMajor>1</VersionMajor>
-      <VersionMinor>0</VersionMinor>
-      <Lcid>0</Lcid>
-      <WrapperTool>tlbimp</WrapperTool>
-      <Isolated>False</Isolated>
-      <EmbedInteropTypes>True</EmbedInteropTypes>
-    </COMReference>
-    <COMReference Include="stdole">
-      <Guid>{00020430-0000-0000-C000-000000000046}</Guid>
-      <VersionMajor>2</VersionMajor>
-      <VersionMinor>0</VersionMinor>
-      <Lcid>0</Lcid>
-      <WrapperTool>primary</WrapperTool>
-      <Isolated>False</Isolated>
-      <EmbedInteropTypes>True</EmbedInteropTypes>
-    </COMReference>
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Size\" />
-    <Folder Include="UFO\" />
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -17,6 +17,7 @@ namespace AutoRoids.Engine.EngineLevel
         // Releases existing rock blocks and clears the cached rock list.
         private void DeleteGameRock(Transaction acTrans, Database acDb)
         {
+            new clsCacheGetTrim(acTrans, acDb).HideRemaining();
             List<EngineRock> lstEngineRock = StaticRock.lstEngineRock;
 
             if (lstEngineRock != null)

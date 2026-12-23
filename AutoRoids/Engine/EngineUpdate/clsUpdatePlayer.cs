@@ -27,7 +27,7 @@ namespace AutoRoids.Engine.EngineUpdate
                         BlockReference acBlkRef = acTrans.GetObject(engineScore.lstBlkRefShip[i].ObjectId, OpenMode.ForWrite) as BlockReference;
                         acBlkRef?.Erase();
                         engineScore.lstBlkRefShip.RemoveAt(i);
-                        return false;
+                        return engineScore.lstBlkRefShip.Count == 0;
                     }
                 }
             }
@@ -74,10 +74,14 @@ namespace AutoRoids.Engine.EngineUpdate
                     List<BlockReference> lstBlockReference = new List<BlockReference>();
 
                     for (int i = 0; i < StaticRock.intPlayerNumber; i++)
-                        AddPlayer(acTrans, acDb, acBlkTbl, ref lstBlockReference, i);
+                        lstBlockReference.Add(AddPlayer(acTrans, acDb, acBlkTbl, i, StaticRock.dblGameScale));
 
-                    StaticRock.engineScore = new EngineScore(lstBlockReference);
+                    List<ObjectId> oldDigits = StaticRock.engineScore != null
+                        ? StaticRock.engineScore.scoreDigits : new List<ObjectId>();
+                    double displayScale = StaticRock.dblGameScale;
+                    List<ObjectId> scoreDigits = clsUpdateScore.DrawScore(acTrans, acDb, 0, oldDigits, displayScale);
                     acTrans.Commit();
+                    StaticRock.engineScore = new EngineScore(lstBlockReference, scoreDigits, displayScale);
                 }
             }
 
@@ -86,13 +90,10 @@ namespace AutoRoids.Engine.EngineUpdate
             acDoc.Editor.Regen();
         }
 
-        // Adds a positioned player ship indicator to the supplied block list.
-        private void AddPlayer(Transaction acTrans, Database acDb, BlockTable acBlkTbl, ref List<BlockReference> lstBlockReference, int i)
+        // Creates a positioned player ship indicator in the caller's transaction.
+        internal BlockReference AddPlayer(Transaction acTrans, Database acDb, BlockTable acBlkTbl, int i, double displayScale)
         {
-            clsReg clsReg = new clsReg();
-            clsReg.GetGameScale(out double dblGameScale);
-
-            double dblTop = 1130 - (44.149 * dblGameScale);
+            double dblTop = 1130 - (44.149 * displayScale);
             double dblLeft = -1700;
 
             double dblWidth = 0.003;
@@ -105,11 +106,15 @@ namespace AutoRoids.Engine.EngineUpdate
             dblRotation = dblRotation.ToRadians();
             acBlkRefShip.Rotation = dblRotation;
 
-            double dblOffset = 60 * i * StaticRock.dblGameScale;
-            acBlkRefShip.Position = new Point3d(dblLeft + dblOffset, dblTop, 0);
+            int columns = (int)Math.Min(int.MaxValue, Math.Max(1, Math.Floor((1600 - 24 * displayScale) / (60 * displayScale)) + 1));
+            int row = i / columns;
+            int column = i % columns;
+            double dblOffset = 60 * column * displayScale;
+            acBlkRefShip.Position = new Point3d(dblLeft + dblOffset, dblTop - 90 * row * displayScale, 0);
+            acBlkRefShip.ScaleFactors = new Scale3d(24 * displayScale);
             acBlkRefShip.ColorIndex = 3;
 
-            lstBlockReference.Add(acBlkRefShip);
+            return acBlkRefShip;
         }
     }
 }

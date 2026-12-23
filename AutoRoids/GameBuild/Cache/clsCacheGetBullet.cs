@@ -12,10 +12,20 @@ namespace AutoRoids.GameBuild.Cache
         internal static List<BlockReference> _lstBullet;
         internal static List<Boolean> _lstIsVisible;
         internal static int intBlkRef;
+        private static ObjectId databaseId;
 
         // Reuses or creates a block reference for the next active bullet.
         internal BlockReference GetBullet(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Point2d pt, int intColorIndex, clsBlockDisplayCache displayCache)
         {
+            // Managed database wrappers can differ for the same native drawing.
+            if (databaseId != acDb.BlockTableId)
+            {
+                _lstBullet = null;
+                _lstIsVisible = null;
+                intBlkRef = 0;
+                databaseId = acDb.BlockTableId;
+            }
+
             if (_lstBullet == null)
                 _lstBullet = new List<BlockReference>();
 

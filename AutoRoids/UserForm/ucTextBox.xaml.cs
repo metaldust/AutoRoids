@@ -8,14 +8,14 @@ using System.Windows.Input;
 namespace AutoRoids.UserForm
 {
     /// <summary>
-    /// Interaction logic for xmlTextBox.xaml
+    /// Interaction logic for ucTextBox.xaml
     /// </summary>
-    public partial class xmlTextBox : UserControl
+    public partial class ucTextBox : UserControl
     {
         private readonly clsTextInput clsTextInput = new clsTextInput();
 
         // Initializes the numeric text box control and its components.
-        public xmlTextBox()
+        public ucTextBox()
         {
             InitializeComponent();
         }

@@ -22,6 +22,9 @@ namespace AutoRoids.CustomClass.Engine
 
         // Dynamic Values
         internal Point2d ptBlockOrigin;
+        internal Point2d previousOrigin;
+        internal Point2d unwrappedOrigin;
+        internal double previousRotation;
 
         internal double dblBlockRotation;
 

@@ -121,9 +121,9 @@ namespace AutoRoids.GameBuild.Cache
             }
 
             // Builds the display state used for a rock block.
-            internal static DisplayState Rock(Point3d position, double rotation)
+            internal static DisplayState Rock(Point3d position, double rotation, bool visible)
             {
-                return new DisplayState(StateKind.Rock, position, rotation, false, 0, 0);
+                return new DisplayState(StateKind.Rock, position, rotation, visible, 0, 0);
             }
 
             // Builds the display state used for a ship or hidden shield state.

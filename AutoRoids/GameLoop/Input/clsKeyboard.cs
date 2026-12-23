@@ -29,7 +29,7 @@ namespace AutoRoids.GameLoop.Input
 
             lstDirection = new List<enumDirection>();
 
-            var joystickState = new JoystickState();
+            JoystickState joystickState = new JoystickState();
 
             try
             {
@@ -70,7 +70,7 @@ namespace AutoRoids.GameLoop.Input
             Boolean rtnValue = false;
             lstDirection = new List<enumDirection>();
 
-            var keyboardState = new KeyboardState();
+            KeyboardState keyboardState = new KeyboardState();
             try
             {
                 clsSharpDX.keyboard.GetCurrentState(ref keyboardState);

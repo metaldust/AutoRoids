@@ -12,10 +12,20 @@ namespace AutoRoids.GameBuild.Cache
         internal static List<BlockReference> _lstExplode;
         internal static List<Boolean> _lstIsVisible;
         internal static int intBlkRef;
+        private static ObjectId databaseId;
 
         // Reuses or creates a block reference for the next explosion particle.
         internal BlockReference GetExplode(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Point2d pt, int intColorIndex, clsBlockDisplayCache displayCache)
         {
+            // Managed database wrappers can differ for the same native drawing.
+            if (databaseId != acDb.BlockTableId)
+            {
+                _lstExplode = null;
+                _lstIsVisible = null;
+                intBlkRef = 0;
+                databaseId = acDb.BlockTableId;
+            }
+
             if (_lstExplode == null)
                 _lstExplode = new List<BlockReference>();
 

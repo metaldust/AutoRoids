@@ -1,6 +1,7 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Enum;
+using AutoRoids.Common.Formulas;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
 using AutoRoids.UserFormCode;
@@ -68,10 +69,9 @@ namespace AutoRoids.GameBuild.CreateLevel
                                                     int intColorIndex)
         {
             clsCreatePoints clsGeneratePoints = new clsCreatePoints();
-            Random random = clsGeneratePoints.GetRandom();
 
-            int intRockCount = random.Next(2, 4);
-        
+            int intRockCount = GetRandomNumber(new List<int> { 2, 3 }, new List<double> { 90, 10 });
+
             clsCreateLevel clsCreateLevel = new clsCreateLevel();
             clsCreateLevel.GetNextSize(ref RockSize);
 
@@ -90,6 +90,8 @@ namespace AutoRoids.GameBuild.CreateLevel
 
             double dblAddVelocity = 2;
 
+            Random random = clsGeneratePoints.GetRandom();
+
             for (int i = 0; i < lstGameRock.Count; i++)
             {
                 double dblRandomAngle = random.GetDouble(0, 45);
@@ -100,15 +102,53 @@ namespace AutoRoids.GameBuild.CreateLevel
                 lstGameRock[i].dblAngle = lstNext[i];
 
                 lstGameRock[i].dblDistance =
-                    random.GetDouble(dblMin + dblAddVelocity, 
+                    random.GetDouble(dblMin + dblAddVelocity,
                                      dblMax + dblAddVelocity);
 
                 lstGameRock[i].dblRotation *= 2;
                 lstGameRock[i].ptBlockOrigin = ptOrigin;
                 lstGameRock[i].intColorIndex = intColorIndex;
+                EngineRock rock = lstGameRock[i];
+                new clsUpdateMatrix().UpdateMatrix(ref rock);
             }
 
             return lstGameRock;
+        }
+
+        // Selects a random list index using the supplied probability weights.
+        internal int GetRandomNumber(List<int> lstNumbers, List<double> lstProbability)
+        {
+            ArgumentNullException.ThrowIfNull(lstNumbers);
+            ArgumentNullException.ThrowIfNull(lstProbability);
+
+            if (lstNumbers.Count != lstProbability.Count)
+                throw new ArgumentException("The count of numbers and probabilities must be the same.");
+
+            double totalProbability = 0;
+            int lastPositiveIndex = -1;
+            for (int i = 0; i < lstProbability.Count; i++)
+            {
+                double probability = lstProbability[i];
+                if (!double.IsFinite(probability) || probability < 0)
+                    throw new ArgumentException("Probabilities must be finite and non-negative.", nameof(lstProbability));
+                if (probability > 0)
+                    lastPositiveIndex = i;
+                totalProbability += probability;
+            }
+            if (!double.IsFinite(totalProbability) || totalProbability <= 0)
+                throw new ArgumentException("Total probability must be finite and greater than zero.", nameof(lstProbability));
+
+            double randomValue = clsCreatePoints._random.NextDouble() * totalProbability;
+            double cumulativeProbability = 0;
+            for (int i = 0; i < lstNumbers.Count; i++)
+            {
+                cumulativeProbability += lstProbability[i];
+                if (randomValue < cumulativeProbability)
+                    return lstNumbers[i];
+            }
+
+            // Rounding can put the draw at the total; a zero-weight entry must not be selected.
+            return lstNumbers[lastPositiveIndex];
         }
 
         // Clears the active explosion particle collection if it exists.

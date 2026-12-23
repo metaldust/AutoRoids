@@ -6,7 +6,7 @@ using System.Windows.Controls;
 
 namespace AutoRoids.UserFormCode
 {
-    internal class clsTextInput
+    internal partial class clsTextInput
     {
         // Reports whether the named text field represents a floating-point value.
         internal Boolean IsDouble(string strName)
@@ -158,7 +158,7 @@ namespace AutoRoids.UserFormCode
                     return clsReg.GetRockMinDistance(out dblValue);
 
                 case "txtRockMaxDistance":
-                    return clsReg.GetRockMaxRotation(out dblValue);
+                    return clsReg.GetRockMaxDistance(out dblValue);
 
                 case "txtRockMinRotation":
                     return clsReg.GetRockMinRotation(out dblValue);
@@ -223,10 +223,11 @@ namespace AutoRoids.UserFormCode
         // Reports whether a string contains only numeric characters.
         internal bool IsNumeric(string text)
         {
-            // Use a regular expression to check if the input is numeric
-            Regex regex = new Regex("[^0-9]+");
-            return !regex.IsMatch(text);
+            return !NonNumericRegex().IsMatch(text);
         }
+
+        [GeneratedRegex("[^0-9]+")]
+        private static partial Regex NonNumericRegex();
 
         // Persists a changed checkbox setting after form initialization.
         internal void UpdateChecked(Boolean bolIsInitalized, object sender)

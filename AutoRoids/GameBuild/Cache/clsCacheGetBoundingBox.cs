@@ -14,11 +14,21 @@ namespace AutoRoids.GameBuild.Cache
         internal static List<Polyline> lstPolyline;
         internal static List<Boolean> lstVisible;
         internal static int intPolyline;
+        private static ObjectId databaseId;
 
         // Reuses or creates a cached polyline for the requested bounding box.
         internal Polyline GetBoundingBox(Transaction acTrans, Database acDb, List<Point2d> lstPoint,
                                        int intColor, double dblWidth, clsBlockDisplayCache displayCache)
         {
+            // Managed database wrappers can differ for the same native drawing.
+            if (databaseId != acDb.BlockTableId)
+            {
+                lstPolyline = null;
+                lstVisible = null;
+                intPolyline = 0;
+                databaseId = acDb.BlockTableId;
+            }
+
             if (lstPolyline == null)
                 lstPolyline = new List<Polyline>();
 

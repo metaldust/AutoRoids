@@ -1,4 +1,5 @@
-﻿using Microsoft.Win32;
+﻿using AutoRoids.Sound;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Windows;
@@ -15,6 +16,197 @@ namespace AutoRoids.UserFormCode
         internal String GetAutoRoids()
         {
             return getGuid("AutoRoidsPalette");
+        }
+
+        // Saves the master volume percentage.
+        internal void SetMasterVolume(int volumePercent)
+        {
+            SaveData("MasterVolume", volumePercent.ToString());
+        }
+
+        // Retrieves the saved master volume percentage.
+        internal int GetMasterVolume()
+        {
+            return int.TryParse(GetData("MasterVolume"), out int volumePercent)
+                ? Math.Clamp(volumePercent, 0, 100)
+                : 100;
+        }
+
+        // Saves the bullet volume percentage.
+        internal void SetBulletVolume(int volumePercent)
+        {
+            SaveData("BulletVolume", volumePercent.ToString());
+        }
+
+        // Retrieves the saved bullet volume percentage.
+        internal int GetBulletVolume()
+        {
+            return GetVolume("BulletVolume");
+        }
+
+        // Saves the heartbeat volume percentage.
+        internal void SetHeartbeatVolume(int volumePercent)
+        {
+            SaveData("HeartbeatVolume", volumePercent.ToString());
+        }
+
+        // Retrieves the saved heartbeat volume percentage.
+        internal int GetHeartbeatVolume()
+        {
+            return GetVolume("HeartbeatVolume");
+        }
+
+        // Saves the thrust volume percentage.
+        internal void SetThrustVolume(int volumePercent)
+        {
+            SaveData("ThrustVolume", volumePercent.ToString());
+        }
+
+        // Retrieves the saved thrust volume percentage.
+        internal int GetThrustVolume()
+        {
+            return GetVolume("ThrustVolume");
+        }
+
+        // Saves the shield volume percentage.
+        internal void SetShieldVolume(int volumePercent)
+        {
+            SaveData("ShieldVolume", volumePercent.ToString());
+        }
+
+        // Retrieves the saved shield volume percentage.
+        internal int GetShieldVolume()
+        {
+            return GetVolume("ShieldVolume");
+        }
+
+        // Saves the shield pitch percentage.
+        internal void SetShieldPitch(int pitchPercent)
+        {
+            SaveData("ShieldPitch", pitchPercent.ToString());
+        }
+
+        // Retrieves the saved shield pitch percentage.
+        internal int GetShieldPitch()
+        {
+            return int.TryParse(GetData("ShieldPitch"), out int pitchPercent)
+                ? Math.Clamp(pitchPercent, 50, 200)
+                : 100;
+        }
+
+        // Saves the selected shield synthesis style.
+        internal void SetShieldStyle(int style)
+        {
+            SaveData("ShieldStyle", style.ToString());
+        }
+
+        // Retrieves the saved shield synthesis style.
+        internal int GetShieldStyle()
+        {
+            if (!OperatingSystem.IsWindows())
+                return 0;
+
+            return int.TryParse(GetData("ShieldStyle"), out int style) &&
+                   style >= 0 && style < clsShieldSound.StyleNames.Count ? style : 0;
+        }
+
+        // Saves the UFO volume percentage.
+        internal void SetUFOVolume(int volumePercent)
+        {
+            SaveData("UFOVolume", volumePercent.ToString());
+        }
+
+        // Retrieves the saved UFO volume percentage.
+        internal int GetUFOVolume()
+        {
+            return GetVolume("UFOVolume");
+        }
+
+        // Saves the heartbeat pitch percentage.
+        internal void SetHeartbeatPitch(int pitchPercent)
+        {
+            SaveData("HeartbeatPitch", pitchPercent.ToString());
+        }
+
+        // Retrieves the saved heartbeat pitch percentage.
+        internal int GetHeartbeatPitch()
+        {
+            return int.TryParse(GetData("HeartbeatPitch"), out int pitchPercent)
+                ? Math.Clamp(pitchPercent, 50, 200)
+                : 100;
+        }
+
+        // Saves the death-blossom volume percentage.
+        internal void SetDeathBlossomVolume(int volumePercent)
+        {
+            SaveData("DeathBlossomVolume", volumePercent.ToString());
+        }
+
+        // Retrieves the saved death-blossom volume percentage.
+        internal int GetDeathBlossomVolume()
+        {
+            string value = GetData("DeathBlossomVolume");
+            if (value.Length == 0)
+            {
+                int volumePercent = GetBulletVolume();
+                SetDeathBlossomVolume(volumePercent);
+                return volumePercent;
+            }
+
+            return int.TryParse(value, out int savedVolume)
+                ? Math.Clamp(savedVolume, 0, 100)
+                : 100;
+        }
+
+        // Saves the explosion volume percentage.
+        internal void SetExplosionVolume(int volumePercent)
+        {
+            SaveData("ExplosionVolume", volumePercent.ToString());
+        }
+
+        // Retrieves the saved explosion volume percentage.
+        internal int GetExplosionVolume()
+        {
+            return GetVolume("ExplosionVolume");
+        }
+
+        // Saves the explosion clarity percentage.
+        internal void SetExplosionClarity(int clarityPercent)
+        {
+            SaveData("ExplosionClarity", clarityPercent.ToString());
+        }
+
+        // Retrieves the saved explosion clarity percentage.
+        internal int GetExplosionClarity()
+        {
+            return int.TryParse(GetData("ExplosionClarity"), out int clarityPercent)
+                ? Math.Clamp(clarityPercent, 0, 100)
+                : 0;
+        }
+
+        // Saves the explosion pitch percentage.
+        internal void SetExplosionPitch(int pitchPercent)
+        {
+            SaveData("ExplosionPitch", pitchPercent.ToString());
+        }
+
+        // Retrieves the saved explosion pitch percentage.
+        internal int GetExplosionPitch()
+        {
+            return int.TryParse(GetData("ExplosionPitch"), out int pitchPercent)
+                ? Math.Clamp(pitchPercent, 50, 200)
+                : 100;
+        }
+
+        private int GetVolume(string name)
+        {
+            string value = GetData(name);
+            if (value.Length == 0)
+                value = GetData("SoundVolume");
+
+            return int.TryParse(value, out int volumePercent)
+                ? Math.Clamp(volumePercent, 0, 100)
+                : 100;
         }
 
         // Stores the idle loop delay in the registry.
@@ -326,6 +518,11 @@ namespace AutoRoids.UserFormCode
         // Opens or creates the registry subkey for the AutoRoids application.
         private bool GetGPkey(ref RegistryKey gpKey)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+
             bool rtnValue;
             RegistryKey regBaseKey = null;
             try
@@ -340,7 +537,7 @@ namespace AutoRoids.UserFormCode
             }
             finally
             {
-                if (regBaseKey != null) regBaseKey.Close();
+                regBaseKey?.Close();
             }
 
             return rtnValue;
@@ -349,6 +546,11 @@ namespace AutoRoids.UserFormCode
         // Retrieves a palette GUID or creates and stores a new GUID for the requested key.
         private string getGuid(string strKey)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return "";
+            }
+
             string strGuid = "";
             try
             {
@@ -374,7 +576,7 @@ namespace AutoRoids.UserFormCode
                         guidKey.Close();
                     }
                 }
-                gpKey.Close();
+                gpKey?.Close();
                 return strGuid;
             }
             catch (Exception ex)
@@ -387,6 +589,11 @@ namespace AutoRoids.UserFormCode
         // Adds every subkey name below the supplied registry key to the list.
         private bool GetSubKeyList(ref RegistryKey subkey, ref List<string> lstKeys)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+
             foreach (string item in subkey.GetSubKeyNames())
             {
                 lstKeys.Add(item);
@@ -398,6 +605,11 @@ namespace AutoRoids.UserFormCode
         // Adds every named value below the supplied registry key to the list.
         private bool GetSubKeyValueList(ref RegistryKey subkey, ref List<string> lstKeys)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+
             foreach (string item in subkey.GetValueNames())
             {
                 if (!string.IsNullOrEmpty(item))
@@ -411,6 +623,11 @@ namespace AutoRoids.UserFormCode
         // Reports whether the registry key contains a value with the supplied name.
         private bool HasValue(ref RegistryKey subkey, string value)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+
             foreach (string item in subkey.GetValueNames())
             {
                 if (item == value)
@@ -424,6 +641,11 @@ namespace AutoRoids.UserFormCode
         // Deletes a matching subkey value from the named registry subkey.
         private bool DeleteSubKeyName(string strKey, string name)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+
             bool rtnValue = false;
             try
             {
@@ -444,7 +666,7 @@ namespace AutoRoids.UserFormCode
                                 {
                                     subkey.DeleteValue(name);
                                     rtnValue = true;
-                                    break; // TODO: might not be correct. Was : Exit For
+                                    break;
                                 }
                             }
                             subkey.DeleteValue(name);
@@ -464,6 +686,11 @@ namespace AutoRoids.UserFormCode
         // Reports whether the registry key contains a subkey with the supplied name.
         private bool HasSubKey(ref RegistryKey subkey, string value)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+
             foreach (string item in subkey.GetSubKeyNames())
             {
                 if (item == value)
@@ -477,6 +704,11 @@ namespace AutoRoids.UserFormCode
         // Opens an existing registry subkey or creates and opens a new one.
         private bool GetSubKey(ref RegistryKey key, string strkey, ref RegistryKey rtnKey)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+
             try
             {
                 if (!HasSubKey(ref key, strkey))
@@ -513,6 +745,11 @@ namespace AutoRoids.UserFormCode
         // Writes a named string value into an AutoRoids registry subkey.
         private void SaveValue(string strKey, string myName, string myData)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
             RegistryKey gpKey = null;
             if (GetGPkey(ref gpKey))
             {
@@ -527,6 +764,11 @@ namespace AutoRoids.UserFormCode
         // Reads a named string value from an AutoRoids registry subkey.
         private string GetValue(string strKey, string myName)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                return "";
+            }
+
             RegistryKey gpKey = null;
             if (GetGPkey(ref gpKey))
             {

@@ -5,8 +5,6 @@ using AutoRoids.CustomClass.Game;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.ExceptionServices;
-using System.Security;
 using Application = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace AutoRoids.Common.Static
@@ -16,43 +14,9 @@ namespace AutoRoids.Common.Static
         // Returns a random double uniformly within the supplied bounds.
         internal static double GetDouble(this Random random, double lowerBound, double upperBound)
         {
-            var rDouble = random.NextDouble();
-            var rRangeDouble = rDouble * (upperBound - lowerBound) + lowerBound;
+            double rDouble = random.NextDouble();
+            double rRangeDouble = rDouble * (upperBound - lowerBound) + lowerBound;
             return rRangeDouble;
-        }
-
-        // Opens valid block references for deletion processing.
-        internal static void DeleteBlockReference(this List<BlockReference> lstBlkRef, Transaction acTrans)
-        {
-            for (int i = 0; i < lstBlkRef.Count; i++)
-            {
-                BlockReference acBlkRef = lstBlkRef[i];
-
-                if (acBlkRef.IsValid(acTrans))
-                {
-                    acBlkRef = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
-
-                    //acBlkRef?.Erase();
-                }
-            }
-        }
-
-        // Parses an integer position from a block name's second hyphen-separated segment.
-        internal static Boolean GetPosition(this string strBlockName, out int intPos)
-        {
-            intPos = 0;
-            List<String> lstLine = strBlockName.Split('-').ToList();
-
-            if (lstLine.Count == 2)
-            {
-                string strNum = lstLine[1];
-                if (int.TryParse(strNum, out int x))
-                {
-                    intPos = x;
-                    return true;
-                }
-            }
-            return false;
         }
 
         // Creates a scaled rectangular bounding-box path around a point.
@@ -150,7 +114,6 @@ namespace AutoRoids.Common.Static
         }
 
         // Safely validates that a block reference exists in the active database.
-        [HandleProcessCorruptedStateExceptions, SecurityCritical]
         public static Boolean IsValid(this BlockReference acBlkRef, Transaction acTrans)
         {
             if (acBlkRef == null)
@@ -245,9 +208,10 @@ namespace AutoRoids.Common.Static
         // Parses a string to double, returning zero when parsing fails.
         public static double ToDouble(this String strValue)
         {
-            double.TryParse(strValue, out double dblValue);
+            if (double.TryParse(strValue, out double dblValue))
+                return dblValue;
 
-            return dblValue;
+            return 0.0;
         }
 
         // Creates a closed point path from each line's start point.
