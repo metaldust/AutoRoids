@@ -250,6 +250,9 @@ namespace AutoRoids.UserFormCode
             if (checkBox.Name == "chkZoomToShip")
                 clsReg.SetZoomToShip((bool)checkBox.IsChecked);
 
+            if (checkBox.Name == "chkHideStarsBehindRocks")
+                clsReg.SetHideStarsBehindRocks((bool)checkBox.IsChecked);
+
             StaticRock.SetStaticRegistry();
         }
     }

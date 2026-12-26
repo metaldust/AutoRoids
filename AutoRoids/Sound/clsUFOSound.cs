@@ -61,6 +61,12 @@ namespace AutoRoids.Sound
             }
         }
 
+        internal static void PreviewUFO(bool small)
+        {
+            lock (clsSound.SyncRoot)
+                clsSound.PlayPreview(new UFOSampleProvider { Active = true, Small = small }, ufoVolumePercent);
+        }
+
         private sealed class UFOSampleProvider : ISampleProvider
         {
             private const int SampleRate = 22050;

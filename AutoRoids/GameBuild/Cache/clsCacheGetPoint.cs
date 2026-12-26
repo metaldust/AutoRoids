@@ -11,18 +11,18 @@ namespace AutoRoids.GameBuild.Cache
     internal class clsCacheGetPoint
     {
         internal static List<DBPoint> _lstPoint;
-        internal static int intPoint;
-        private static ObjectId databaseId;
+        internal static int _intPoint;
+        private static ObjectId _databaseId;
 
         // Reuses or creates a cached AutoCAD point entity at the requested position.
         internal DBPoint GetPoint(Transaction acTrans, Database acDb, Point2d pt, int intColor)
         {
             // Managed database wrappers can differ for the same native drawing.
-            if (databaseId != acDb.BlockTableId)
+            if (_databaseId != acDb.BlockTableId)
             {
                 _lstPoint = null;
-                intPoint = 0;
-                databaseId = acDb.BlockTableId;
+                _intPoint = 0;
+                _databaseId = acDb.BlockTableId;
             }
 
             if (_lstPoint == null)
@@ -30,9 +30,9 @@ namespace AutoRoids.GameBuild.Cache
 
             DBPoint acPoint = null;
 
-            if (intPoint < _lstPoint.Count)
+            if (_intPoint < _lstPoint.Count)
             {
-                acPoint = _lstPoint[intPoint];
+                acPoint = _lstPoint[_intPoint];
                 ModifyPoint(acTrans, acPoint, pt, intColor);
             }
             else
@@ -43,7 +43,7 @@ namespace AutoRoids.GameBuild.Cache
                 _lstPoint.Add(acPoint);
             }
 
-            intPoint++;
+            _intPoint++;
 
             return acPoint;
         }

@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:AutoRoids.UserForm"
              mc:Ignorable="d"
-             d:DesignHeight="500" d:DesignWidth="230" Background="#f0f0f0">
+             d:DesignHeight="700" d:DesignWidth="230" Background="#f0f0f0">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <Grid x:Name="GridOptionsMaterial">
@@ -28,6 +28,8 @@
                 <RowDefinition Height="6" />
                 <RowDefinition Height="43" />
                 <RowDefinition Height="6" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="6" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="6" />
             </Grid.RowDefinitions>
@@ -43,7 +45,7 @@
             <!--Header-->
             <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3">
                 <Border Background="#acacac" BorderThickness="1" BorderBrush="Black" />
-                <Label x:Name="lblName" Content="AutoRoids" Margin="0,-2,0,0" HorizontalAlignment="Left" Height="25"
+                <Label x:Name="lblName" Content="Options" Margin="0,-2,0,0" HorizontalAlignment="Left" Height="25"
                     Foreground="Black" FontFamily="Arial" FontWeight="Bold" />
             </Grid>
 
@@ -207,23 +209,56 @@
                 <local:ucTextBox x:Name="txtDeathBlossomDelay"  Grid.Row="1" Grid.Column="5"></local:ucTextBox>
             </Grid>
 
-            <Grid  Grid.Row="17" Grid.Column="2">
+            <Grid Grid.Row="17" Grid.Column="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="13" />
+                    <RowDefinition Height="24" />
+                    <RowDefinition Height="6" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <GroupBox Header="Starting Lives" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0" />
+                <GroupBox Header="Extra Life Score" Grid.Row="0" Grid.Column="4" Grid.ColumnSpan="3" Grid.RowSpan="3" Margin="0,-6,0,0" />
+                <local:ucTextBox x:Name="txtStartingLives" Grid.Row="1" Grid.Column="1" AutoSave="False"
+                                 ToolTip="Whole number from 1 to 2147483647. Applies to the next new game." />
+                <local:ucTextBox x:Name="txtExtraLifeScore" Grid.Row="1" Grid.Column="5" AutoSave="False"
+                                 ToolTip="Award one extra life at each multiple of this score. Changes apply immediately." />
+                <TextBlock x:Name="txtLifeSettingsError" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="7"
+                           Foreground="DarkRed" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" />
+            </Grid>
+
+            <Grid  Grid.Row="19" Grid.Column="2">
                 <StackPanel>
-                    <Grid Margin="0,2,0,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="6" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Button x:Name="btnLargeUFO" Content="Large UFO" Grid.Column="0" Click="btnLargeUFO_Click"
-                            IsEnabled="False" />
-                        <Button x:Name="btnSmallUFO" Content="Small UFO" Grid.Column="2" Click="btnSmallUFO_Click"
-                            IsEnabled="False" />
-                    </Grid>
+                    <GroupBox Header="Rock Overlap" Margin="0,-6,0,0">
+                        <ComboBox x:Name="cmbRockOverlap" Margin="6" SelectionChanged="RockOverlap_Changed"
+                                  ToolTip="Choose how overlapping rock outlines are drawn. Changes take effect on the next game update.">
+                            <ComboBoxItem Content="None" />
+                            <ComboBoxItem Content="Trim Overlapping Rocks" />
+                            <ComboBoxItem Content="Merge Overlapping Rocks" />
+                        </ComboBox>
+                    </GroupBox>
+                    <GroupBox Header="Standard Game Elements" Margin="0,8,0,0">
+                        <ComboBox x:Name="cmbGameGraphicsBackend" Margin="6" SelectionChanged="GameGraphicsBackend_Changed"
+                                  ToolTip="Choose whether standard game graphics use cached drawing entities or transient display clones.">
+                            <ComboBoxItem Content="Store as Cached" />
+                            <ComboBoxItem Content="Store as Transient" />
+                        </ComboBox>
+                    </GroupBox>
                     <CheckBox x:Name="chkBlocks" Content="Show Blocks" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="10,4,0,0" Visibility="Collapsed" />
                     <CheckBox x:Name="chkOverlay" Content="Show Overlay" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="10,10,0,0" Visibility="Collapsed" />
                     <CheckBox x:Name="chkBoundingBox" Content="Show Bounding Box" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="10,10,0,0" Visibility="Visible" />
                     <CheckBox x:Name="chkZoomToShip" Content="Zoom to Ship" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="10,10,0,0" Visibility="Visible" />
+                    <CheckBox x:Name="chkHideStarsBehindRocks" Content="Hide Stars Behind Rocks" Checked="chkBox_Checked" Unchecked="chkBox_Checked" Margin="10,10,0,0"
+                              ToolTip="Hide stars covered by rocks and show them again when uncovered. Changes take effect on the next game update." />
                 </StackPanel>
             </Grid>
         </Grid>

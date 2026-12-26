@@ -7,14 +7,16 @@ using System.Collections.Generic;
 
 namespace AutoRoids.Common.Static
 {
+    internal enum RockOverlapMode { None, Trim, Merge }
+
     internal static class StaticRock
     {
         internal static string strDrawing;
         internal static Database acDrawing;
         internal static Document acDocument;
 
-        // Number of Ships
-        internal const int intPlayerNumber = 5;
+        // Maximum visible life icons; additional lives are shown as a count.
+        internal const int intMaxDisplayedShips = 10;
 
         // Star field
         public const double dblOuterWidth = 3150;
@@ -54,6 +56,7 @@ namespace AutoRoids.Common.Static
 
         internal static double dblShipAngle;
         private static double dblShipMaxSpeed;
+        internal static double ShipMaxSpeed => dblShipMaxSpeed;
 
         internal static double dblGameScale;
         //internal static int intIdleDelay;
@@ -63,6 +66,9 @@ namespace AutoRoids.Common.Static
         internal static Boolean bolBoundingBox;
 
         internal static Boolean bolZoomToShip;
+        internal static RockOverlapMode rockOverlapMode;
+        internal static bool bolHideStarsBehindRocks;
+        internal static bool bolTransientGraphics;
 
         // Engine Objects
         internal static List<EngineRock> lstEngineRock;
@@ -79,7 +85,7 @@ namespace AutoRoids.Common.Static
         internal static EngineBackGround engineBackGround;
         internal static EngineScore engineScore;
 
-        internal static List<Polyline> lstLines = new List<Polyline>();
+        internal static List<Polyline> lstPline = new List<Polyline>();
         internal static List<DBPoint> lstPoint = new List<DBPoint>();
 
         // Loads rock configuration values from the application registry.
@@ -107,6 +113,8 @@ namespace AutoRoids.Common.Static
             
             StaticRock.bolBoundingBox = clsReg.GetShowBoundingBox();
             StaticRock.bolZoomToShip = clsReg.GetZoomToShip();
+            StaticRock.rockOverlapMode = clsReg.GetRockOverlapMode();
+            StaticRock.bolHideStarsBehindRocks = clsReg.GetHideStarsBehindRocks();
             StaticRock.dblBulletOffset = dblShipMaxSpeed * 2;
         }
     }

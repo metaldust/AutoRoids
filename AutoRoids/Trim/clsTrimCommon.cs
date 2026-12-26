@@ -187,4 +187,134 @@ namespace AutoRoids.GameLoop.Collision
             return lstLine;
         }
     }
+
+    internal static class clsRockOcclusion
+    {
+        internal static List<GameLine> GetVisibleSegments(Point2d start, Point2d end, List<List<Point2d>> occluders,
+                                                          HashSet<List<Point2d>> preferred = null, List<Point2d> contour = null)
+        {
+            List<GameLine> visible = new List<GameLine>();
+            double dx = end.X - start.X, dy = end.Y - start.Y;
+            double lengthSquared = dx * dx + dy * dy;
+            double tolerance = Tolerance.Global.EqualPoint;
+            if (lengthSquared <= tolerance * tolerance)
+                return visible;
+
+            double length = Math.Sqrt(lengthSquared);
+            List<double> cuts = new List<double> { 0, 1 };
+            foreach (List<Point2d> polygon in occluders)
+            {
+                for (int i = 0; i < polygon.Count; i++)
+                {
+                    Point2d a = polygon[i], b = polygon[(i + 1) % polygon.Count];
+                    double ex = b.X - a.X, ey = b.Y - a.Y;
+                    double ax = a.X - start.X, ay = a.Y - start.Y;
+                    double edgeLength = Math.Sqrt(ex * ex + ey * ey);
+                    double cross = dx * ey - dy * ex;
+                    if (Math.Abs(cross) <= tolerance * Math.Max(length, edgeLength))
+                    {
+                        if (Math.Abs(ax * dy - ay * dx) <= tolerance * length)
+                        {
+                            AddCut(cuts, (ax * dx + ay * dy) / lengthSquared);
+                            AddCut(cuts, ((b.X - start.X) * dx + (b.Y - start.Y) * dy) / lengthSquared);
+                        }
+                    }
+                    else
+                    {
+                        double t = (ax * ey - ay * ex) / cross;
+                        double u = (ax * dy - ay * dx) / cross;
+                        if (t >= 0 && t <= 1 && u >= 0 && u <= 1)
+                            cuts.Add(t);
+                    }
+                }
+            }
+            cuts.Sort();
+            for (int i = 1; i < cuts.Count; i++)
+            {
+                double first = cuts[i - 1], last = cuts[i];
+                if ((last - first) * length <= tolerance)
+                    continue;
+                double middle = (first + last) * 0.5;
+                Point2d midpoint = new Point2d(start.X + middle * dx, start.Y + middle * dy);
+                bool covered = false;
+                foreach (List<Point2d> polygon in occluders)
+                {
+                    if (!Contains(polygon, midpoint, tolerance)) continue;
+                    // Opposite interior sides make a shared seam; matching sides keep one exterior edge.
+                    if (preferred == null || !TryBoundaryDirection(polygon, midpoint, tolerance, out double edgeX, out double edgeY) ||
+                        (dx * edgeX + dy * edgeY) * SignedArea(contour) * SignedArea(polygon) < 0 || preferred.Contains(polygon))
+                    {
+                        covered = true;
+                        break;
+                    }
+                }
+                if (!covered)
+                    visible.Add(new GameLine(new Point2d(start.X + first * dx, start.Y + first * dy),
+                                             new Point2d(start.X + last * dx, start.Y + last * dy)));
+            }
+            return visible;
+        }
+
+        private static void AddCut(List<double> cuts, double value)
+        {
+            if (value >= 0 && value <= 1)
+                cuts.Add(value);
+        }
+
+        private static double SignedArea(List<Point2d> polygon)
+        {
+            double area = 0;
+            for (int i = 0; i < polygon.Count; i++)
+            {
+                Point2d a = polygon[i], b = polygon[(i + 1) % polygon.Count];
+                area += a.X * b.Y - b.X * a.Y;
+            }
+            return area;
+        }
+
+        private static bool TryBoundaryDirection(List<Point2d> polygon, Point2d point, double tolerance,
+                                                 out double edgeX, out double edgeY)
+        {
+            for (int i = 0; i < polygon.Count; i++)
+            {
+                Point2d a = polygon[i], b = polygon[(i + 1) % polygon.Count];
+                double dx = b.X - a.X, dy = b.Y - a.Y;
+                double lengthSquared = dx * dx + dy * dy;
+                if (lengthSquared <= tolerance * tolerance) continue;
+                double t = ((point.X - a.X) * dx + (point.Y - a.Y) * dy) / lengthSquared;
+                if (t < 0 || t > 1) continue;
+                double x = a.X + t * dx - point.X, y = a.Y + t * dy - point.Y;
+                if (x * x + y * y <= tolerance * tolerance)
+                {
+                    edgeX = dx; edgeY = dy;
+                    return true;
+                }
+            }
+            edgeX = edgeY = 0;
+            return false;
+        }
+
+        internal static bool Contains(List<Point2d> polygon, Point2d point, double tolerance)
+        {
+            bool inside = false;
+            for (int i = 0; i < polygon.Count; i++)
+            {
+                Point2d a = polygon[i], b = polygon[(i + 1) % polygon.Count];
+                double dx = b.X - a.X, dy = b.Y - a.Y;
+                double lengthSquared = dx * dx + dy * dy;
+                if (lengthSquared > 0)
+                {
+                    double t = ((point.X - a.X) * dx + (point.Y - a.Y) * dy) / lengthSquared;
+                    t = Math.Max(0, Math.Min(1, t));
+                    double x = a.X + t * dx - point.X, y = a.Y + t * dy - point.Y;
+                    if (x * x + y * y <= tolerance * tolerance)
+                        return true;
+                }
+                if ((a.Y > point.Y) != (b.Y > point.Y) &&
+                    point.X < a.X + (point.Y - a.Y) * dx / dy)
+                    inside = !inside;
+            }
+            return inside;
+        }
+    }
 }

@@ -36,7 +36,7 @@ namespace AutoRoids.GameLoop.Fire
                         ptOrigin = ptOrigin.CalculatePoint(dblAngle, dblOffset);
                         GameExplode.dblTraveled += dblOffset;
 
-                        GameExplode.ptOrigin = ptOrigin;
+                        GameExplode.ptOrigin = clsWrap.WrapPoint(ptOrigin);
                         lstExplode[i] = GameExplode;
                     }
                     else

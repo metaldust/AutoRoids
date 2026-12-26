@@ -199,10 +199,64 @@ namespace AutoRoids.UserForm
             new clsReg().SetExplosionPitch(pitchPercent);
         }
 
+        private void btnTestHeartbeatLow_Click(object sender, RoutedEventArgs e)
+        {
+            if (OperatingSystem.IsWindows())
+                clsSound.PlayHeartbeat(false);
+        }
+
+        private void btnTestHeartbeatHigh_Click(object sender, RoutedEventArgs e)
+        {
+            if (OperatingSystem.IsWindows())
+                clsSound.PlayHeartbeat(true);
+        }
+
+        private void btnTestThrust_Click(object sender, RoutedEventArgs e)
+        {
+            if (OperatingSystem.IsWindows())
+                clsSound.PreviewThrust();
+        }
+
+        private void btnTestLargeUFO_Click(object sender, RoutedEventArgs e)
+        {
+            if (OperatingSystem.IsWindows())
+                clsUFOSound.PreviewUFO(false);
+        }
+
+        private void btnTestSmallUFO_Click(object sender, RoutedEventArgs e)
+        {
+            if (OperatingSystem.IsWindows())
+                clsUFOSound.PreviewUFO(true);
+        }
+
+        private void btnTestBullet_Click(object sender, RoutedEventArgs e)
+        {
+            if (OperatingSystem.IsWindows())
+                clsBulletSound.PlayBullet();
+        }
+
+        private void btnTestDeathBlossom_Click(object sender, RoutedEventArgs e)
+        {
+            if (OperatingSystem.IsWindows())
+                clsBulletSound.PlayDeathBlossom();
+        }
+
+        private void btnTestSmallExplosion_Click(object sender, RoutedEventArgs e)
+        {
+            if (OperatingSystem.IsWindows())
+                clsExplosionSound.PlayRockExplosion(enumSize.Small);
+        }
+
         private void btnTestExplosion_Click(object sender, RoutedEventArgs e)
         {
             if (OperatingSystem.IsWindows())
                 clsExplosionSound.PlayRockExplosion(enumSize.Medium);
+        }
+
+        private void btnTestLargeExplosion_Click(object sender, RoutedEventArgs e)
+        {
+            if (OperatingSystem.IsWindows())
+                clsExplosionSound.PlayRockExplosion(enumSize.Large);
         }
 
         private void btnTestExtraLife_Click(object sender, RoutedEventArgs e)

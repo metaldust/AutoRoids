@@ -1,0 +1,95 @@
+<UserControl x:Class="AutoRoids.UserForm.ucAI"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AutoRoids.UserForm"
+             Background="#f0f0f0" Loaded="Control_Loaded" Unloaded="Control_Unloaded">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="12,6">
+            <Grid Height="21" Margin="-6,0,-6,6">
+                <Border Background="#acacac" BorderThickness="1" BorderBrush="Black" />
+                <Label Content="Autonomous Player" Margin="0,-2,0,0" HorizontalAlignment="Left" Height="25"
+                       Foreground="Black" FontFamily="Arial" FontWeight="Bold" />
+            </Grid>
+            <GroupBox Header="AI Behavior">
+                <StackPanel Margin="6">
+                    <CheckBox x:Name="chkAutonomousPlayer" Content="Autonomous Player" Margin="0,4"
+                              Checked="AutonomousPlayer_Changed" Unchecked="AutonomousPlayer_Changed"
+                              ToolTip="Let the AI control the ship. Uncheck to return to keyboard or joystick control." />
+                    <CheckBox x:Name="chkAICenter" Content="AI: Center on UFO Arrival" Margin="0,4"
+                              Checked="Center_Changed" Unchecked="Center_Changed"
+                              ToolTip="Each new UFO triggers one return to the inner center circle, even if it leaves. The ship stays inside for three seconds before resuming normal movement. Collision avoidance takes priority." />
+                    <CheckBox x:Name="chkFastCenterReturn" Content="Use Thrust for Fast Center Return" Margin="0,4"
+                              Checked="FastCenterReturn_Changed" Unchecked="FastCenterReturn_Changed"
+                              ToolTip="During a UFO-triggered center return, accelerate toward full ship speed instead of gently cruising. Requires Center on UFO Arrival. Collision avoidance still takes priority." />
+                    <CheckBox x:Name="chkConserveAmmo" Content="Conserve Ammo" Margin="0,4"
+                              Checked="ConserveAmmo_Changed" Unchecked="ConserveAmmo_Changed"
+                              ToolTip="Require a predicted hit from the actual firing position. Wait while an existing bullet is on course for that target instead of firing repeatedly. Predictions are estimates." />
+                    <CheckBox x:Name="chkPrioritizeSmallRocks" Content="Prioritize Smaller Rocks" Margin="0,4"
+                              Checked="PrioritizeSmallRocks_Changed" Unchecked="PrioritizeSmallRocks_Changed"
+                              ToolTip="Prefer targeting small and medium rocks over large ones. UFOs remain the top priority, and collision avoidance still takes precedence." />
+
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Drawing Overlays" Margin="0,12,0,0">
+                <StackPanel Margin="6">
+                    <CheckBox x:Name="chkAIOverlay" Content="Show AI Overlay" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Show or hide all AI drawing overlays and the selected layers below." />
+                    <TextBlock Text="AI Overlay Graphics" Margin="0,8,0,2" />
+                    <ComboBox x:Name="cmbAIOverlayBackend" Margin="0,0,0,6" SelectionChanged="OverlayBackend_Changed"
+                              ToolTip="Choose whether AI overlays use database-cached entities or reused transients.">
+                        <ComboBoxItem Content="Store as Cached" />
+                        <ComboBoxItem Content="Store as Transient" />
+                    </ComboBox>
+                    <CheckBox x:Name="chkDesiredDirection" Content="Show Desired Ship Direction" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Show the AI's desired heading, or its selected escape path while evading." />
+                    <CheckBox x:Name="chkTargetTracking" Content="Show Target Tracking" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Mark the AI's selected target." />
+                    <CheckBox x:Name="chkBulletIntersections" Content="Show Bullet Intersections" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Mark the predicted bullet interception point in cyan." />
+                    <CheckBox x:Name="chkBulletFiringLine" Content="Show Bullet Firing Line" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Show the planned bullet path to the interception point in cyan." />
+                    <CheckBox x:Name="chkTargetInterceptMotion" Content="Show Target Intercept Motion" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Show the target's current position and predicted movement to the interception point in yellow." />
+                    <CheckBox x:Name="chkThreatIntersections" Content="Show Threat Intersections" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Mark predicted closest-approach points for nearby collision threats." />
+                    <CheckBox x:Name="chkDangerZones" Content="Show Danger Zones" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Safety circles for nearby hazards: green low risk, yellow caution, red evasive risk." />
+                    <CheckBox x:Name="chkMotionTrails" Content="Show Future Motion Trails" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Constant-velocity predictions: white ship, gray asteroids and UFOs, magenta enemy shots." />
+                    <CheckBox x:Name="chkEscapeAlternatives" Content="Show Escape Alternatives" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Actual escape candidates: green selected, red dangerous, yellow other alternatives. Shown during evasion." />
+                    <CheckBox x:Name="chkVelocityArrows" Content="Show Velocity Arrows" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Movement direction and speed for the ship, asteroids, UFOs, and enemy shots. Longer means faster." />
+                    <CheckBox x:Name="chkTargetRankings" Content="Show Target Rankings" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Priority scores beside targets, ranked highest first. The selected target is yellow." />
+                    <CheckBox x:Name="chkCenterRings" Content="Show Center Preference Rings" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Inner arrival circle and outer reference ring. Outer ring turns cyan during a UFO-triggered return. Gray when the option is off." />
+                    <CheckBox x:Name="chkEmergencyStatus" Content="Show Emergency Status" Margin="0,4"
+                              Checked="Overlay_Changed" Unchecked="Overlay_Changed"
+                              ToolTip="Shield availability, shared hyperspace cooldown in seconds, and the AI's additional jump delay in updates." />
+                </StackPanel>
+            </GroupBox>
+            <TextBlock Margin="0,6" TextWrapping="Wrap" Text="Show AI Overlay controls visibility while the AI is active. Select optional layers above. All selections are saved; graphics are temporary and nonselectable." />
+            <GroupBox Header="AI Debug" Margin="0,12,0,0">
+                <StackPanel Margin="6">
+                    <CheckBox x:Name="chkAIDebug" Content="Show AI Debug" Margin="0,4"
+                              Checked="Debug_Changed" Unchecked="Debug_Changed" />
+                    <TextBlock x:Name="txtAIDebug" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

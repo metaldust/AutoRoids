@@ -17,16 +17,16 @@ namespace AutoRoids.GameLoop.Collision
         private static readonly List<Double> _lstRotation = new List<double>();
         private static readonly List<Double> _lstOffset = new List<double>();
 
-        // Starts or advances the ship explosion using the current ship state.
-        internal void ExplodeShip(Transaction acTrans)
+        // Starts or advances the ship explosion and reports a completed life loss.
+        internal bool ExplodeShip(Transaction acTrans)
         {
             EngineShip engineShip = StaticRock.engineShip;
 
-            ExplodeShip(engineShip, acTrans);
+            return ExplodeShip(engineShip, acTrans);
         }
 
         // Animates ship debris and resets or removes the ship after explosion completion.
-        private void ExplodeShip(EngineShip engineShip, Transaction acTrans)
+        private bool ExplodeShip(EngineShip engineShip, Transaction acTrans)
         {
             clsCenterCollision clsCenterCollision = new clsCenterCollision();
             Point2d ptOrigin = engineShip.ptBlockOrigin;
@@ -47,19 +47,12 @@ namespace AutoRoids.GameLoop.Collision
             }
             else
             {
-                engineShip.ptBlockOrigin = new Point2d();
-                engineShip.bolExplode = false;
-                engineShip.intExplode = 0;
-
-                clsMoveShip.dblLocalAngle = 0.0;
-                clsMoveShip.dblAccelerationAngle = 0.0;
-                clsMoveShip.dblVelocity = 0.0;
-
                 clsUpdatePlayer clsUpdatePlayer = new clsUpdatePlayer();
-
-                if (clsUpdatePlayer.RemovePlayer(acTrans))
-                    StaticRock.engineScore.bolReset = true;
+                clsUpdatePlayer.DrawLifeLoss(acTrans);
+                return true;
             }
+
+            return false;
         }
 
         // Converts exploded ship line segments into tracked debris entities.
@@ -67,7 +60,10 @@ namespace AutoRoids.GameLoop.Collision
         {
             List<GameLine> lstGameLine = new List<GameLine>();
             for (int i = 0; i < lstLstMyLine.Count; i++)
-                lstGameLine.Add(new GameLine(lstLstMyLine[i][0], lstLstMyLine[i][1]));
+            {
+                // Keep motion relative to the explosion origin; wrap only the displayed fragments.
+                clsWrap.AddWrappedLine(lstGameLine, lstLstMyLine[i][0], lstLstMyLine[i][1]);
+            }
 
             if (StaticRock.lstShipDebris == null)
                 StaticRock.lstShipDebris = new List<EngineShipDebris>();

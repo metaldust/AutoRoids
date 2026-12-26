@@ -54,6 +54,11 @@ namespace AutoRoids.UserFormCode
             ucAutoRoids.chkBoundingBox.IsChecked = clsReg.GetShowBoundingBox();
             ucAutoRoids.chkOverlay.IsChecked = clsReg.GetShowOverlay();
             ucAutoRoids.chkZoomToShip.IsChecked = clsReg.GetZoomToShip();
+            ucAutoRoids.cmbRockOverlap.SelectedIndex = (int)clsReg.GetRockOverlapMode();
+            ucAutoRoids.cmbGameGraphicsBackend.SelectedIndex = clsReg.GetGameGraphicsTransient() ? 1 : 0;
+            StaticRock.bolTransientGraphics = clsReg.GetGameGraphicsTransient();
+            AutoRoids.GameBuild.Cache.clsGameGraphicsBackend.Initialize(StaticRock.bolTransientGraphics);
+            ucAutoRoids.chkHideStarsBehindRocks.IsChecked = clsReg.GetHideStarsBehindRocks();
 
             ucAutoRoids.txtBulletDelay.txtNum.Text = strBulletDelay;
             ucAutoRoids.txtDeathBlossomDelay.txtNum.Text = strDeathBlossomDelay;

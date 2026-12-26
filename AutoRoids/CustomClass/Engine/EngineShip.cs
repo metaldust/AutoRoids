@@ -31,7 +31,7 @@ namespace AutoRoids.CustomClass.Engine
         internal Boolean bolExplode = false;
         internal int intExplode = 0;
         private readonly double dblDistance;
-        private readonly List<List<Point2d>> lstLstOriginalShield;
+        internal readonly List<List<Point2d>> lstLstOriginalShield;
 
         // Initializes ship, shield, geometry, scale, and distance state.
         internal EngineShip(List<BlockReference> lstBlkRefShip,

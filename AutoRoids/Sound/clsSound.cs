@@ -28,6 +28,10 @@ namespace AutoRoids.Sound
         private static WaveOutEvent thrustPlayer;
         private static ThrustSampleProvider thrustSource;
         private static VolumeSampleProvider thrustVolume;
+        private static WaveOutEvent previewPlayer;
+        private static MixingSampleProvider previewMixer;
+        private static VolumeSampleProvider previewVolume;
+        private static int previewVolumePercent;
 
         // Combines a channel volume percentage with the master volume percentage.
         internal static float EffectiveVolume(int volumePercent)
@@ -47,6 +51,8 @@ namespace AutoRoids.Sound
                     heartbeatVolume.Volume = EffectiveVolume(heartbeatVolumePercent);
                 if (thrustVolume != null)
                     thrustVolume.Volume = EffectiveVolume(thrustVolumePercent);
+                if (previewVolume != null)
+                    previewVolume.Volume = EffectiveVolume(previewVolumePercent);
                 clsBulletSound.UpdateMasterVolume();
                 clsExplosionSound.UpdateMasterVolume();
                 clsUFOSound.UpdateMasterVolume();
@@ -98,6 +104,40 @@ namespace AutoRoids.Sound
                     if (active && thrustPlayer.PlaybackState != PlaybackState.Playing)
                         thrustPlayer.Play();
                 }
+            }
+        }
+
+        internal static void PreviewThrust()
+        {
+            lock (SyncRoot)
+                PlayPreview(new ThrustSampleProvider { Active = true }, thrustVolumePercent);
+        }
+
+        // Preview a private source without changing the continuous gameplay channel.
+        internal static void PlayPreview(ISampleProvider source, int volumePercent)
+        {
+            lock (SyncRoot)
+            {
+                if (previewPlayer == null)
+                {
+                    MixingSampleProvider mixer = new(WaveFormat.CreateIeeeFloatWaveFormat(22050, 1)) { ReadFully = true };
+                    VolumeSampleProvider volume = new(mixer);
+                    WaveOutEvent player = new() { DesiredLatency = 60 };
+                    player.PlaybackStopped += (_, e) =>
+                    {
+                        if (e.Exception != null)
+                            Trace.TraceError("Sound preview playback failed: {0}", e.Exception);
+                    };
+                    player.Init(new SampleToWaveProvider16(volume));
+                    previewMixer = mixer;
+                    previewVolume = volume;
+                    previewPlayer = player;
+                }
+                previewVolumePercent = volumePercent;
+                previewVolume.Volume = EffectiveVolume(volumePercent);
+                previewMixer.RemoveAllMixerInputs();
+                previewMixer.AddMixerInput(new OffsetSampleProvider(source) { Take = TimeSpan.FromSeconds(1) });
+                previewPlayer.Play();
             }
         }
 

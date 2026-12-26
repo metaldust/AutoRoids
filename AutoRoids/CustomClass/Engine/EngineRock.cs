@@ -8,6 +8,8 @@ namespace AutoRoids.CustomClass.Engine
 {
     internal class EngineRock
     {
+        private static long nextDepth;
+        internal readonly long depth;
         internal BlockReference acBlkRef;
         internal string strBlockName;
 
@@ -46,6 +48,9 @@ namespace AutoRoids.CustomClass.Engine
                             double dblAngle, double dblRotation, double dblDistance,
                             List<Point2d> lstOriginal, enumSize rockSize, int intColorIndex)
         {
+            depth = System.Threading.Interlocked.Increment(ref nextDepth);
+            if (depth <= 0)
+                throw new InvalidOperationException("Rock depth values have been exhausted.");
             this.acBlkRef = acBlkRef;
             this.strBlockName = strBlockName;
             this.ptBlockOrigin = ptBlockOrigin;

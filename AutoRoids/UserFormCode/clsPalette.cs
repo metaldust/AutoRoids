@@ -38,11 +38,15 @@ namespace AutoRoids.UserFormCode
                 };
 
                 ucAutoRoids ucAutoRoids = new ucAutoRoids();
+                ucAI ucAI = new ucAI();
+                ucUFORespawn ucUFORespawn = new ucUFORespawn(ucAutoRoids);
                 ucSounds ucSounds = new ucSounds();
-         
-                _ps.AddVisual("Options", ucAutoRoids);
+
+                _ps.AddVisual("Options", ucAutoRoids);             
                 _ps.AddVisual("Sounds", ucSounds);
-    
+                _ps.AddVisual("AI", ucAI);
+                _ps.AddVisual("UFO", ucUFORespawn);
+
                 _ps.RecalculateDockSiteLayout();
 
                 _ps.StateChanged += new PaletteSetStateEventHandler(PaletteSet_StateChanged);

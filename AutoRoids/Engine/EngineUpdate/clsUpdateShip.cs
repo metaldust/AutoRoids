@@ -1,5 +1,6 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using AutoRoids.AI;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
@@ -18,7 +19,9 @@ namespace AutoRoids.Engine.EngineUpdate
             EngineShip EngineShip = StaticRock.engineShip;
 
             clsKeyboard clsKeyboard = new clsKeyboard();
-            List<enumDirection> lstDirection = clsKeyboard.GetDirection();
+            List<enumDirection> lstDirection = AsteroidsAIController.Enabled
+                ? AsteroidsAIController.GetDirection()
+                : clsKeyboard.GetDirection();
 
             clsMoveThrust clsMoveThrust = new clsMoveThrust();
             Boolean bolHideThrust = clsMoveThrust.Thrust(lstDirection, out Boolean bolToggle);
@@ -27,7 +30,15 @@ namespace AutoRoids.Engine.EngineUpdate
             clsMovement.ProcessShipMovement(ref EngineShip, lstDirection);
 
             clsMoveHyperSpace clsMoveHyperSpace = new clsMoveHyperSpace();
-            clsMoveHyperSpace.HyperSpace(lstDirection, ref EngineShip.ptBlockOrigin);
+            if (clsMoveHyperSpace.HyperSpace(lstDirection, ref EngineShip.ptBlockOrigin))
+            {
+                clsWrap.UpdateShipGeometry(ref EngineShip);
+                if (AsteroidsAIController.Enabled)
+                    AsteroidsAIController.AfterHyperspace();
+            }
+
+            if (!clsMoveHyperSpace.IsReady)
+                lstDirection.RemoveAll(direction => direction == enumDirection.Shield);
 
             SetCurrentPosition(EngineShip.ptBlockOrigin, EngineShip.dblBlockRotation,
                                bolHideThrust, bolToggle, lstDirection.Contains(enumDirection.Shield));

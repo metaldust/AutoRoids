@@ -11,24 +11,72 @@ namespace AutoRoids.GameBuild.Cache
 {
     internal class clsCacheGetRock
     {
-        private class RockPool
+        internal class RockPool
         {
-            internal readonly Dictionary<ObjectId, Stack<ObjectId>> available = new Dictionary<ObjectId, Stack<ObjectId>>();
-            internal readonly HashSet<ObjectId> availableIds = new HashSet<ObjectId>();
+            internal readonly Dictionary<ObjectId, Stack<ObjectId>> lstAvailable = new Dictionary<ObjectId, Stack<ObjectId>>();
+            internal readonly HashSet<ObjectId> lstAvailableIds = new HashSet<ObjectId>();
+
+            internal RockPool Clone()
+            {
+                RockPool copy = new RockPool();
+                foreach (KeyValuePair<ObjectId, Stack<ObjectId>> entry in lstAvailable)
+                    copy.lstAvailable.Add(entry.Key, new Stack<ObjectId>(new Stack<ObjectId>(entry.Value)));
+                copy.lstAvailableIds.UnionWith(lstAvailableIds);
+                return copy;
+            }
         }
 
-        private static readonly Dictionary<Database, RockPool> pools = new Dictionary<Database, RockPool>();
-
-        // Gets or initializes the reusable rock pool for the drawing database.
-        private static RockPool GetPool(Database acDb)
+        internal sealed class TransactionScope : IDisposable
         {
-            if (!pools.TryGetValue(acDb, out RockPool pool))
+            private readonly Database database;
+            private readonly Transaction transaction;
+            private RockPool pool;
+
+            internal TransactionScope(Database database, Transaction transaction)
             {
-                pool = new RockPool();
-                pools.Add(acDb, pool);
-                acDb.DatabaseToBeDestroyed += OnDatabaseToBeDestroyed;
+                this.database = database;
+                this.transaction = transaction;
+                pendingPools.Add(transaction, this);
             }
-            return pool;
+
+            internal RockPool GetPool(Database requestedDatabase)
+            {
+                if (requestedDatabase != database)
+                    throw new InvalidOperationException("The rock cache transaction belongs to a different drawing.");
+                if (pool == null)
+                {
+                    if (!lstPools.TryGetValue(database, out RockPool committed))
+                    {
+                        committed = new RockPool();
+                        lstPools.Add(database, committed);
+                        database.DatabaseToBeDestroyed += OnDatabaseToBeDestroyed;
+                    }
+                    pool = committed.Clone();
+                }
+                return pool;
+            }
+
+            // Called only after the drawing transaction has committed successfully.
+            internal void Commit()
+            {
+                if (pool != null)
+                    lstPools[database] = pool;
+            }
+
+            public void Dispose()
+            {
+                pendingPools.Remove(transaction);
+            }
+        }
+
+        private static readonly Dictionary<Database, RockPool> lstPools = new Dictionary<Database, RockPool>();
+        private static readonly Dictionary<Transaction, TransactionScope> pendingPools = new Dictionary<Transaction, TransactionScope>();
+
+        private static RockPool GetPool(Transaction transaction, Database database)
+        {
+            if (!pendingPools.TryGetValue(transaction, out TransactionScope scope))
+                throw new InvalidOperationException("Rock cache operations require a transaction scope.");
+            return scope.GetPool(database);
         }
 
         // Removes the cached rock pool when its drawing database is destroyed.
@@ -36,7 +84,7 @@ namespace AutoRoids.GameBuild.Cache
         {
             Database acDb = (Database)sender;
             acDb.DatabaseToBeDestroyed -= OnDatabaseToBeDestroyed;
-            pools.Remove(acDb);
+            lstPools.Remove(acDb);
         }
 
         // Reuses a hidden rock block or builds a new one from the supplied rock data.
@@ -66,16 +114,16 @@ namespace AutoRoids.GameBuild.Cache
         // Returns a pooled rock block or null when none is available.
         internal BlockReference TakeBlock(Transaction acTrans, Database acDb, BlockTable acBlkTbl, string blockName)
         {
-            RockPool pool = GetPool(acDb);
+            RockPool pool = GetPool(acTrans, acDb);
             if (!acBlkTbl.Has(blockName) ||
-                !pool.available.TryGetValue(acBlkTbl[blockName], out Stack<ObjectId> available))
+                !pool.lstAvailable.TryGetValue(acBlkTbl[blockName], out Stack<ObjectId> available))
                 return null;
 
             ObjectId definitionId = acBlkTbl[blockName];
             while (available.Count > 0)
             {
                 ObjectId id = available.Pop();
-                pool.availableIds.Remove(id);
+                pool.lstAvailableIds.Remove(id);
                 if (!id.IsValid || id.IsErased || id.Database != acDb)
                     continue;
 
@@ -103,15 +151,16 @@ namespace AutoRoids.GameBuild.Cache
                     acBlkRef.UpgradeOpen();
                 acBlkRef.Visible = false;
             }
+            clsGameGraphicsBackend.Track(rockId);
 
-            RockPool pool = GetPool(acDb);
-            if (pool.availableIds.Add(rockId))
+            RockPool pool = GetPool(acTrans, acDb);
+            if (pool.lstAvailableIds.Add(rockId))
             {
                 ObjectId definitionId = acBlkRef.BlockTableRecord;
-                if (!pool.available.TryGetValue(definitionId, out Stack<ObjectId> available))
+                if (!pool.lstAvailable.TryGetValue(definitionId, out Stack<ObjectId> available))
                 {
                     available = new Stack<ObjectId>();
-                    pool.available.Add(definitionId, available);
+                    pool.lstAvailable.Add(definitionId, available);
                 }
                 available.Push(rockId);
             }

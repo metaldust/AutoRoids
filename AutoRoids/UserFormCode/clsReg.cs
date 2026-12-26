@@ -1,4 +1,6 @@
-﻿using AutoRoids.Sound;
+﻿using AutoRoids.Common.Static;
+using AutoRoids.GameBuild.UFO;
+using AutoRoids.Sound;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
@@ -11,6 +13,53 @@ namespace AutoRoids.UserFormCode
         private static readonly string strBase = "SOFTWARE";
         private static readonly string strGPKey = "AutoRoids";
         private static readonly string strGPProgramName = "AutoRoids";
+        internal const int DefaultStartingLives = 5;
+        internal const int DefaultExtraLifeScore = 10000;
+
+        internal int GetStartingLives()
+        {
+            return int.TryParse(GetData("StartingLives"), out int value) && value > 0
+                ? value : DefaultStartingLives;
+        }
+
+        internal bool GetGameGraphicsTransient()
+        {
+            return string.Equals(GetData("GameGraphicsBackend"), "Transient", StringComparison.OrdinalIgnoreCase);
+        }
+
+        internal void SetGameGraphicsTransient(bool transient)
+        {
+            SaveData("GameGraphicsBackend", transient ? "Transient" : "Cached");
+        }
+
+        internal bool GetAIOverlayTransient()
+        {
+            string value = GetData("AIOverlayBackend");
+            return value.Length == 0 || string.Equals(value, "Transient", StringComparison.OrdinalIgnoreCase);
+        }
+
+        internal void SetAIOverlayTransient(bool transient)
+        {
+            SaveData("AIOverlayBackend", transient ? "Transient" : "Cached");
+        }
+
+        internal void SetStartingLives(int value)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+            SaveData("StartingLives", value.ToString());
+        }
+
+        internal int GetExtraLifeScore()
+        {
+            return int.TryParse(GetData("ExtraLifeScore"), out int value) && value > 0
+                ? value : DefaultExtraLifeScore;
+        }
+
+        internal void SetExtraLifeScore(int value)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+            SaveData("ExtraLifeScore", value.ToString());
+        }
 
         // Retrieves the saved AutoRoids palette GUID.
         internal String GetAutoRoids()
@@ -108,6 +157,30 @@ namespace AutoRoids.UserFormCode
 
             return int.TryParse(GetData("ShieldStyle"), out int style) &&
                    style >= 0 && style < clsShieldSound.StyleNames.Count ? style : 0;
+        }
+
+        internal void SetUFORespawnSeconds(int seconds)
+        {
+            SaveData("UFORespawnSeconds", seconds.ToString());
+        }
+
+        internal int GetUFORespawnSeconds()
+        {
+            return int.TryParse(GetData("UFORespawnSeconds"), out int seconds) &&
+                   seconds >= clsUFOSpawnTimer.MinimumSeconds && seconds <= clsUFOSpawnTimer.MaximumSeconds
+                ? seconds : clsUFOSpawnTimer.DefaultSeconds;
+        }
+
+        internal void SetUFOSpawnCount(int count)
+        {
+            SaveData("UFOSpawnCount", count.ToString());
+        }
+
+        internal int GetUFOSpawnCount()
+        {
+            return int.TryParse(GetData("UFOSpawnCount"), out int count) &&
+                   count >= clsUpdateUFO.MinimumSpawnCount && count <= clsUpdateUFO.MaximumSpawnCount
+                ? count : clsUpdateUFO.DefaultSpawnCount;
         }
 
         // Saves the UFO volume percentage.
@@ -512,6 +585,59 @@ namespace AutoRoids.UserFormCode
                 strValue == "True") return true;
             return false;
         }
+
+        internal RockOverlapMode GetRockOverlapMode()
+        {
+            string saved = GetData("RockOverlapMode");
+            if (Enum.TryParse(saved, out RockOverlapMode mode) && Enum.IsDefined(mode))
+                return mode;
+            return bool.TryParse(GetData("RockDepthTrim"), out bool legacy) && legacy
+                ? RockOverlapMode.Trim : RockOverlapMode.None;
+        }
+        internal void SetRockOverlapMode(RockOverlapMode mode) => SaveData("RockOverlapMode", mode.ToString());
+        internal bool GetHideStarsBehindRocks() => bool.TryParse(GetData("HideStarsBehindRocks"), out bool value) && value;
+        internal void SetHideStarsBehindRocks(bool value) => SaveData("HideStarsBehindRocks", value.ToString());
+
+        internal bool GetAIEnabled() => bool.TryParse(GetData("AIEnabled"), out bool value) && value;
+        internal void SetAIEnabled(bool value) => SaveData("AIEnabled", value.ToString());
+        internal bool GetAICenterOnUfo() => bool.TryParse(GetData("AICenterOnUfo"), out bool value) && value;
+        internal void SetAICenterOnUfo(bool value) => SaveData("AICenterOnUfo", value.ToString());
+        internal bool GetAIFastCenterReturn() => bool.TryParse(GetData("AIFastCenterReturn"), out bool value) && value;
+        internal void SetAIFastCenterReturn(bool value) => SaveData("AIFastCenterReturn", value.ToString());
+        internal bool GetAIConserveAmmo() => bool.TryParse(GetData("AIConserveAmmo"), out bool value) && value;
+        internal void SetAIConserveAmmo(bool value) => SaveData("AIConserveAmmo", value.ToString());
+        internal bool GetAIPrioritizeSmallRocks() => bool.TryParse(GetData("AIPrioritizeSmallRocks"), out bool value) && value;
+        internal void SetAIPrioritizeSmallRocks(bool value) => SaveData("AIPrioritizeSmallRocks", value.ToString());
+        internal bool GetAIOverlay() => bool.TryParse(GetData("AIOverlay"), out bool value) && value;
+        internal void SetAIOverlay(bool value) => SaveData("AIOverlay", value.ToString());
+        internal bool GetAIDesiredDirection() => bool.TryParse(GetData("AIDesiredDirection"), out bool value) ? value : true;
+        internal void SetAIDesiredDirection(bool value) => SaveData("AIDesiredDirection", value.ToString());
+        internal bool GetAITargetTracking() => bool.TryParse(GetData("AITargetTracking"), out bool value) ? value : true;
+        internal void SetAITargetTracking(bool value) => SaveData("AITargetTracking", value.ToString());
+        internal bool GetAIBulletIntersections() => bool.TryParse(GetData("AIBulletIntersections"), out bool value) ? value : true;
+        internal void SetAIBulletIntersections(bool value) => SaveData("AIBulletIntersections", value.ToString());
+        internal bool GetAIBulletFiringLine() => bool.TryParse(GetData("AIBulletFiringLine"), out bool value) ? value : GetAIBulletIntersections();
+        internal void SetAIBulletFiringLine(bool value) => SaveData("AIBulletFiringLine", value.ToString());
+        internal bool GetAITargetInterceptMotion() => bool.TryParse(GetData("AITargetInterceptMotion"), out bool value) ? value : GetAIBulletIntersections();
+        internal void SetAITargetInterceptMotion(bool value) => SaveData("AITargetInterceptMotion", value.ToString());
+        internal bool GetAIThreatIntersections() => bool.TryParse(GetData("AIThreatIntersections"), out bool value) ? value : true;
+        internal void SetAIThreatIntersections(bool value) => SaveData("AIThreatIntersections", value.ToString());
+        internal bool GetAIDangerZones() => bool.TryParse(GetData("AIDangerZones"), out bool value) && value;
+        internal void SetAIDangerZones(bool value) => SaveData("AIDangerZones", value.ToString());
+        internal bool GetAIMotionTrails() => bool.TryParse(GetData("AIMotionTrails"), out bool value) && value;
+        internal void SetAIMotionTrails(bool value) => SaveData("AIMotionTrails", value.ToString());
+        internal bool GetAIEscapeAlternatives() => bool.TryParse(GetData("AIEscapeAlternatives"), out bool value) && value;
+        internal void SetAIEscapeAlternatives(bool value) => SaveData("AIEscapeAlternatives", value.ToString());
+        internal bool GetAIVelocityArrows() => bool.TryParse(GetData("AIVelocityArrows"), out bool value) && value;
+        internal void SetAIVelocityArrows(bool value) => SaveData("AIVelocityArrows", value.ToString());
+        internal bool GetAITargetRankings() => bool.TryParse(GetData("AITargetRankings"), out bool value) && value;
+        internal void SetAITargetRankings(bool value) => SaveData("AITargetRankings", value.ToString());
+        internal bool GetAICenterRings() => bool.TryParse(GetData("AICenterRings"), out bool value) && value;
+        internal void SetAICenterRings(bool value) => SaveData("AICenterRings", value.ToString());
+        internal bool GetAIEmergencyStatus() => bool.TryParse(GetData("AIEmergencyStatus"), out bool value) && value;
+        internal void SetAIEmergencyStatus(bool value) => SaveData("AIEmergencyStatus", value.ToString());
+        internal bool GetAIDebug() => bool.TryParse(GetData("AIDebug"), out bool value) && value;
+        internal void SetAIDebug(bool value) => SaveData("AIDebug", value.ToString());
 
         #region "Basic Code"
 

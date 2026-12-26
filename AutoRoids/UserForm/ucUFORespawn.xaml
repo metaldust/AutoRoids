@@ -1,0 +1,53 @@
+<UserControl x:Class="AutoRoids.UserForm.ucUFORespawn"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AutoRoids.UserForm"
+             Background="#f0f0f0" Loaded="Control_Loaded" Unloaded="Control_Unloaded">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="12,6">
+            <Grid Height="21" Margin="-6,0,-6,6">
+                <Border Background="#acacac" BorderThickness="1" BorderBrush="Black" />
+                <Label Content="UFO" Margin="0,-2,0,0" HorizontalAlignment="Left" Height="25"
+                       Foreground="Black" FontFamily="Arial" FontWeight="Bold" />
+            </Grid>
+            <GroupBox Header="UFO Respawn">
+                <StackPanel Margin="6">
+                    <Grid Margin="0,2,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="btnLargeUFO" Content="Large UFO" Grid.Column="0" Click="btnLargeUFO_Click"
+                                IsEnabled="False" />
+                        <Button x:Name="btnSmallUFO" Content="Small UFO" Grid.Column="2" Click="btnSmallUFO_Click"
+                                IsEnabled="False" />
+                    </Grid>
+                    <TextBlock x:Name="txtUFOCountdown" Margin="0,4" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Interval:" Margin="0,0,0,4" />
+                            <local:ucTextBox x:Name="txtUFORespawn" Height="24" AutoSave="False"
+                                             ToolTip="Enter a whole number from 1 to 3600 seconds. Changes apply immediately." />
+                            <TextBlock x:Name="txtUFORespawnError" Foreground="DarkRed" TextWrapping="Wrap"
+                                       Margin="0,4,0,0" Visibility="Collapsed" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="UFOs to spawn:" Margin="0,0,0,4"
+                                       ToolTip="Number of UFOs to spawn concurrently." />
+                            <local:ucTextBox x:Name="txtUFOSpawnCount" Height="24" AutoSave="False"
+                                             ToolTip="Enter a whole number from 1 to 10 UFOs. Applies to each automatic or manual spawn." />
+                            <TextBlock x:Name="txtUFOSpawnCountError" Foreground="DarkRed" TextWrapping="Wrap"
+                                       Margin="0,4,0,0" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

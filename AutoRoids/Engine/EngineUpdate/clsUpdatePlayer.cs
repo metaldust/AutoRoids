@@ -13,26 +13,19 @@ namespace AutoRoids.Engine.EngineUpdate
 {
     internal class clsUpdatePlayer
     {
-        // Removes one player ship icon and reports whether the score list is now empty.
-        internal Boolean RemovePlayer(Transaction acTrans)
+        // Erases the last visible icon when the life loss falls within the display limit.
+        internal void DrawLifeLoss(Transaction acTrans)
         {
             EngineScore engineScore = StaticRock.engineScore;
-            if (engineScore != null)
-            {
-                if (engineScore.lstBlkRefShip != null)
-                {
-                    if (engineScore.lstBlkRefShip.Count > 0)
-                    {
-                        int i = engineScore.lstBlkRefShip.Count - 1;
-                        BlockReference acBlkRef = acTrans.GetObject(engineScore.lstBlkRefShip[i].ObjectId, OpenMode.ForWrite) as BlockReference;
-                        acBlkRef?.Erase();
-                        engineScore.lstBlkRefShip.RemoveAt(i);
-                        return engineScore.lstBlkRefShip.Count == 0;
-                    }
-                }
-            }
+            if (engineScore == null || engineScore.lives <= 0)
+                throw new InvalidOperationException("Cannot remove a life when none remain.");
 
-            return true;
+            if (engineScore.lives <= StaticRock.intMaxDisplayedShips)
+            {
+                int i = engineScore.lstBlkRefShip.Count - 1;
+                BlockReference acBlkRef = (BlockReference)acTrans.GetObject(engineScore.lstBlkRefShip[i].ObjectId, OpenMode.ForWrite);
+                acBlkRef.Erase();
+            }
         }
 
         // Erases all existing player ship block references.
@@ -72,16 +65,27 @@ namespace AutoRoids.Engine.EngineUpdate
                     clsAddBlock clsAddBlock = new clsAddBlock();
 
                     List<BlockReference> lstBlockReference = new List<BlockReference>();
+                    clsReg settings = new clsReg();
+                    int startingLives = settings.GetStartingLives();
+                    int extraLifeScore = settings.GetExtraLifeScore();
 
-                    for (int i = 0; i < StaticRock.intPlayerNumber; i++)
+                    for (int i = 0; i < Math.Min(startingLives, StaticRock.intMaxDisplayedShips); i++)
                         lstBlockReference.Add(AddPlayer(acTrans, acDb, acBlkTbl, i, StaticRock.dblGameScale));
 
                     List<ObjectId> oldDigits = StaticRock.engineScore != null
                         ? StaticRock.engineScore.scoreDigits : new List<ObjectId>();
                     double displayScale = StaticRock.dblGameScale;
                     List<ObjectId> scoreDigits = clsUpdateScore.DrawScore(acTrans, acDb, 0, oldDigits, displayScale);
+                    List<ObjectId> oldOverflow = StaticRock.engineScore != null
+                        ? StaticRock.engineScore.overflowDigits : new List<ObjectId>();
+                    long overflow = Math.Max(0, startingLives - StaticRock.intMaxDisplayedShips);
+                    List<ObjectId> overflowDigits = clsLifeOverflowDisplay.Draw(acTrans, acDb, overflow,
+                        lstBlockReference.Count, displayScale, oldOverflow);
                     acTrans.Commit();
-                    StaticRock.engineScore = new EngineScore(lstBlockReference, scoreDigits, displayScale);
+                    StaticRock.engineScore = new EngineScore(lstBlockReference, scoreDigits, displayScale, startingLives, extraLifeScore)
+                    {
+                        overflowDigits = overflowDigits
+                    };
                 }
             }
 

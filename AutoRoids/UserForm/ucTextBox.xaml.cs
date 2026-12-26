@@ -13,6 +13,7 @@ namespace AutoRoids.UserForm
     public partial class ucTextBox : UserControl
     {
         private readonly clsTextInput clsTextInput = new clsTextInput();
+        public bool AutoSave { get; set; } = true;
 
         // Initializes the numeric text box control and its components.
         public ucTextBox()
@@ -23,6 +24,9 @@ namespace AutoRoids.UserForm
         // Validates numeric text changes and persists valid values or restores prior data.
         private void txtNum_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (!AutoSave)
+                return;
+
             string strName = (this).Name;
             if (sender is TextBox textBox)
             {

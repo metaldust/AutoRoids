@@ -1,7 +1,9 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
+using AutoRoids.AI;
 using AutoRoids.Common.Static;
 using AutoRoids.Engine.EngineLevel;
 using AutoRoids.Engine.EngineUpdate;
+using AutoRoids.GameBuild.Cache;
 using AutoRoids.GameBuild.UFO;
 using AutoRoids.GameLoop.Timers;
 using AutoRoids.Sound;
@@ -24,7 +26,52 @@ namespace AutoRoids.UserForm
         public ucAutoRoids()
         {
             InitializeComponent();
+            clsReg settings = new clsReg();
+            txtStartingLives.txtNum.Text = settings.GetStartingLives().ToString();
+            txtExtraLifeScore.txtNum.Text = settings.GetExtraLifeScore().ToString();
+            txtStartingLives.txtNum.TextChanged += LifeSettings_TextChanged;
+            txtExtraLifeScore.txtNum.TextChanged += LifeSettings_TextChanged;
+            txtStartingLives.txtNum.LostKeyboardFocus += LifeSettings_LostFocus;
+            txtExtraLifeScore.txtNum.LostKeyboardFocus += LifeSettings_LostFocus;
             Init();
+        }
+
+        private static bool IsValidLifeSetting(string text, out int value)
+        {
+            return int.TryParse(text, out value) && value > 0;
+        }
+
+        private void LifeSettings_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            TextBox textBox = (TextBox)sender;
+            clsReg settings = new clsReg();
+            if (IsValidLifeSetting(textBox.Text, out int value))
+            {
+                if (textBox == txtStartingLives.txtNum)
+                    settings.SetStartingLives(value);
+                else
+                {
+                    settings.SetExtraLifeScore(value);
+                    if (StaticRock.engineScore != null)
+                        StaticRock.engineScore.extraLifeScore = value;
+                }
+            }
+
+            bool valid = IsValidLifeSetting(txtStartingLives.txtNum.Text, out _) &&
+                         IsValidLifeSetting(txtExtraLifeScore.txtNum.Text, out _);
+            txtLifeSettingsError.Text = valid ? "" : "Enter whole numbers from 1 to 2147483647.";
+            txtLifeSettingsError.Visibility = valid ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void LifeSettings_LostFocus(object sender, RoutedEventArgs e)
+        {
+            TextBox textBox = (TextBox)sender;
+            if (IsValidLifeSetting(textBox.Text, out _))
+                return;
+
+            clsReg settings = new clsReg();
+            textBox.Text = (textBox == txtStartingLives.txtNum
+                ? settings.GetStartingLives() : settings.GetExtraLifeScore()).ToString();
         }
 
         private Boolean bolIsInitalized;
@@ -75,6 +122,9 @@ namespace AutoRoids.UserForm
             PauseHeartbeat();
             StopThrustSound();
             clsUpdateUFO.Abandon();
+            clsGameGraphicsBackend.ClearTransientEntities();
+            AsteroidsAIOverlay.ClearForDocumentClose();
+            AsteroidsAIController.Reset();
 
             if (clsTimers.GameStopWatch != null)
             {
@@ -107,7 +157,6 @@ namespace AutoRoids.UserForm
             bolTimersPausedForDrawing = false;
 
             btnStop.Content = "Pause";
-            UpdateUFOButtons();
         }
 
         // Updates idle FPS and advances or restarts the game loop while a drawing is active.
@@ -125,7 +174,8 @@ namespace AutoRoids.UserForm
                 PauseHeartbeat();
                 PauseForDrawingChange();
                 StopThrustSound();
-                UpdateUFOButtons();
+                clsGameGraphicsBackend.SuspendTransientDisplay();
+                AsteroidsAIOverlay.Clear();
                 return;
             }
 
@@ -134,6 +184,9 @@ namespace AutoRoids.UserForm
                 btnStop.Content = "Pause";
                 bolResumeAfterDrawingChange = false;
                 ResumeForDrawingChange();
+                clsGameGraphicsBackend.RefreshTransientDisplay();
+                AsteroidsAIController.DrawOverlay();
+                Application.UpdateScreen();
             }
 
             bool heartbeatActive = false;
@@ -172,8 +225,6 @@ namespace AutoRoids.UserForm
 
             if (!gameActive)
                 StopThrustSound();
-
-            UpdateUFOButtons();
         }
 
         // Reports whether the active document is the drawing where the game started.
@@ -249,6 +300,7 @@ namespace AutoRoids.UserForm
         private static void StopThrustSound()
         {
             clsUpdateUFO.Pause();
+            AsteroidsAIController.Pause();
             if (OperatingSystem.IsWindows())
             {
                 clsSound.SetThrustActive(false);
@@ -299,8 +351,10 @@ namespace AutoRoids.UserForm
         {
             this.IsEnabled = false;
             {
+                AsteroidsAIOverlay.Clear();
                 clsCreateEngineLevel clsCreateTest = new clsCreateEngineLevel();
                 clsCreateTest.CreateGrid(bolReset);
+                AsteroidsAIController.Reset();
                 heartbeatStopwatch.Reset();
                 heartbeatTiming.Reset();
                 bolInRestart = false;
@@ -409,7 +463,6 @@ namespace AutoRoids.UserForm
             StopThrustSound();
             bolReset = true;
             bolRestartButtonPressed = true;
-            UpdateUFOButtons();
         }
 
         // Toggles the game loop between paused and active states.
@@ -423,11 +476,9 @@ namespace AutoRoids.UserForm
             }
             else
                 this.btnStop.Content = "Pause";
-
-            UpdateUFOButtons();
         }
 
-        private bool CanStartUFO()
+        internal bool CanStartUFO()
         {
             return !bolRestartButtonPressed && IsOriginalDrawingActive() && clsExtension.IsDrawingValid() &&
                    btnStop.Content.ToString() == "Pause" && StaticRock.lstEngineRock != null &&
@@ -435,34 +486,15 @@ namespace AutoRoids.UserForm
                    !clsUpdateUFO.IsActive && !clsUpdateUFO.IsSpawnPending;
         }
 
-        private void UpdateUFOButtons()
-        {
-            bool enabled = CanStartUFO();
-            btnLargeUFO.IsEnabled = enabled;
-            btnSmallUFO.IsEnabled = enabled;
-        }
-
-        private void btnLargeUFO_Click(object sender, RoutedEventArgs e)
-        {
-            StartUFO(false);
-        }
-
-        private void btnSmallUFO_Click(object sender, RoutedEventArgs e)
-        {
-            StartUFO(true);
-        }
-
-        private void StartUFO(bool small)
+        internal void StartUFO(bool small)
         {
             if (!CanStartUFO())
             {
                 MessageBox.Show("Start or resume a game in the active drawing and wait until no UFO is active before starting one.", "AutoRoids");
-                UpdateUFOButtons();
                 return;
             }
 
             clsUpdateUFO.RequestSpawn(small);
-            UpdateUFOButtons();
         }
 
         // Applies a changed checkbox setting after initialization.
@@ -470,6 +502,28 @@ namespace AutoRoids.UserForm
         {
             clsTextInput clsTextInput = new clsTextInput();
             clsTextInput.UpdateChecked(bolIsInitalized, sender);
+        }
+
+        private void RockOverlap_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (!bolIsInitalized || cmbRockOverlap.SelectedIndex < 0 || cmbRockOverlap.SelectedIndex > 2)
+                return;
+
+            RockOverlapMode mode = (RockOverlapMode)cmbRockOverlap.SelectedIndex;
+            new clsReg().SetRockOverlapMode(mode);
+            StaticRock.rockOverlapMode = mode;
+        }
+
+        private void GameGraphicsBackend_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (!bolIsInitalized || cmbGameGraphicsBackend.SelectedIndex < 0 || cmbGameGraphicsBackend.SelectedIndex > 1)
+                return;
+
+            bool transient = cmbGameGraphicsBackend.SelectedIndex == 1;
+            clsGameGraphicsBackend.SetTransientMode(transient);
+            new clsReg().SetGameGraphicsTransient(transient);
+            StaticRock.bolTransientGraphics = transient;
+            Application.UpdateScreen();
         }
 
         // Starts a 15 millisecond UI dispatcher timer for idle updates.

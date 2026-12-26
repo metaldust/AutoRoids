@@ -9,34 +9,25 @@ namespace AutoRoids.GameLoop.Movement
 {
     internal class clsMoveHyperSpace
     {
+        internal const int CooldownMilliseconds = 1000;
+
+        internal static bool IsReady =>
+            (!clsTimers.GameStopWatch.StopWatchHyperSpace.IsRunning && clsTimers.GameStopWatch.StopWatchHyperSpace.ElapsedTicks == 0) ||
+            clsTimers.GameStopWatch.StopWatchHyperSpace.ElapsedMilliseconds > CooldownMilliseconds;
+
+        internal static int RemainingCooldownMilliseconds => IsReady ? 0 :
+            (int)Math.Max(0, CooldownMilliseconds + 1 - clsTimers.GameStopWatch.StopWatchHyperSpace.ElapsedMilliseconds);
+
         // Teleports the ship after the hyperspace delay and reports whether movement occurred.
         internal Boolean HyperSpace(List<enumDirection> lstDirection, ref Point2d ptOrigin)
         {
-            Boolean rtnValue = false;
-            if (lstDirection.Contains(enumDirection.Hyperspace))
-            {
-                clsCreatePoints clsGeneratePoints = new clsCreatePoints();
+            if (!lstDirection.Contains(enumDirection.Hyperspace) || !IsReady)
+                return false;
 
-                if (clsTimers.GameStopWatch.StopWatchHyperSpace.IsRunning)
-                {
-                    int intElapsed = Convert.ToInt32(clsTimers.GameStopWatch.StopWatchHyperSpace.ElapsedMilliseconds);
-
-                    if (intElapsed > 1000)
-                    {
-                        ptOrigin = clsGeneratePoints.GetPoint();
-                        clsTimers.GameStopWatch.StopWatchHyperSpace.Restart();
-                        rtnValue = true;
-                    }
-                }
-                else
-                {
-                    ptOrigin = clsGeneratePoints.GetPoint();
-                    clsTimers.GameStopWatch.StopWatchHyperSpace.Restart();
-                    rtnValue = true;
-                }
-            }
-
-            return rtnValue;
+            clsCreatePoints clsGeneratePoints = new clsCreatePoints();
+            ptOrigin = clsGeneratePoints.GetPoint();
+            clsTimers.GameStopWatch.StopWatchHyperSpace.Restart();
+            return true;
         }
     }
 }

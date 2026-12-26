@@ -1,4 +1,5 @@
 ﻿using Autodesk.AutoCAD.Geometry;
+using AutoRoids.AI;
 using AutoRoids.Common.Enum;
 using AutoRoids.Common.Static;
 using AutoRoids.CustomClass.Engine;
@@ -69,11 +70,12 @@ namespace AutoRoids.GameLoop.Fire
         // Creates a bullet at the ship's firing point when the delay permits.
         internal void AddBullet()
         {
+            Point2d ptOrigin = GetStartPoint(out double dblAngle);
+            if (!AsteroidsAIController.CanFireAt(ptOrigin, dblAngle))
+                return;
+
             if (CanFire(StaticRock.intBulletDelay))
             {
-                // Update Values
-                Point2d ptOrigin = GetStartPoint(out double dblAngle);
-
                 EngineBullet EngineBullets = new EngineBullet(ptOrigin, dblAngle);
 
                 if (StaticRock.lstBullets == null)

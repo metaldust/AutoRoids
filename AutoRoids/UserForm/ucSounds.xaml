@@ -5,36 +5,58 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:AutoRoids.UserForm"
              mc:Ignorable="d" 
-             d:DesignHeight="650" d:DesignWidth="400" Background="#f0f0f0">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="12,6,12,6">
+             d:DesignHeight="950" d:DesignWidth="400" Background="#f0f0f0">
+    <DockPanel Margin="12,6,12,6">
+        <StackPanel DockPanel.Dock="Top">
             <Grid Height="21" Margin="-6,0,-6,6">
                 <Border Background="#acacac" BorderThickness="1" BorderBrush="Black" />
                 <Label Content="Sounds" Margin="0,-2,0,0" HorizontalAlignment="Left" Height="25"
                        Foreground="Black" FontFamily="Arial" FontWeight="Bold" />
             </Grid>
-            <GroupBox Header="Sound controls">
+            <GroupBox Header="Test Sounds" Margin="0,0,0,8">
+                <UniformGrid Columns="2" Margin="4">
+                    <UniformGrid.Resources>
+                        <Style TargetType="Button">
+                            <Setter Property="Margin" Value="3" />
+                            <Setter Property="Padding" Value="4" />
+                            <Setter Property="MinHeight" Value="24" />
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center" />
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </UniformGrid.Resources>
+                    <Button Content="Heartbeat low" Click="btnTestHeartbeatLow_Click" Visibility="Collapsed" />
+                    <Button Content="Heartbeat high" Click="btnTestHeartbeatHigh_Click" Visibility="Collapsed" />
+                    <Button Content="Thrust" Click="btnTestThrust_Click" ToolTip="Play a one-second thrust preview" />
+                    <Button Content="Shield" Click="btnTestShield_Click" ToolTip="Preview shield power-up, hum, and power-down" />
+                    <Button Content="Large UFO" Click="btnTestLargeUFO_Click" ToolTip="Play a one-second large UFO preview" />
+                    <Button Content="Small UFO" Click="btnTestSmallUFO_Click" ToolTip="Play a one-second small UFO preview" />
+                    <Button Content="Bullet" Click="btnTestBullet_Click" />
+                    <Button Content="Death blossom" Click="btnTestDeathBlossom_Click" />
+                    <Button Content="Small explosion" Click="btnTestSmallExplosion_Click" />
+                    <Button Content="Medium explosion" Click="btnTestExplosion_Click" />
+                    <Button Content="Large explosion" Click="btnTestLargeExplosion_Click" />
+                    <Button Content="Extra life" Click="btnTestExtraLife_Click" />
+                </UniformGrid>
+            </GroupBox>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+            <GroupBox Header="Master volume" Margin="0,0,0,8">
                 <StackPanel>
                     <TextBlock x:Name="lblMasterVolume" Text="Master volume: 100%" Margin="10,4,0,0" />
                     <Slider x:Name="sldMasterVolume" Minimum="0" Maximum="100" Value="100" TickFrequency="5"
                             Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
                             IsSnapToTickEnabled="True" ValueChanged="sldMasterVolume_ValueChanged" Margin="10,0,10,4"
                             ToolTip="Adjust all game sounds without changing their individual volume settings" />
-                    <TextBlock x:Name="lblHeartbeatVolume" Text="Heartbeat volume: 100%" Margin="10,4,0,0" />
-                    <Slider x:Name="sldHeartbeatVolume" Minimum="0" Maximum="100" Value="100" TickFrequency="5"
-                            Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
-                            IsSnapToTickEnabled="True" ValueChanged="sldHeartbeatVolume_ValueChanged" Margin="10,0,10,4"
-                            ToolTip="Adjust heartbeat sound volume" />
-                    <TextBlock x:Name="lblHeartbeatPitch" Text="Heartbeat pitch: 100%" Margin="10,4,0,0" />
-                    <Slider x:Name="sldHeartbeatPitch" Minimum="50" Maximum="200" Value="100" TickFrequency="5"
-                            Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
-                            IsSnapToTickEnabled="True" ValueChanged="sldHeartbeatPitch_ValueChanged" Margin="10,0,10,4"
-                            ToolTip="Adjust heartbeat pitch; 100% is the original setting" />
-                    <TextBlock x:Name="lblThrustVolume" Text="Thrust volume: 100%" Margin="10,4,0,0" />
-                    <Slider x:Name="sldThrustVolume" Minimum="0" Maximum="100" Value="100" TickFrequency="5"
-                            Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
-                            IsSnapToTickEnabled="True" ValueChanged="sldThrustVolume_ValueChanged" Margin="10,0,10,4"
-                            ToolTip="Adjust ship thrust sound volume" />
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Shield sound" Margin="0,0,0,8">
+                <StackPanel>
                     <TextBlock x:Name="lblShieldVolume" Text="Shield volume: 100%" Margin="10,4,0,0" />
                     <Slider x:Name="sldShieldVolume" Minimum="0" Maximum="100" Value="100" TickFrequency="5"
                             Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
@@ -48,8 +70,29 @@
                     <TextBlock Text="Shield sound style" Margin="10,4,0,0" />
                     <ComboBox x:Name="cmbShieldStyle" SelectionChanged="cmbShieldStyle_SelectionChanged"
                               Margin="10,0,10,4" ToolTip="Choose the shield sound style" />
-                    <Button Content="Test shield sound" Click="btnTestShield_Click" Margin="10,0,10,4"
-                            ToolTip="Preview shield power-up, hum, and power-down" />
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Heartbeat sound" Margin="0,0,0,8">
+                <StackPanel>
+                    <TextBlock x:Name="lblHeartbeatVolume" Text="Heartbeat volume: 100%" Margin="10,4,0,0" />
+                    <Slider x:Name="sldHeartbeatVolume" Minimum="0" Maximum="100" Value="100" TickFrequency="5"
+                            Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
+                            IsSnapToTickEnabled="True" ValueChanged="sldHeartbeatVolume_ValueChanged" Margin="10,0,10,4"
+                            ToolTip="Adjust heartbeat sound volume" />
+                    <TextBlock x:Name="lblHeartbeatPitch" Text="Heartbeat pitch: 100%" Margin="10,4,0,0" />
+                    <Slider x:Name="sldHeartbeatPitch" Minimum="50" Maximum="200" Value="100" TickFrequency="5"
+                            Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
+                            IsSnapToTickEnabled="True" ValueChanged="sldHeartbeatPitch_ValueChanged" Margin="10,0,10,4"
+                            ToolTip="Adjust heartbeat pitch; 100% is the original setting" />
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Sound controls">
+                <StackPanel>
+                    <TextBlock x:Name="lblThrustVolume" Text="Thrust volume: 100%" Margin="10,4,0,0" />
+                    <Slider x:Name="sldThrustVolume" Minimum="0" Maximum="100" Value="100" TickFrequency="5"
+                            Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
+                            IsSnapToTickEnabled="True" ValueChanged="sldThrustVolume_ValueChanged" Margin="10,0,10,4"
+                            ToolTip="Adjust ship thrust sound volume" />
                     <TextBlock x:Name="lblUFOVolume" Text="UFO volume: 100%" Margin="10,4,0,0" />
                     <Slider x:Name="sldUFOVolume" Minimum="0" Maximum="100" Value="100" TickFrequency="5"
                             Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
@@ -65,13 +108,17 @@
                             Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
                             IsSnapToTickEnabled="True" ValueChanged="sldDeathBlossomVolume_ValueChanged" Margin="10,0,10,4"
                             ToolTip="Adjust death blossom sound volume" />
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Explosion sound" Margin="0,0,0,8">
+                <StackPanel>
                     <TextBlock x:Name="lblExplosionVolume" Text="Explosion volume: 100%" Margin="10,4,0,0" />
                     <Slider x:Name="sldExplosionVolume" Minimum="0" Maximum="100" Value="100" TickFrequency="5"
                             Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
                             IsSnapToTickEnabled="True" ValueChanged="sldExplosionVolume_ValueChanged" Margin="10,0,10,4"
                             ToolTip="Adjust explosion sound volume" />
                     <TextBlock x:Name="lblExplosionClarity" Text="Explosion clarity: 0%" Margin="10,4,0,0" />
-                    <Slider x:Name="sldExplosionClarity" Minimum="0" Maximum="100" Value="0" TickFrequency="5"
+                    <Slider x:Name="sldExplosionClarity" Minimum="0" Maximum="100" Value="50" TickFrequency="5"
                             Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
                             IsSnapToTickEnabled="True" ValueChanged="sldExplosionClarity_ValueChanged" Margin="10,0,10,4"
                             ToolTip="Increase high-frequency detail in rock explosions" />
@@ -80,12 +127,9 @@
                             Focusable="False" IsTabStop="False" PreviewKeyDown="Slider_PreviewKeyDown"
                             IsSnapToTickEnabled="True" ValueChanged="sldExplosionPitch_ValueChanged" Margin="10,0,10,4"
                             ToolTip="Adjust explosion pitch; 100% is the original setting" />
-                    <Button Content="Test explosion" Click="btnTestExplosion_Click" Margin="10,0,10,4"
-                            ToolTip="Play a medium-rock explosion using the current settings" Visibility="Visible" />
-                    <Button Content="Test extra life" Click="btnTestExtraLife_Click" Margin="10,0,10,4"
-                            ToolTip="Play the extra-life sound using the master volume" />
                 </StackPanel>
             </GroupBox>
-        </StackPanel>
-    </ScrollViewer>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

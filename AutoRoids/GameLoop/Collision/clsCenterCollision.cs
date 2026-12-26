@@ -11,7 +11,7 @@ namespace AutoRoids.GameLoop.Collision
         // Checks whether any active rock vertex is within the ship-reset collision radius.
         internal Boolean CheckIsCollision()
         {
-            if (StaticRock.engineScore.lstBlkRefShip.Count > 0)
+            if (StaticRock.engineScore.lives > 0)
             {
                 double minSpacing = 200;
                 for (int k = StaticRock.lstEngineRock.Count - 1; k >= 0; k--)

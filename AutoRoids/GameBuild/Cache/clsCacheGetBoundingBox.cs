@@ -1,8 +1,5 @@
-﻿using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
-using AutoRoids.Common.Static;
-using AutoRoids.CustomClass.Engine;
 using AutoRoids.GameBuild.Geometry;
 using System;
 using System.Collections.Generic;
@@ -11,146 +8,152 @@ namespace AutoRoids.GameBuild.Cache
 {
     internal class clsCacheGetBoundingBox
     {
-        internal static List<Polyline> lstPolyline;
-        internal static List<Boolean> lstVisible;
-        internal static int intPolyline;
-        private static ObjectId databaseId;
+        private sealed class CacheState
+        {
+            internal readonly List<ObjectId> Ids = new List<ObjectId>();
+            internal readonly HashSet<ObjectId> Used = new HashSet<ObjectId>();
+
+        }
+
+        private static readonly clsDatabaseCache<CacheState> _caches = new clsDatabaseCache<CacheState>();
+        internal static int _intPolyline;
 
         // Reuses or creates a cached polyline for the requested bounding box.
         internal Polyline GetBoundingBox(Transaction acTrans, Database acDb, List<Point2d> lstPoint,
-                                       int intColor, double dblWidth, clsBlockDisplayCache displayCache)
+                                         int intColor, double dblWidth, clsBlockDisplayCache displayCache)
         {
-            // Managed database wrappers can differ for the same native drawing.
-            if (databaseId != acDb.BlockTableId)
-            {
-                lstPolyline = null;
-                lstVisible = null;
-                intPolyline = 0;
-                databaseId = acDb.BlockTableId;
-            }
+            CacheState cache = GetCache(acDb);
 
-            if (lstPolyline == null)
-                lstPolyline = new List<Polyline>();
-
-            if (lstVisible == null)
-                lstVisible = new List<Boolean>();
+            if (_intPolyline == 0)
+                cache.Used.Clear();
 
             Polyline acPline = null;
-
-            if (intPolyline < lstPolyline.Count)
+            while (_intPolyline < cache.Ids.Count)
             {
-                acPline = lstPolyline[intPolyline];
-                if (lstPoint.Count == 2)
+                ObjectId id = cache.Ids[_intPolyline++];
+                acPline = OpenCached(cache, acTrans, acDb, id, OpenMode.ForRead);
+                if (acPline != null)
+                    break;
+            }
+
+            if (acPline == null)
+            {
+                acPline = new clsAddGeometry().AddPolyLine(acTrans, acDb, lstPoint, intColor, dblWidth);
+                ObjectId id = acPline.ObjectId;
+                cache.Ids.Add(id);
+                clsCacheTransactionScope.Enlist(acDb, acTrans, null, () =>
                 {
-                    clsBlockDisplayCache.DisplayState state = clsBlockDisplayCache.DisplayState.DebugLine(lstPoint[0], lstPoint[1], intColor, dblWidth);
-                    if (displayCache.NeedsUpdate(acPline.ObjectId, state) &&
-                        ModifyBoundingBox(acTrans, acPline, lstPoint, intColor, dblWidth))
-                        displayCache.Remember(acPline.ObjectId, state);
+                    cache.Ids.Remove(id);
+                    cache.Used.Remove(id);
+                });
+                _intPolyline++;
+                if (lstPoint.Count == 2)
+                    displayCache.Remember(acPline.ObjectId,
+                        clsBlockDisplayCache.DisplayState.DebugLine(lstPoint[0], lstPoint[1], intColor, dblWidth));
+            }
+            else if (lstPoint.Count == 2)
+            {
+                clsBlockDisplayCache.DisplayState state =
+                    clsBlockDisplayCache.DisplayState.DebugLine(lstPoint[0], lstPoint[1], intColor, dblWidth);
+                if (displayCache.NeedsUpdate(acPline.ObjectId, state) || !acPline.Visible)
+                {
+                    if (!acPline.IsWriteEnabled)
+                        acPline.UpgradeOpen();
+                    UpdateBoundingBox(acPline, lstPoint, intColor, dblWidth);
+                    displayCache.Remember(acPline.ObjectId, state);
                 }
-                else
-                    ModifyBoundingBox(acTrans, acPline, lstPoint, intColor, dblWidth);
-                lstVisible[intPolyline] = true;
             }
             else
             {
-                clsAddGeometry clsPolylineAdd = new clsAddGeometry();
-                acPline = clsPolylineAdd.AddPolyLine(acTrans, acDb, lstPoint, intColor, dblWidth);
-
-                lstPolyline.Add(acPline);
-                lstVisible.Add(true);
+                if (!acPline.IsWriteEnabled)
+                    acPline.UpgradeOpen();
+                UpdateBoundingBox(acPline, lstPoint, intColor, dblWidth);
             }
 
-            intPolyline++;
-
+            cache.Used.Add(acPline.ObjectId);
+            clsGameGraphicsBackend.Track(acPline.ObjectId);
             return acPline;
         }
 
-        // Updates a cached bounding polyline's geometry, color, width, and visibility.
-        internal bool ModifyBoundingBox(Transaction acTrans, Polyline acPoly, List<Point2d> lstPoint,
-                                     int intColor, double dblWidth)
+        // Hides all cached bounding polylines in the supplied drawing.
+        internal void HideBoundingBox(Transaction acTrans, Database acDb)
         {
-            if (acPoly.ObjectId.IsValid && !acPoly.ObjectId.IsErased)
-            {
-                acPoly = acTrans.GetObject(acPoly.ObjectId, OpenMode.ForWrite) as Polyline;
+            CacheState cache = GetCache(acDb);
 
-                acPoly.Color = Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, (Int16)intColor);
-
-                if (acPoly.NumberOfVertices == lstPoint.Count)
-                {
-                    for (int i = 0; i < lstPoint.Count; i++)
-                        acPoly.SetPointAt(i, lstPoint[i]);
-                }
-
-                acPoly.ConstantWidth = dblWidth;
-
-                acPoly.Visible = true;
-                return acPoly.NumberOfVertices == lstPoint.Count;
-            }
-            return false;
+            Hide(cache, acTrans, acDb, false);
         }
 
-        // Hides all currently visible cached bounding polylines.
-        internal void HideBoundingBox(Transaction acTrans)
+        // Hides cached bounding polylines not requested during this frame.
+        internal void HideRemaining(Transaction acTrans, Database acDb)
         {
-            if (lstPolyline != null)
+            CacheState cache = GetCache(acDb);
+
+            if (_intPolyline == 0)
+                cache.Used.Clear();
+            Hide(cache, acTrans, acDb, true);
+        }
+
+        private static void Hide(CacheState cache, Transaction acTrans, Database acDb, bool unusedOnly)
+        {
+            foreach (ObjectId id in cache.Ids)
             {
-                if (lstVisible.Contains(true))
+                clsGameGraphicsBackend.Track(id);
+                if (unusedOnly && cache.Used.Contains(id))
+                    continue;
+
+                Polyline acPline = OpenCached(cache, acTrans, acDb, id, OpenMode.ForWrite);
+                if (acPline != null && acPline.Visible)
+                    acPline.Visible = false;
+            }
+        }
+
+        private static void UpdateBoundingBox(Polyline acPline, List<Point2d> lstPoint, int intColor, double dblWidth)
+        {
+            acPline.Color = Autodesk.AutoCAD.Colors.Color.FromColorIndex(
+                Autodesk.AutoCAD.Colors.ColorMethod.ByAci, (short)intColor);
+
+            int sharedCount = Math.Min(acPline.NumberOfVertices, lstPoint.Count);
+            for (int i = 0; i < sharedCount; i++)
+                acPline.SetPointAt(i, lstPoint[i]);
+            while (acPline.NumberOfVertices > lstPoint.Count)
+                acPline.RemoveVertexAt(acPline.NumberOfVertices - 1);
+            while (acPline.NumberOfVertices < lstPoint.Count)
+            {
+                int index = acPline.NumberOfVertices;
+                acPline.AddVertexAt(index, lstPoint[index], 0, dblWidth, dblWidth);
+            }
+
+            acPline.ConstantWidth = dblWidth;
+            acPline.Visible = true;
+        }
+
+        private static CacheState GetCache(Database acDb)
+        {
+            return _caches.GetOrCreate(acDb, () => new CacheState());
+        }
+
+        private static Polyline OpenCached(CacheState cache, Transaction acTrans, Database acDb,
+                                       ObjectId id, OpenMode mode)
+        {
+            if (!id.IsValid || id.IsErased || id.Database == null ||
+                id.Database.BlockTableId != acDb.BlockTableId)
+            {
+                clsCacheTransactionScope.Enlist(acDb, acTrans, () =>
                 {
-                    for (int i = 0; i < lstPolyline.Count; i++)
+                    if (!id.IsValid || id.IsErased || id.Database == null ||
+                        id.Database.BlockTableId != acDb.BlockTableId)
                     {
-                        Polyline acPoly = lstPolyline[i];
-
-                        if (lstVisible[i] == true)
-                        {
-                            if (acPoly.ObjectId.IsValid && !acPoly.ObjectId.IsErased)
-                            {
-                                acPoly = acTrans.GetObject(acPoly.ObjectId, OpenMode.ForWrite) as Polyline;
-                                acPoly.Visible = false;
-                                lstVisible[i] = false;
-                            }
-                        }
+                        cache.Ids.Remove(id);
+                        cache.Used.Remove(id);
                     }
-                }
-            }
-        }
-
-        // Hides cached bounding polylines beyond the active bounding-box line count.
-        internal void HideRemaining(Transaction acTrans)
-        {
-            if (lstPolyline != null)
-            {
-                int intTotal = GetCount();
-                int intPline = lstPolyline.Count;
-
-                {
-                    for (int i = intTotal; i < intPline; i++)
-                    {
-                        if (lstVisible[i])
-                        {
-                            Polyline acPline = lstPolyline[i];
-                            acPline = acTrans.GetObject(acPline.ObjectId, OpenMode.ForWrite) as Polyline;
-                            acPline.Visible = false;
-                            lstVisible[i] = false;
-                        }
-                    }
-                }
-            }
-        }
-
-        // Counts the line entities represented by the active engine bounding boxes.
-        private int GetCount()
-        {
-            int intLineCount = 0;
-            if (StaticRock.lstBoundingBox.Count > 0)
-            {
-                for (int i = 0; i < StaticRock.lstBoundingBox.Count; i++)
-                {
-                    EngineBoundingBox EngineBoundingBox = StaticRock.lstBoundingBox[i];
-                    intLineCount += EngineBoundingBox.lstLine.Count;
-                }
+                }, null);
+                return null;
             }
 
-            return intLineCount;
+            DBObject entity = acTrans.GetObject(id, mode);
+            if (entity is Polyline cachedEntity)
+                return cachedEntity;
+            throw new InvalidOperationException("Cached object " + id + " is not a Polyline.");
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using AutoRoids.Common.Static;
 using AutoRoids.GameBuild.Geometry;
@@ -9,83 +9,113 @@ namespace AutoRoids.GameBuild.Cache
 {
     internal class clsCacheGetExplode
     {
-        internal static List<BlockReference> _lstExplode;
-        internal static List<Boolean> _lstIsVisible;
-        internal static int intBlkRef;
-        private static ObjectId databaseId;
+        private sealed class CacheState
+        {
+            internal readonly List<ObjectId> Ids = new List<ObjectId>();
+            internal readonly HashSet<ObjectId> Used = new HashSet<ObjectId>();
+
+        }
+
+        private static readonly clsDatabaseCache<CacheState> _caches = new clsDatabaseCache<CacheState>();
+        internal static int _intBlkRef;
 
         // Reuses or creates a block reference for the next explosion particle.
-        internal BlockReference GetExplode(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Point2d pt, int intColorIndex, clsBlockDisplayCache displayCache)
+        internal BlockReference GetExplode(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Point2d pt,
+                                           int intColorIndex, clsBlockDisplayCache displayCache)
         {
-            // Managed database wrappers can differ for the same native drawing.
-            if (databaseId != acDb.BlockTableId)
-            {
-                _lstExplode = null;
-                _lstIsVisible = null;
-                intBlkRef = 0;
-                databaseId = acDb.BlockTableId;
-            }
+            CacheState cache = GetCache(acDb);
 
-            if (_lstExplode == null)
-                _lstExplode = new List<BlockReference>();
+            if (_intBlkRef == 0)
+                cache.Used.Clear();
 
-            if (_lstIsVisible == null)
-                _lstIsVisible = new List<Boolean>();
-
-            BlockReference acBlkRef = null;
             Point3d position = pt.ToPoint3d();
             double scale = 3 * StaticRock.dblGameScale;
             clsBlockDisplayCache.DisplayState state = clsBlockDisplayCache.DisplayState.Particle(position, intColorIndex, scale);
-
-            if (intBlkRef < _lstExplode.Count)
+            BlockReference acBlkRef = null;
+            while (_intBlkRef < cache.Ids.Count)
             {
-                acBlkRef = _lstExplode[intBlkRef];
-
-                if (displayCache.NeedsUpdate(acBlkRef.ObjectId, state))
-                {
-                    acBlkRef = (BlockReference)acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForRead);
-                    acBlkRef.UpdateParticleDisplay(position, intColorIndex, scale);
-                    displayCache.Remember(acBlkRef.ObjectId, state);
-                }
-                _lstIsVisible[intBlkRef] = true;
+                ObjectId id = cache.Ids[_intBlkRef++];
+                acBlkRef = OpenCached(cache, acTrans, acDb, id, OpenMode.ForRead);
+                if (acBlkRef != null)
+                    break;
             }
-            else
-            {
-                clsAddBlock clsAddBlock = new clsAddBlock();
 
-                acBlkRef = clsAddBlock.BuildBullet(acTrans, acDb, acBlkTbl, "Explode", intColorIndex, 3 * StaticRock.dblGameScale);
-                acBlkRef.Position = pt.ToPoint3d();
-                _lstExplode.Add(acBlkRef);
-                _lstIsVisible.Add(true);
+            if (acBlkRef == null)
+            {
+                acBlkRef = new clsAddBlock().BuildBullet(acTrans, acDb, acBlkTbl, "Explode", intColorIndex, scale);
+                acBlkRef.Position = position;
+                acBlkRef.Visible = true;
+                ObjectId id = acBlkRef.ObjectId;
+                cache.Ids.Add(id);
+                clsCacheTransactionScope.Enlist(acDb, acTrans, null, () =>
+                {
+                    cache.Ids.Remove(id);
+                    cache.Used.Remove(id);
+                });
+                _intBlkRef++;
+                displayCache.Remember(id, state);
+            }
+            else if (displayCache.NeedsUpdate(acBlkRef.ObjectId, state) || !acBlkRef.Visible)
+            {
+                acBlkRef.UpdateParticleDisplay(position, intColorIndex, scale);
                 displayCache.Remember(acBlkRef.ObjectId, state);
             }
 
-            intBlkRef++;
-
+            cache.Used.Add(acBlkRef.ObjectId);
+            clsGameGraphicsBackend.Track(acBlkRef.ObjectId);
             return acBlkRef;
         }
 
-        // Hides explosion block references beyond the active explosion count.
-        internal void HideExplode(Transaction acTrans)
+        // Hides cached explosion references not requested during this frame.
+        internal void HideExplode(Transaction acTrans, Database acDb)
         {
-            if (_lstExplode != null)
-            {
-                int intCount = StaticRock.lstExplode.Count;
+            CacheState cache = GetCache(acDb);
 
-                for (int i = intCount; i < _lstExplode.Count; i++)
+            if (_intBlkRef == 0)
+                cache.Used.Clear();
+            foreach (ObjectId id in cache.Ids)
+            {
+                clsGameGraphicsBackend.Track(id);
+                if (cache.Used.Contains(id))
+                    continue;
+
+                BlockReference acBlkRef = OpenCached(cache, acTrans, acDb, id, OpenMode.ForWrite);
+                if (acBlkRef != null && acBlkRef.Visible)
                 {
-                    if (_lstIsVisible[i])
-                    {
-                        BlockReference acBlkRef = _lstExplode[i];
-                        if (acBlkRef.ObjectId.IsValid && !acBlkRef.ObjectId.IsErased)
-                        {
-                            acBlkRef = acTrans.GetObject(acBlkRef.ObjectId, OpenMode.ForWrite) as BlockReference;
-                            acBlkRef.Visible = false;
-                            _lstIsVisible[i] = false;
-                        }
-                    }
+                    if (!acBlkRef.IsWriteEnabled)
+                        acBlkRef.UpgradeOpen();
+                    acBlkRef.Visible = false;
                 }
             }
+        }
+
+        private static CacheState GetCache(Database acDb)
+        {
+            return _caches.GetOrCreate(acDb, () => new CacheState());
+        }
+
+        private static BlockReference OpenCached(CacheState cache, Transaction acTrans, Database acDb,
+                                       ObjectId id, OpenMode mode)
+        {
+            if (!id.IsValid || id.IsErased || id.Database == null ||
+                id.Database.BlockTableId != acDb.BlockTableId)
+            {
+                clsCacheTransactionScope.Enlist(acDb, acTrans, () =>
+                {
+                    if (!id.IsValid || id.IsErased || id.Database == null ||
+                        id.Database.BlockTableId != acDb.BlockTableId)
+                    {
+                        cache.Ids.Remove(id);
+                        cache.Used.Remove(id);
+                    }
+                }, null);
+                return null;
+            }
+
+            DBObject entity = acTrans.GetObject(id, mode);
+            if (entity is BlockReference cachedEntity)
+                return cachedEntity;
+            throw new InvalidOperationException("Cached object " + id + " is not a BlockReference.");
         }
     }
 }

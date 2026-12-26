@@ -53,6 +53,9 @@
     <PackageReference Include="SharpDX.DirectInput" Version="4.2.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AI\AsteroidsAIController.cs" />
+    <Compile Include="AI\AsteroidsAIOverlay.cs" />
+    <Compile Include="AI\AsteroidsAI.cs" />
     <Compile Include="CustomClass\Engine\EngineBoundingBox.cs" />
     <Compile Include="CustomClass\Engine\EngineScore.cs" />
     <Compile Include="CustomClass\Engine\EngineShipDebris.cs" />
@@ -61,6 +64,7 @@
     <Compile Include="CustomClass\Engine\EngineBullet.cs" />
     <Compile Include="CustomClass\Engine\EngineExplode.cs" />
     <Compile Include="CustomClass\ProjectManager\clsTest.cs" />
+    <Compile Include="Engine\EngineUpdate\clsLifeOverflowDisplay.cs" />
     <Compile Include="Engine\EngineUpdate\clsUpdateLoop.cs" />
     <Compile Include="Engine\EngineUpdate\clsUpdatePlayer.cs" />
     <Compile Include="Engine\EngineUpdate\clsUpdateRock.cs" />
@@ -79,12 +83,16 @@
     <Compile Include="Common\Formulas\clsZoom.cs" />
     <Compile Include="Common\Static\clsPoints.cs" />
     <Compile Include="Common\Static\clsStaticRock.cs" />
+    <Compile Include="GameBuild\Cache\clsBlockDisplayCache.cs" />
+    <Compile Include="GameBuild\Cache\clsGameGraphicsBackend.cs" />
+    <Compile Include="GameBuild\Cache\clsCacheTransactionScope.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetBoundingBox.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetBullet.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetExplode.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetDebris.cs" />
     <Compile Include="GameBuild\Cache\clsCacheGetRock.cs" />
-    <Compile Include="GameBuild\Cache\clsCacheGetTrim.cs" />
+    <Compile Include="GameBuild\Cache\clsGameGraphicsBackend.cs" />
+    <Compile Include="Trim\clsCacheGetTrim.cs" />
     <Compile Include="GameBuild\Cache\clsCacheLevelBlocks.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateBullet.cs" />
     <Compile Include="GameBuild\CreateLevel\clsCreateCommon.cs" />
@@ -98,6 +106,7 @@
     <Compile Include="Engine\EngineLevel\clsCreateEngineShip.cs" />
     <Compile Include="Engine\EngineLevel\clsCreateEngineLevel.cs" />
     <Compile Include="GameBuild\UFO\clsCreateUFO.cs" />
+    <Compile Include="GameBuild\UFO\clsUFOSpawnTimer.cs" />
     <Compile Include="GameBuild\UFO\clsUpdateUFO.cs" />
     <Compile Include="GameBuild\Geometry\clsAddBlock.cs" />
     <Compile Include="GameBuild\Geometry\clsAddHatch.cs" />
@@ -105,8 +114,8 @@
     <Compile Include="GameBuild\Geometry\clsDeleteEntity.cs" />
     <Compile Include="GameBuild\GetPoints\clsGetPointsBorder.cs" />
     <Compile Include="GameLoop\Collision\clsExplodeShip.cs" />
-    <Compile Include="GameLoop\Collision\clsTrim.cs" />
-    <Compile Include="GameLoop\Collision\clsTrimCommon.cs" />
+    <Compile Include="Trim\clsTrim.cs" />
+    <Compile Include="Trim\clsTrimCommon.cs" />
     <Compile Include="GameLoop\Collision\clsCenterCollision.cs" />
     <Compile Include="GameLoop\Fire\clsFireBullets.cs" />
     <Compile Include="GameLoop\Fire\clsFireCollision.cs" />
@@ -140,6 +149,9 @@
     <Compile Include="UserFormCode\clsPalette.cs" />
     <Compile Include="UserFormCode\clsReg.cs" />
     <Compile Include="UserFormCode\clsTextInput.cs" />
+    <Compile Include="UserForm\ucAI.xaml.cs">
+      <DependentUpon>ucAI.xaml</DependentUpon>
+    </Compile>
     <Compile Include="UserForm\ucAutoRoids.xaml.cs">
       <DependentUpon>ucAutoRoids.xaml</DependentUpon>
     </Compile>
@@ -149,8 +161,15 @@
     <Compile Include="UserForm\ucTextBox.xaml.cs">
       <DependentUpon>ucTextBox.xaml</DependentUpon>
     </Compile>
+    <Compile Include="UserForm\ucUFORespawn.xaml.cs">
+      <DependentUpon>ucUFORespawn.xaml</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
+    <Page Include="UserForm\ucAI.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="UserForm\ucAutoRoids.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -163,5 +182,12 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="UserForm\ucUFORespawn.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Trim\" />
   </ItemGroup>
 </Project>

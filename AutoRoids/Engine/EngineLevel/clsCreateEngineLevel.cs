@@ -20,18 +20,23 @@ namespace AutoRoids.Engine.EngineLevel
             Database acDb = acDoc.Database;
 
             using (Transaction acTrans = acDb.TransactionManager.StartTransaction())
+            using (clsCacheTransactionScope cacheScope = new clsCacheTransactionScope(acDb, acTrans))
+            using (clsCacheGetRock.TransactionScope rockPool = new clsCacheGetRock.TransactionScope(acDb, acTrans))
             {
                 using (DocumentLock @lock = acDoc.LockDocument())
                 {
+                    clsGameGraphicsBackend.ResetForLevel(acTrans, acDb);
                     // BlockTableRecord acBTR = (BlockTableRecord)acTrans.GetObject(acDb.CurrentSpaceId, OpenMode.ForWrite);
                     BlockTable acBlkTbl = acTrans.GetObject(acDb.BlockTableId, OpenMode.ForRead) as BlockTable;
 
-                    SetDefaultValues(acTrans, bolReset);
+                    SetDefaultValues(acTrans, acDb, bolReset);
                     SetDefaultBlocks(acTrans, acDb, acBlkTbl, bolReset);
                     SetOutsideBorderVisibility(acTrans, acDb, true);
                 }
 
                 acTrans.Commit();
+                cacheScope.Commit();
+                rockPool.Commit();
             }
 
             Autodesk.AutoCAD.ApplicationServices.Application.UpdateScreen();
@@ -59,7 +64,7 @@ namespace AutoRoids.Engine.EngineLevel
         }
 
         // Resets registry values and game state, optionally recreating player and effects.
-        internal void SetDefaultValues(Transaction acTrans, Boolean bolReset)
+        internal void SetDefaultValues(Transaction acTrans, Database acDb, Boolean bolReset)
         {
             clsCreateCommon clsCreateCommon = new clsCreateCommon();
             clsCreateCommon.SetDefaultProperties();
@@ -67,10 +72,10 @@ namespace AutoRoids.Engine.EngineLevel
             StaticRock.SetStaticRegistry();
 
             clsCacheGetBoundingBox clsCacheGetBoundingBox = new clsCacheGetBoundingBox();
-            clsCacheGetBoundingBox.HideBoundingBox(acTrans);
+            clsCacheGetBoundingBox.HideBoundingBox(acTrans, acDb);
 
             clsCacheGetDebris clsCacheGetShip = new clsCacheGetDebris();
-            clsCacheGetShip.HideDebris(acTrans);
+            clsCacheGetShip.HideDebris(acTrans, acDb);
 
             if (bolReset)
             {
@@ -93,6 +98,12 @@ namespace AutoRoids.Engine.EngineLevel
         internal void SetDefaultBlocks(Transaction acTrans, Database acDb, BlockTable acBlkTbl, Boolean bolReset)
         {
             new clsCacheGetTrim(acTrans, acDb, "Ship").HideRemaining();
+            new clsCacheGetTrim(acTrans, acDb, "Border").HideRemaining();
+            if (!bolReset)
+            {
+                BlockReference border = (BlockReference)acTrans.GetObject(StaticRock.engineBackGround.insideBorderId, OpenMode.ForWrite);
+                border.Visible = true;
+            }
             clsUpdateUFO.Reset(acTrans, acDb);
             if (bolReset)
             {
